@@ -5,364 +5,584 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Boncos Fix Kit</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#0c1538">
+<meta name="theme-color" content="#f4f6fb">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700&display=swap" rel="stylesheet">
 <style>
-/* ===== Boncos Fix Kit · web app ===== */
 :root{
-  --navy:#0c1538;--deep:#050813;--blue:#3f6df5;--blue-d:#2f58d8;--cyan:#5fb8ff;
-  --bg:#eef1f8;--card:#fff;--text:#0b1022;--muted:#56607d;--rule:#dde2ee;
-  --red:#d93a3f;--red-bg:#fdecec;--amber:#b77c00;--amber-bg:#fff5d9;--green:#16894a;--green-bg:#e4f6eb;--grey-bg:#eef1f6;
+  --bg:#f4f6fb;--card:#fff;--line:#e6e9f2;--line2:#eff2f8;--text:#111833;--muted:#626d8c;--faint:#98a1bb;
+  --navy:#0c1538;--pri:#3d6bf0;--pri-d:#2c57d8;--pri-50:#eef3ff;--pri-100:#dbe6ff;
+  --green:#11845b;--green-50:#e6f5ee;--amber:#b06a00;--amber-50:#fff4dd;--red:#cf333a;--red-50:#fdeced;--grey:#8a93ad;--grey-50:#f0f2f7;
+  --r:14px;--sb:248px;--shadow:0 1px 2px rgba(17,24,51,.04),0 6px 18px rgba(17,24,51,.04);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
-body{background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:15.5px;line-height:1.55;min-height:100vh}
-h1,h2,h3{font-family:Sora,'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:-.02em;line-height:1.2}
+body{font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:14px;line-height:1.5;color:var(--text);background:var(--bg)}
+h1,h2,h3,h4{font-family:Sora,'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:-.015em;line-height:1.25;font-weight:700}
 button,input,select,textarea{font:inherit;color:inherit}
-.wrap{max-width:960px;margin:0 auto;padding:0 16px}
-.muted{color:var(--muted)}.small{font-size:13.5px}
 b,strong{font-weight:700}
+.muted{color:var(--muted)}.small{font-size:13px}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 
-/* header + tabs */
-header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:20}
-.hd{display:flex;align-items:center;justify-content:space-between;padding:14px 0 10px}
-.brand b{display:block;font-family:Sora,sans-serif;font-size:17px}
-.brand span{font-size:12.5px;color:#a9b3d6}
-.menu-btn{background:rgba(255,255,255,.1);border:0;color:#fff;border-radius:8px;padding:7px 12px;font-size:13.5px;font-weight:600;cursor:pointer}
-nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:10px}
-nav::-webkit-scrollbar{display:none}
-nav button{flex:none;background:transparent;border:0;color:#c5cde6;padding:8px 14px;border-radius:999px;font-weight:600;font-size:14px;cursor:pointer}
-nav button.on{background:#fff;color:var(--navy)}
-main{padding:20px 0 60px}
+/* ---------- shell ---------- */
+.sb{position:fixed;inset:0 auto 0 0;width:var(--sb);background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:20px 14px 16px;z-index:40;overflow-y:auto}
+.sb-logo{display:flex;align-items:center;gap:11px;padding:2px 8px 24px}
+.logo-mark{width:38px;height:38px;border-radius:11px;background:var(--pri);color:#fff;display:grid;place-items:center;flex:none}
+.logo-mark svg.i{width:20px;height:20px;stroke-width:2.2}
+.sb-logo b{font-family:Sora,sans-serif;font-size:15.5px;display:block;letter-spacing:-.01em}
+.sb-logo small{color:var(--muted);font-size:12px}
+.sb-nav{display:flex;flex-direction:column;gap:2px}
+.sb-nav button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:10px 12px;border-radius:10px;color:var(--muted);font-weight:600;font-size:14px;cursor:pointer;text-align:left;position:relative}
+.sb-nav button:hover{background:var(--line2);color:var(--text)}
+.sb-nav button.on{background:var(--pri-50);color:var(--pri)}
+.sb-nav button.on::after{content:'';position:absolute;right:-14px;top:9px;bottom:9px;width:3px;border-radius:3px 0 0 3px;background:var(--pri)}
+.sb-nav .cnt{margin-left:auto;font-size:12px;background:var(--line2);color:var(--muted);border-radius:999px;padding:0 8px;line-height:20px;min-width:24px;text-align:center}
+.sb-nav button.on .cnt{background:#fff;color:var(--pri)}
+.sb-group{margin-top:24px;padding:0 12px 6px;font-size:12.5px;color:var(--faint);font-weight:600}
+.sb-foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--line)}
+.sb-foot p{font-size:12px;color:var(--faint);padding:8px 12px 0}
+.scrim{display:none}
+.main{margin-left:var(--sb);min-width:0;min-height:100vh}
+.top{position:sticky;top:0;z-index:30;background:rgba(244,246,251,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;gap:14px;padding:18px 32px}
+.top h1{font-size:21px}
+.top p{color:var(--muted);font-size:13.5px;margin-top:1px}
+.top-r{margin-left:auto;display:flex;align-items:center;gap:10px}
+.src{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 14px 6px 7px;max-width:330px;cursor:pointer}
+.src .ic{width:32px;height:32px;border-radius:9px;background:var(--green-50);color:var(--green);display:grid;place-items:center;flex:none}
+.src.none .ic{background:var(--grey-50);color:var(--grey)}
+.src b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
+.src small{display:block;color:var(--muted);font-size:12px;white-space:nowrap}
+.content{padding:6px 32px 48px;max-width:1480px}
 .view{display:none}.view.on{display:block}
-.title{margin:2px 0 14px}
-.title h2{font-size:22px}
-.title p{color:var(--muted);font-size:14.5px;margin-top:4px}
+.icon-btn.mob{display:none}
 
-/* cards */
-.card{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:18px;margin-bottom:14px}
-.card h3{font-size:16.5px;margin-bottom:10px}
-.grid{display:grid;gap:12px}
-.g2{grid-template-columns:1fr 1fr}
-@media(min-width:720px){.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g5{grid-template-columns:repeat(5,1fr)}}
-@media(max-width:719px){.sec .grid{grid-template-columns:1fr}.g3,.g4,.g5{grid-template-columns:1fr 1fr}.g5 .kpi.main{grid-column:1/-1}.split{grid-template-columns:1fr}}
-.kpi{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:14px}
-.kpi span{display:block;font-size:12.5px;color:var(--muted)}
-.kpi b{display:block;font-family:Sora,sans-serif;font-size:21px;margin-top:2px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.kpi.main{background:var(--navy);border-color:var(--navy);color:#fff}
-.kpi.main span{color:#a9b3d6}
-
-/* forms */
-label.f{display:block;margin-bottom:12px}
-label.f>span{display:block;font-weight:600;font-size:14px;margin-bottom:5px}
-label.f>span small{display:block;font-weight:500;color:var(--muted);font-size:12.5px}
-.in{width:100%;border:1.5px solid #cfd6e6;border-radius:10px;padding:11px 12px;background:#fbfcff;font-size:16px}
-.in:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(63,109,245,.15)}
-.in.pre{padding-left:38px}
-.pw{position:relative}.pw i{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--muted);font-weight:600;font-size:14px}
-.pw.suf i{left:auto;right:12px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--blue);color:#fff;border:0;border-radius:10px;padding:12px 18px;font-weight:700;cursor:pointer;font-size:15px}
-.btn:hover{background:var(--blue-d)}
-.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid #cfd6e6}
-.btn.ghost:hover{background:var(--grey-bg)}
-.btn.danger{background:#fff;color:var(--red);border:1.5px solid #f0c4c6}
-.btn.sm{padding:8px 12px;font-size:13.5px;border-radius:8px}
+/* ---------- atoms ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;background:var(--pri);color:#fff;font-weight:700;font-size:14px;padding:0 16px;height:40px;border-radius:10px;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn:hover{background:var(--pri-d)}
+.btn.ghost{background:#fff;color:var(--text);border:1px solid var(--line)}
+.btn.ghost:hover{background:var(--line2)}
+.btn.white{background:#fff;color:var(--pri)}
+.btn.white:hover{background:var(--pri-50)}
+.btn.onpri{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.btn.onpri:hover{background:rgba(255,255,255,.2)}
+.btn.danger{background:#fff;color:var(--red);border:1px solid #f1c7c9}
+.btn.danger:hover{background:var(--red-50)}
+.btn.sm{height:34px;padding:0 12px;font-size:13px;border-radius:9px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.icon-btn{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:#fff;place-items:center;cursor:pointer;color:var(--text);display:grid;flex:none}
+.icon-btn:hover{background:var(--line2)}
+.link{background:none;border:0;color:var(--pri);font-weight:700;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.link svg.i{width:15px;height:15px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);min-width:0}
+.card.flush{padding:0;overflow:hidden}
+.card-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.card.flush .card-h{padding:18px 20px 0;margin-bottom:12px}
+.card-h h3{font-size:15.5px}
+.card-h p{color:var(--muted);font-size:13px;margin-top:2px}
+.stack{display:grid;gap:18px;min-width:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.scroll{overflow-x:auto}
 
-/* status */
-.st{flex:none;display:inline-block;padding:4px 10px;border-radius:999px;font-weight:700;font-size:12.5px;white-space:nowrap}
-.st.red{background:var(--red-bg);color:var(--red)}
-.st.amber{background:var(--amber-bg);color:var(--amber)}
-.st.green{background:var(--green-bg);color:var(--green)}
-.st.grey{background:var(--grey-bg);color:var(--muted)}
-.note{border-radius:12px;padding:13px 14px;font-size:14.5px;line-height:1.55}
-.note.red{background:var(--red-bg);color:#7f1d21}
-.note.amber{background:var(--amber-bg);color:#6b4a00}
-.note.green{background:var(--green-bg);color:#0d5530}
-.note.grey{background:var(--grey-bg);color:var(--muted)}
+.st{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:13px;white-space:nowrap;color:var(--text)}
+.st::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--c,var(--grey));flex:none}
+.green{--c:var(--green)}.amber{--c:var(--amber)}.red{--c:var(--red)}.grey{--c:var(--grey)}
+.note{display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.5}
+.note svg.i{margin-top:1px;width:17px;height:17px}
+.note.green{background:var(--green-50);color:#0c5a3f}
+.note.amber{background:var(--amber-50);color:#6b4300}
+.note.red{background:var(--red-50);color:#7d1c21}
+.note.grey{background:var(--grey-50);color:var(--muted)}
+.note.blue{background:var(--pri-50);color:#1f3d99}
 .note+.note{margin-top:8px}
 
-/* audit */
-.camp{border:1px solid var(--rule);border-radius:14px;background:#fff;margin-bottom:12px;overflow:hidden}
-.camp-h{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer}
-.camp-h .nm{flex:1;min-width:0}
-.camp-h .nm b{display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.camp-h .nm span{font-size:12.5px;color:var(--muted)}
-.score{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:Sora,sans-serif;font-weight:800;font-size:15px;background:var(--grey-bg);color:var(--muted)}
-.score.green{background:var(--green-bg);color:var(--green)}.score.amber{background:var(--amber-bg);color:var(--amber)}.score.red{background:var(--red-bg);color:var(--red)}
-.camp-b{display:none;padding:0 16px 16px;border-top:1px solid var(--rule)}
-.camp.open .camp-b{display:block}
-.camp-b .grid{margin-top:14px}
-.res{margin-top:6px;display:grid;gap:8px}
-.res dl{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;font-size:14px}
-.res dt{color:var(--muted)}
-.scores{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
-.scores span{background:var(--grey-bg);border-radius:8px;padding:4px 9px;font-size:12.5px;color:var(--muted)}
-.scores span b{color:var(--text)}
+/* ---------- forms ---------- */
+.f{display:block;margin-bottom:14px}
+.f>span{display:block;font-weight:600;font-size:13px;margin-bottom:6px}
+.f>span small{display:block;font-weight:500;color:var(--muted);font-size:12px;margin-top:1px}
+.in{width:100%;height:42px;border:1px solid #d5dbe9;border-radius:10px;padding:0 12px;background:#fff;font-size:14.5px}
+select.in{padding:0 8px;cursor:pointer}
+.in:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-100)}
+.pw{position:relative}
+.pw i{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--muted);font-weight:600;font-size:13.5px;pointer-events:none}
+.pw .in{padding-left:38px}
+.pw.suf i{left:auto;right:12px}.pw.suf .in{padding-left:12px;padding-right:30px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.fg .full{grid-column:1/-1}
 
-/* weekly */
-.days{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
-.days::-webkit-scrollbar{display:none}
-.days button{flex:none;border:1.5px solid #cfd6e6;background:#fff;border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px;cursor:pointer;min-width:52px}
-.days button.filled{border-color:#9fb6f5;background:#f1f5ff}
-.days button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
-.tbl{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
-.tbl th,.tbl td{padding:8px 6px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
-.tbl th:first-child,.tbl td:first-child{text-align:left}
-.tbl th{color:var(--muted);font-weight:600;font-size:12.5px}
-.tbl th:first-child,.tbl td:first-child{position:sticky;left:0;background:#fff;z-index:1}
-.tbl td.tot{font-weight:700}
-.scroll{overflow-x:auto}
-.bars{display:flex;align-items:flex-end;gap:8px;height:120px;margin-top:10px}
-.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
-.bars i{display:block;width:100%;max-width:38px;background:var(--blue);border-radius:6px 6px 0 0;min-height:2px}
-.bars i.lo{background:#f0a3a6}
-.bars small{font-size:11.5px;color:var(--muted)}
-.bars em{font-style:normal;font-size:11px;color:var(--text);font-weight:600}
-.minline{position:relative}
-
-/* list */
+/* ---------- dashboard ---------- */
+.dash{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.hero{position:relative;overflow:hidden;background:var(--pri);color:#fff;border-radius:18px;padding:26px 28px;display:flex;gap:24px;align-items:center}
+.hero .eyebrow{font-size:13px;color:#d6e1ff;font-weight:600;display:flex;align-items:center;gap:7px}
+.hero h2{font-size:23px;margin-top:6px;max-width:580px}
+.hero p{color:#dfe7ff;margin-top:6px;max-width:560px;font-size:14px}
+.hero .row{margin-top:18px}
+.hero-art{margin-left:auto;flex:none;width:210px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.kpis.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow);min-width:0}
+.kpi-h{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;font-weight:600}
+.kpi-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--pri-50);color:var(--pri);flex:none}
+.kpi-v{font-family:Sora,sans-serif;font-size:23px;font-weight:700;margin:12px 0 3px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi-f{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:5px;min-height:19px}
+.kpi-f svg.i{width:14px;height:14px}
+.kpi-f.good{color:var(--green)}.kpi-f.bad{color:var(--red)}.kpi-f.warn{color:var(--amber)}
+.dist{display:flex;height:10px;border-radius:6px;overflow:hidden;gap:2px;background:var(--line2);margin:4px 0 14px}
+.dist i{display:block;height:100%}
 .lst{list-style:none}
-.lst li{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--rule);font-size:14.5px}
-.lst li:last-child{border-bottom:0}
-.empty{text-align:center;color:var(--muted);padding:22px 10px;font-size:14.5px}
+.lst li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line2)}
+.lst li:last-child{border-bottom:0;padding-bottom:0}
+.lst li:first-child{padding-top:0}
+.lst .lic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none}
+.lic.green{background:var(--green-50);color:var(--green)}.lic.amber{background:var(--amber-50);color:var(--amber)}.lic.red{background:var(--red-50);color:var(--red)}.lic.grey{background:var(--grey-50);color:var(--grey)}.lic.blue{background:var(--pri-50);color:var(--pri)}
+.lst .lt{flex:1;min-width:0}
+.lst .lt b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lst .lt span{display:block;color:var(--muted);font-size:12.5px;line-height:1.4}
+.lst .lv{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13.5px}
+.lst li.click{cursor:pointer}
+.lst li.click:hover .lt b{color:var(--pri)}
+.limits{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.limits div{background:var(--line2);border-radius:10px;padding:10px 12px}
+.limits span{display:block;font-size:12px;color:var(--muted)}
+.limits b{font-family:Sora,sans-serif;font-size:16px;font-variant-numeric:tabular-nums}
 
-/* gate */
-#gate{position:fixed;inset:0;background:var(--deep);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
-#gate.on{display:flex}
-#gate .box{background:#fff;border-radius:16px;padding:26px 22px;max-width:380px;width:100%}
-#gate h1{font-size:22px;margin-bottom:6px}
-#gate p{color:var(--muted);font-size:14.5px;margin-bottom:16px}
-#gate .err{color:var(--red);font-size:13.5px;margin-top:8px;min-height:18px}
+/* ---------- table ---------- */
+.dt{width:100%;border-collapse:collapse;font-size:13.5px}
+.dt th{font-weight:600;color:var(--muted);font-size:12.5px;text-align:right;padding:11px 16px;border-bottom:1px solid var(--line);white-space:nowrap;background:#fafbfe}
+.dt th:first-child,.dt td:first-child{text-align:left;padding-left:20px}
+.dt th:last-child,.dt td:last-child{padding-right:20px}
+.dt th.sort{cursor:pointer;user-select:none}
+.dt th.sort:hover{color:var(--text)}
+.dt th.on{color:var(--pri)}
+.dt td{padding:13px 16px;border-bottom:1px solid var(--line2);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dt td.l,.dt th.l{text-align:left}
+.dt tbody tr.click{cursor:pointer}
+.dt tbody tr.click:hover{background:#f7f9ff}
+.dt tbody tr:last-child td{border-bottom:0}
+.c-name{max-width:320px}
+.c-name b{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c-name small{color:var(--muted);font-size:12px}
+.dt td.dim{color:var(--faint)}
+.hb{display:inline-flex;align-items:center;gap:8px;justify-content:flex-end}
+.hb i{display:block;width:54px;height:6px;border-radius:6px;background:var(--line2);overflow:hidden}
+.hb i b{display:block;height:100%;border-radius:6px;background:var(--c)}
+.chev{color:var(--faint)}
 
-/* menu sheet */
-#menu{position:fixed;inset:0;background:rgba(5,8,19,.55);z-index:50;display:none;align-items:flex-end;justify-content:center}
-#menu.on{display:flex}
-#menu .sheet{background:#fff;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
-#menu .sheet h3{margin-bottom:12px}
-#menu .sheet .btn{width:100%;margin-bottom:8px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:200;opacity:0;transition:opacity .2s;pointer-events:none}
-.toast.on{opacity:1}
-.guide h3{margin-top:4px}
-.guide ol,.guide ul{padding-left:20px;margin:6px 0 0}
-.guide li{margin-bottom:6px;font-size:14.5px}
-/* import */
-.ovl{position:fixed;inset:0;background:rgba(5,8,19,.55);z-index:60;display:none;align-items:flex-end;justify-content:center}
-.ovl.on{display:flex}
-.ovl .sheet{background:#fff;width:100%;max-width:680px;border-radius:18px 18px 0 0;padding:18px 18px calc(24px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
-@media(min-width:720px){.ovl{align-items:center}.ovl .sheet{border-radius:18px}}
-.sheet-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
-.sheet-h h3{font-size:18px}
-.drop{display:block;border:2px dashed #b9c4e0;border-radius:14px;padding:28px 16px;text-align:center;cursor:pointer;background:#f7f9ff}
-.drop:hover{border-color:var(--blue)}
-.drop input{display:none}.drop b{display:block;font-size:16px;color:var(--navy)}.drop span{font-size:13.5px;color:var(--muted)}
-.howto{margin-top:14px;font-size:14px;background:var(--grey-bg);border-radius:12px;padding:12px 14px}
-.howto summary{cursor:pointer;font-weight:700}
-.howto ol{padding-left:20px;margin-top:8px}.howto li{margin-bottom:6px}
-.sec{border:1px solid var(--rule);border-radius:12px;padding:14px;margin-top:12px}
-.sec h4{font-family:Sora,sans-serif;font-size:15px;margin-bottom:8px;letter-spacing:-.01em}
-.sec .in{padding:9px 10px;font-size:15px}
-.fileinfo{background:var(--grey-bg);border-radius:12px;padding:12px 14px;font-size:14px}
+.toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.seg{display:flex;gap:2px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px;overflow-x:auto;max-width:100%;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{border:0;background:none;padding:0 12px;height:32px;border-radius:9px;font-weight:600;font-size:13px;color:var(--muted);cursor:pointer;white-space:nowrap;display:inline-flex;gap:6px;align-items:center}
+.seg button:hover{color:var(--text)}
+.seg button.on{background:var(--pri-50);color:var(--pri)}
+.seg button span{font-size:12px;color:var(--faint);font-weight:600}
+.seg button.on span{color:var(--pri)}
+.search{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:0 12px;height:40px;color:var(--faint)}
+.search:focus-within{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-100)}
+.search input{border:0;outline:0;font-size:14px;width:190px;background:none;color:var(--text)}
+.tb-r{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.selbox{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:0 6px 0 12px;height:40px}
+.selbox span{color:var(--muted);font-size:13px;font-weight:600;white-space:nowrap}
+.selbox select{border:0;outline:0;background:none;font-weight:700;font-size:14px;max-width:260px;cursor:pointer;height:100%}
+
+.empty{text-align:center;padding:44px 20px}
+.empty .eic{width:52px;height:52px;border-radius:14px;background:var(--pri-50);color:var(--pri);display:grid;place-items:center;margin:0 auto 14px}
+.empty .eic svg.i{width:24px;height:24px}
+.empty h4{font-size:16px}
+.empty p{color:var(--muted);max-width:420px;margin:6px auto 0}
+.empty .row{justify-content:center;margin-top:16px}
+
+/* ---------- charts ---------- */
+.chart{position:relative;width:100%;touch-action:pan-y}
+.chart svg{display:block}
+.chart .ax{fill:var(--faint);font-size:11px;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+.chart .rl{fill:var(--muted);font-size:11px;font-weight:600;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+.tip{position:absolute;pointer-events:none;background:var(--navy);color:#fff;font-size:12.5px;padding:8px 11px;border-radius:9px;white-space:nowrap;transform:translate(-50%,calc(-100% - 12px));opacity:0;transition:opacity .08s;z-index:3;line-height:1.4}
+.tip b{display:block;font-size:13.5px}
+.tip span{color:#b8c3e6}
+.tip.on{opacity:1}
+
+/* ---------- drawer ---------- */
+.drawer{position:fixed;inset:0;z-index:70;visibility:hidden}
+.drawer.on{visibility:visible}
+.dr-scrim{position:absolute;inset:0;background:rgba(12,21,56,.32);opacity:0;transition:opacity .18s}
+.drawer.on .dr-scrim{opacity:1}
+.dr-panel{position:absolute;top:0;right:0;bottom:0;width:min(480px,100%);background:#fff;display:flex;flex-direction:column;box-shadow:-12px 0 32px rgba(12,21,56,.14);transform:translateX(100%);transition:transform .2s ease}
+.drawer.on .dr-panel{transform:none}
+.dr-h{display:flex;gap:14px;align-items:flex-start;padding:20px 22px;border-bottom:1px solid var(--line)}
+.dr-h .dt-t{flex:1;min-width:0}
+.dr-h small{color:var(--muted);font-size:12.5px}
+.dr-h h3{font-size:17px;word-break:break-word}
+.dr-b{padding:20px 22px 30px;overflow-y:auto;flex:1}
+.dr-sec{margin-top:22px}
+.dr-sec>h4{font-size:14px;margin-bottom:10px}
+.verdict{border-radius:14px;padding:16px;display:flex;gap:12px}
+.verdict .lic{width:38px;height:38px}
+.verdict b{display:block;font-size:15px;font-family:Sora,sans-serif}
+.verdict p{font-size:13.5px;margin-top:3px;color:var(--text)}
+.verdict.green{background:var(--green-50)}.verdict.amber{background:var(--amber-50)}.verdict.red{background:var(--red-50)}.verdict.grey{background:var(--grey-50)}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:8px 14px;font-size:13.5px}
+.kv dt{color:var(--muted)}
+.bars-s{display:grid;gap:10px}
+.bars-s div{display:grid;grid-template-columns:70px 1fr 34px;gap:10px;align-items:center;font-size:13px}
+.bars-s span{color:var(--muted)}
+.bars-s i{display:block;height:8px;border-radius:6px;background:var(--line2);overflow:hidden}
+.bars-s i b{display:block;height:100%;background:var(--c);border-radius:6px}
+.bars-s em{font-style:normal;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+
+/* ---------- import ---------- */
+.imp-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px dashed #c3cde6;border-radius:16px;padding:44px 20px;text-align:center;cursor:pointer;background:#f8faff;transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--pri);background:var(--pri-50)}
+.drop input{display:none}
+.drop .eic{width:56px;height:56px;border-radius:16px;background:#fff;color:var(--pri);display:grid;place-items:center;margin-bottom:14px;border:1px solid var(--pri-100)}
+.drop .eic svg.i{width:26px;height:26px}
+.drop b{font-size:16px}
+.drop span{color:var(--muted);font-size:13.5px;margin-top:4px}
+.steps{list-style:none;counter-reset:s}
+.steps li{position:relative;padding:0 0 14px 38px;font-size:13.5px;counter-increment:s}
+.steps li::before{content:counter(s);position:absolute;left:0;top:-1px;width:26px;height:26px;border-radius:50%;background:var(--pri-50);color:var(--pri);font-weight:700;font-size:12.5px;display:grid;place-items:center}
+.steps li:last-child{padding-bottom:0}
+.steps b{display:block}
+.steps span{color:var(--muted)}
+.fileinfo{display:flex;align-items:center;gap:12px;background:var(--line2);border-radius:12px;padding:12px 14px}
+.fileinfo .lic{background:#fff;color:var(--green)}
 .fileinfo b{display:block;word-break:break-all}
-.maptbl{width:100%;font-size:13.5px;border-collapse:collapse}
-.maptbl td{padding:5px 4px;border-bottom:1px solid var(--rule)}
-.maptbl td:first-child{white-space:nowrap;color:var(--muted);width:40%}
-.maptbl select{width:100%;border:1px solid #cfd6e6;border-radius:8px;padding:5px;font-size:13px;background:#fff}
-.imp-bar{position:sticky;bottom:-24px;background:#fff;padding:12px 0 24px;margin:14px 0 -24px;z-index:5;box-shadow:0 -10px 14px -10px rgba(12,21,56,.18)}
-.imp-bar .btn{width:100%}
-footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 0 30px}
+.fileinfo span{color:var(--muted);font-size:13px}
+.maptbl{width:100%;font-size:13px;border-collapse:collapse;margin-top:10px}
+.maptbl td{padding:6px 4px;border-bottom:1px solid var(--line2)}
+.maptbl td:first-child{white-space:nowrap;color:var(--muted);width:38%}
+.maptbl select{width:100%;border:1px solid #d5dbe9;border-radius:8px;padding:5px;font-size:13px;background:#fff}
+details.more{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
+
+/* ---------- gate ---------- */
+#gate{position:fixed;inset:0;background:var(--bg);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+#gate.on{display:flex}
+#gate .box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:30px 26px;max-width:400px;width:100%;box-shadow:0 20px 50px rgba(17,24,51,.08)}
+#gate .logo-mark{margin-bottom:18px}
+#gate h1{font-size:21px;margin-bottom:6px}
+#gate p{color:var(--muted);font-size:14px;margin-bottom:18px}
+#gate .err{color:var(--red);font-size:13px;margin-top:10px;min-height:18px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 16px;border-radius:11px;font-size:13.5px;z-index:200;opacity:0;transition:opacity .2s;pointer-events:none;display:flex;gap:8px;align-items:center;max-width:calc(100% - 32px)}
+.toast.on{opacity:1}
+.guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.guide-grid .card h3{display:flex;align-items:center;gap:10px;font-size:15.5px;margin-bottom:12px}
+.guide-grid ol,.guide-grid ul{padding-left:20px}
+.guide-grid li{margin-bottom:7px;font-size:13.5px}
+.legend-st{list-style:none;padding:0!important}
+.legend-st li{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px!important}
+.legend-st li>div b{display:block}
+.legend-st li>div span{color:var(--muted)}
+
+/* ---------- responsive ---------- */
+@media(max-width:1320px){
+  .dash{grid-template-columns:minmax(0,1fr)}
+  .dash-side{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+  .imp-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:1100px){.kpis,.kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1023px){
+  .sb{transform:translateX(-100%);transition:transform .2s ease}
+  .sb.open{transform:none;box-shadow:0 0 40px rgba(12,21,56,.18)}
+  .scrim.on{display:block;position:fixed;inset:0;background:rgba(12,21,56,.32);z-index:35}
+  .main{margin-left:0}
+  .icon-btn.mob{display:grid}
+  .top{padding:12px 16px}
+  .top h1{font-size:18px}
+  .top p{display:none}
+  .content{padding:4px 16px 40px}
+  .src{display:none}
+  .sb-nav button.on::after{display:none}
+  .grid2,.guide-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:760px){
+  .hero{padding:22px}
+  .hero h2{font-size:19px}
+  .hero-art{display:none}
+  .kpi{padding:14px}
+  .kpi-v{font-size:19px}
+  .kpi-h{font-size:12.5px;gap:8px}
+  .kpi-ic{width:30px;height:30px}
+  .top .btn .lbl{display:none}
+  .top .btn{width:40px;padding:0}
+  .search{flex:1}.search input{width:100%}
+  .tb-r{margin-left:0;width:100%}
+  .dt.cards thead{display:none}
+  .dt.cards,.dt.cards tbody,.dt.cards tr,.dt.cards td{display:block;width:100%}
+  .dt.cards tr{border:1px solid var(--line);border-radius:12px;margin:0 0 10px;padding:12px 14px;background:#fff}
+  .dt.cards td{border:0;padding:3px 0!important;display:flex;justify-content:space-between;gap:12px}
+  .dt.cards td::before{content:attr(data-l);color:var(--muted);font-size:12.5px;font-weight:500}
+  .dt.cards td.c-name{display:block;max-width:none;margin-bottom:6px;padding-bottom:8px!important;border-bottom:1px solid var(--line2)}
+  .dt.cards td.c-name::before,.dt.cards td.chev{display:none}
+  .card.flush.tbl-wrap{background:none;border:0;box-shadow:none}
+  .card.flush.tbl-wrap .card-h{padding:0}
+  .limits{grid-template-columns:1fr 1fr}
+  .fg{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1.5"/><rect width="7" height="5" x="14" y="3" rx="1.5"/><rect width="7" height="9" x="14" y="12" rx="1.5"/><rect width="7" height="5" x="3" y="16" rx="1.5"/></symbol>
+  <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+  <symbol id="i-calc" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></symbol>
+  <symbol id="i-trend-down" viewBox="0 0 24 24"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></symbol>
+  <symbol id="i-pointer" viewBox="0 0 24 24"><path d="m9 9 5 12 1.8-5.2L21 14Z"/><path d="M7.2 2.2 8 5.1"/><path d="m5.1 8-2.9-.8"/><path d="M14 4.1 12 6"/><path d="m6 12-1.9 2"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+  <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="i-percent" viewBox="0 0 24 24"><line x1="19" x2="5" y1="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></symbol>
+  <symbol id="i-restore" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="10" x2="10" y1="15" y2="9"/><line x1="14" x2="14" y1="15" y2="9"/></symbol>
+  <symbol id="i-logo" viewBox="0 0 24 24"><path d="M4 19V9"/><path d="M10 19V5"/><path d="M16 19v-7"/><path d="m14 9 3-3 4 4"/></symbol>
+</svg>
 
 <div id="gate">
   <form class="box" id="gateForm">
-    <h1>Boncos Fix Kit</h1>
-    <p>Masukin kode akses yang lu dapet setelah pembelian.</p>
+    <div class="logo-mark"><svg class="i"><use href="#i-logo"/></svg></div>
+    <h1>Masuk ke Boncos Fix Kit</h1>
+    <p>Masukin kode akses yang lu dapet di email setelah pembelian.</p>
     <input class="in" id="gateCode" autocomplete="off" autocapitalize="characters" placeholder="Kode akses">
     <button class="btn" style="width:100%;margin-top:12px" type="submit">Masuk</button>
     <div class="err" id="gateErr"></div>
   </form>
 </div>
 
-<header>
-  <div class="wrap">
-    <div class="hd">
-      <div class="brand"><b>Boncos Fix Kit</b><span>@ejjaarf &middot; Meta Ads Specialist</span></div>
-      <button class="menu-btn" id="menuBtn" type="button">Data</button>
-    </div>
-    <nav id="tabs">
-      <button data-v="dash" class="on">Dashboard</button>
-      <button data-v="calc">Kalkulator</button>
-      <button data-v="audit">Audit Campaign</button>
-      <button data-v="week">Mingguan</button>
-      <button data-v="guide">Panduan</button>
-    </nav>
+<aside class="sb" id="sb">
+  <div class="sb-logo">
+    <div class="logo-mark"><svg class="i"><use href="#i-logo"/></svg></div>
+    <div><b>Boncos Fix Kit</b><small>Decision engine Meta Ads</small></div>
   </div>
-</header>
-
-<main class="wrap">
-
-  <!-- DASHBOARD -->
-  <section class="view on" id="v-dash">
-    <div class="title"><h2>Ringkasan</h2><p id="weekLabelDash">Minggu ini</p></div>
-    <div class="grid g5" style="margin-bottom:14px">
-      <div class="kpi"><span>Total spend</span><b id="dSpend">-</b></div>
-      <div class="kpi"><span>CTR</span><b id="dCtr">-</b></div>
-      <div class="kpi"><span>CPA</span><b id="dCpa">-</b></div>
-      <div class="kpi"><span>ROAS</span><b id="dRoas">-</b></div>
-      <div class="kpi main"><span>Rata-rata Ad Health</span><b id="dHealth">-</b></div>
-    </div>
-    <div class="card"><h3>Keputusan minggu ini</h3><div id="dDecision"></div></div>
-    <div class="card"><h3>Status campaign</h3><div class="row" id="dCounts" style="margin-bottom:12px"></div><ul class="lst" id="dCamps"></ul></div>
-    <div class="grid g2 split" style="align-items:start">
-      <div class="card"><h3>Insight otomatis</h3><div id="dInsights"></div></div>
-      <div class="card"><h3>ROAS 7 hari</h3><div id="dBars"></div><p class="small muted" id="dBarsNote" style="margin-top:8px"></p></div>
-    </div>
-    <div class="card"><h3>Campaign dengan ROAS tertinggi</h3><ul class="lst" id="dTop"></ul></div>
-  </section>
-
-  <!-- KALKULATOR -->
-  <section class="view" id="v-calc">
-    <div class="title"><h2>Kalkulator CPA &amp; ROAS</h2><p>Isi sekali. Angka di sini jadi patokan buat Audit dan Mingguan.</p></div>
-    <div class="grid g2 split" style="align-items:start">
-      <div class="card">
-        <label class="f"><span>Jenis campaign</span>
-          <select class="in" id="cMode"><option value="sales">Penjualan (Purchase)</option><option value="lead">Lead Gen</option></select></label>
-        <label class="f"><span>Harga jual</span><div class="pw"><i>Rp</i><input class="in pre num" id="cHarga" inputmode="numeric"></div></label>
-        <label class="f"><span>Biaya variabel per penjualan<small>Fee payment, platform, HPP per unit</small></span><div class="pw"><i>Rp</i><input class="in pre num" id="cVar" inputmode="numeric"></div></label>
-        <label class="f"><span>Biaya operasional per unit</span><div class="pw"><i>Rp</i><input class="in pre num" id="cOps" inputmode="numeric"></div></label>
-        <label class="f"><span>Target profit dari margin<small>50% artinya separuh margin jadi untung, separuh boleh dipakai iklan</small></span><div class="pw suf"><input class="in num" id="cProfit" inputmode="decimal"><i>%</i></div></label>
-      </div>
-      <div>
-        <div class="grid g2">
-          <div class="kpi main"><span id="lblCpa">CPA maksimal</span><b id="oCpa">-</b></div>
-          <div class="kpi main"><span>ROAS minimal</span><b id="oRoasMin">-</b></div>
-          <div class="kpi"><span>ROAS target (scale agresif)</span><b id="oRoasTarget">-</b></div>
-          <div class="kpi"><span>Break-even ROAS</span><b id="oBe">-</b></div>
-          <div class="kpi"><span>Margin per penjualan</span><b id="oMargin">-</b></div>
-          <div class="kpi"><span>Target profit per penjualan</span><b id="oProfit">-</b></div>
-        </div>
-        <div style="margin-top:12px" id="oValid"></div>
-        <div class="card small muted" style="margin-top:12px">
-          <b style="color:var(--text)">Cara hitung</b><br>
-          Margin = harga &minus; biaya variabel &minus; biaya operasional<br>
-          CPA maksimal = margin &times; (1 &minus; target profit)<br>
-          ROAS minimal = harga &divide; CPA maksimal<br>
-          ROAS target = ROAS minimal &times; 1,3<br>
-          Break-even ROAS = harga &divide; margin (di bawah ini, tiap penjualan rugi)
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- AUDIT -->
-  <section class="view" id="v-audit">
-    <div class="title"><h2>Audit Campaign</h2><p>Masukin angka tiap campaign atau ad set dari Ads Manager. Skor, status, diagnosis, dan rekomendasi keluar otomatis.</p></div>
-    <div class="row" style="margin-bottom:14px"><button class="btn" id="addCamp" type="button">+ Tambah campaign</button><button class="btn ghost imp-open" type="button">Import dari Ads Manager</button><span class="small muted" id="campCount"></span></div>
-    <div id="campList"></div>
-  </section>
-
-  <!-- MINGGUAN -->
-  <section class="view" id="v-week">
-    <div class="title"><h2>Monitor Mingguan</h2><p>Isi angka harian dari Ads Manager. CTR, CPM, CPC, CPA, dan ROAS dihitung otomatis.</p></div>
-    <div class="row" style="margin-bottom:14px"><button class="btn ghost imp-open" type="button">Import data harian dari Ads Manager</button></div>
-    <div class="card">
-      <label class="f" style="margin-bottom:12px"><span>Periode</span><input class="in" id="wLabel" placeholder="Contoh: Minggu ke-2 Desember"></label>
-      <div class="days" id="dayTabs"></div>
-      <div class="grid g2" style="margin-top:14px">
-        <label class="f"><span>Spend</span><div class="pw"><i>Rp</i><input class="in pre num wd" data-k="spend" inputmode="numeric"></div></label>
-        <label class="f"><span>Impresi</span><input class="in num wd" data-k="impr" inputmode="numeric"></label>
-        <label class="f"><span>Klik (link)</span><input class="in num wd" data-k="clicks" inputmode="numeric"></label>
-        <label class="f"><span id="lblConv">Pembelian</span><input class="in num wd" data-k="conv" inputmode="numeric"></label>
-        <label class="f" id="valWrap"><span>Nilai pembelian</span><div class="pw"><i>Rp</i><input class="in pre num wd" data-k="value" inputmode="numeric"></div></label>
-        <label class="f"><span>Frekuensi</span><input class="in num wd" data-k="freq" inputmode="decimal"></label>
-      </div>
-      <div class="row"><button class="btn ghost sm" type="button" id="clearDay">Kosongin hari ini</button></div>
-    </div>
-    <div class="card"><h3>Rekap 7 hari</h3><div class="scroll"><table class="tbl" id="wTable"></table></div></div>
-    <div class="card"><h3>Keputusan minggu ini</h3><div id="wDecision"></div></div>
-    <div class="card"><h3>Insight otomatis</h3><div id="wInsights"></div></div>
-    <div class="card"><h3>Action plan</h3><textarea class="in" id="wPlan" rows="4" placeholder="Rencana minggu depan, misalnya: refresh 3 hook di ad set B, naikin budget ad set A 15%."></textarea></div>
-    <div class="row"><button class="btn ghost" type="button" id="newWeek">Mulai minggu baru</button></div>
-    <div class="card" id="histCard" style="margin-top:14px;display:none"><h3>Riwayat minggu sebelumnya</h3><ul class="lst" id="histList"></ul></div>
-  </section>
-
-  <!-- PANDUAN -->
-  <section class="view guide" id="v-guide">
-    <div class="title"><h2>Panduan</h2><p>Urutan pakainya, sekali baca cukup.</p></div>
-    <div class="card"><h3>1. Kalkulator dulu</h3><ol>
-      <li>Pilih jenis campaign: penjualan atau lead gen.</li>
-      <li>Isi harga jual, biaya per penjualan, biaya operasional, dan target profit.</li>
-      <li>CPA maksimal, ROAS minimal, dan ROAS target jadi patokan semua halaman lain.</li></ol></div>
-    <div class="card"><h3>2. Audit campaign</h3><ol>
-      <li>Tambah campaign atau ad set, isi angka dari Ads Manager: budget, spend, CPM, CTR, CPA, ROAS.</li>
-      <li>Status, diagnosis, dan rekomendasi muncul otomatis.</li>
-      <li>Ad Health Score (0&ndash;100) itu ringkasan kondisi. Yang dipakai buat ambil keputusan tetap <b>status</b>-nya.</li></ol></div>
-    <div class="card"><h3>3. Monitor mingguan</h3><ol>
-      <li>Tiap hari isi spend, impresi, klik, konversi, nilai pembelian, dan frekuensi.</li>
-      <li>Insight tren butuh minimal 4&ndash;5 hari data.</li>
-      <li>Akhir minggu, tulis action plan lalu klik &ldquo;Mulai minggu baru&rdquo;. Ringkasannya kesimpen di riwayat.</li></ol></div>
-    <div class="card"><h3>Arti status</h3><ul>
-      <li><span class="st green">SCALE AGRESIF</span> ROAS &ge; target dan CPA aman. Naikin budget 20&ndash;30% per hari.</li>
-      <li><span class="st amber">SCALE PELAN</span> ROAS &ge; minimal tapi belum target. Naikin budget 10&ndash;15% per hari.</li>
-      <li><span class="st red">JANGAN SCALE</span> CTR &lt; 1%, CPA lewat batas, atau ROAS di bawah minimal.</li>
-      <li><span class="st grey">TUNGGU DATA</span> Angka belum lengkap.</li></ul></div>
-    <div class="card"><h3>Patokan yang dipakai</h3><ul>
-      <li>CTR &ge; 2% bagus, 1&ndash;2% normal, &lt; 1% creative perlu diganti.</li>
-      <li>CPM &gt; Rp50.000 dengan CTR &lt; 1,5% biasanya masalah audience atau creative.</li>
-      <li>Frekuensi &gt; 3 mulai jenuh, &gt; 4 terlalu tinggi, &ge; 5 di rata-rata mingguan dianggap audience fatigue.</li>
-      <li>ROAS dan CPA selalu dibandingin sama angka dari Kalkulator lu, bukan angka umum.</li></ul></div>
-    <div class="card"><h3>Import dari Ads Manager</h3><ol>
-      <li>Di Ads Manager, pilih level (campaign, ad set, atau iklan) dan rentang tanggalnya.</li>
-      <li>Pastikan kolom ini ada: amount spent, impressions, link clicks, CTR (link), CPM, results, cost per result, frequency. Buat penjualan tambahin purchase ROAS atau nilai konversi pembelian lewat Customize columns.</li>
-      <li>Buat Monitor Mingguan, pasang Breakdown &rarr; By time &rarr; Day dulu.</li>
-      <li>Export tabelnya ke CSV atau Excel, terus klik <b>Import dari Ads Manager</b> di sini.</li>
-      <li>CTR, CPM, CPA, dan ROAS dihitung ulang dari total spend, impresi, klik, dan konversi, jadi angka gabungan beberapa baris tetap akurat.</li></ol></div>
-    <div class="card"><h3>Soal data lu</h3><p class="small muted" style="font-size:14.5px">Semua data cuma kesimpen di browser yang lu pakai sekarang. Kalau ganti HP, ganti browser, atau hapus data browser, datanya ikut hilang. Pakai menu <b>Data &rarr; Export</b> buat backup, terus <b>Import</b> di perangkat lain.</p></div>
-  </section>
-</main>
-<footer>Boncos Fix Kit &middot; @ejjaarf &middot; v2.1</footer>
-
-<div id="menu"><div class="sheet">
-  <h3>Data lu</h3>
-  <button class="btn imp-open" type="button">Import dari Meta Ads (CSV/XLSX)</button>
-  <button class="btn ghost" id="mExport" type="button">Export backup (.json)</button>
-  <button class="btn ghost" id="mImport" type="button">Import backup</button>
-  <input type="file" id="importFile" accept="application/json,.json" hidden>
-  <button class="btn danger" id="mReset" type="button">Hapus semua data</button>
-  <button class="btn" id="mClose" type="button">Tutup</button>
-</div></div>
-<div class="ovl" id="imp"><div class="sheet">
-  <div class="sheet-h"><h3>Import dari Meta Ads</h3><button class="btn ghost sm" id="impClose" type="button">Tutup</button></div>
-  <div id="impS1">
-    <label class="drop"><input type="file" id="impFile" accept=".csv,.xlsx,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><b>Pilih file CSV atau XLSX</b><span>Hasil export tabel dari Ads Manager</span></label>
-    <div id="impErr" style="margin-top:10px"></div>
-    <details class="howto"><summary>Cara export dari Ads Manager</summary><ol>
-      <li>Pilih tab Campaign, Ad set, atau Ad, lalu atur rentang tanggal.</li>
-      <li>Cek kolomnya: amount spent, impressions, link clicks, CTR, CPM, results, cost per result, frequency. Kalau jualan, tambahin purchase ROAS atau nilai konversi pembelian.</li>
-      <li>Mau isi Monitor Mingguan? Pasang Breakdown &rarr; By time &rarr; Day.</li>
-      <li>Klik Export, pilih CSV atau Excel.</li></ol></details>
+  <nav class="sb-nav" id="nav">
+    <button data-v="dash" class="on" type="button"><svg class="i"><use href="#i-grid"/></svg>Dashboard</button>
+    <button data-v="camps" type="button"><svg class="i"><use href="#i-megaphone"/></svg>Campaign<span class="cnt" id="navCnt">0</span></button>
+    <button data-v="trend" type="button"><svg class="i"><use href="#i-activity"/></svg>Tren Harian</button>
+    <button data-v="calc" type="button"><svg class="i"><use href="#i-calc"/></svg>Kalkulator</button>
+    <button data-v="import" type="button"><svg class="i"><use href="#i-upload"/></svg>Import Data</button>
+    <button data-v="guide" type="button"><svg class="i"><use href="#i-book"/></svg>Panduan</button>
+  </nav>
+  <div class="sb-group">Data lu</div>
+  <div class="sb-nav">
+    <button id="bkExport" type="button"><svg class="i"><use href="#i-download"/></svg>Backup data</button>
+    <button id="bkImport" type="button"><svg class="i"><use href="#i-restore"/></svg>Pulihkan backup</button>
+    <button id="bkReset" type="button"><svg class="i"><use href="#i-trash"/></svg>Hapus semua data</button>
   </div>
-  <div id="impS2" hidden></div>
+  <div class="sb-foot">
+    <div class="sb-nav"><button id="lockBtn" type="button"><svg class="i"><use href="#i-lock"/></svg>Kunci aplikasi</button></div>
+    <p>v3.0 &middot; @ejjaarf</p>
+  </div>
+</aside>
+<div class="scrim" id="scrim"></div>
+<input type="file" id="restoreFile" accept="application/json,.json" hidden>
+
+<div class="main">
+  <header class="top">
+    <button class="icon-btn mob" id="menuBtn" type="button" aria-label="Menu"><svg class="i"><use href="#i-menu"/></svg></button>
+    <div><h1 id="pageTitle">Dashboard</h1><p id="pageSub"></p></div>
+    <div class="top-r">
+      <div class="src" id="srcBadge" data-go="import"></div>
+      <button class="btn" data-go="import" type="button"><svg class="i"><use href="#i-upload"/></svg><span class="lbl">Import data</span></button>
+    </div>
+  </header>
+
+  <div class="content">
+    <!-- DASHBOARD -->
+    <section class="view on" id="v-dash">
+      <div class="dash">
+        <div class="stack">
+          <div class="hero" id="hero"></div>
+          <div class="kpis" id="kpis"></div>
+          <div class="card">
+            <div class="card-h"><div><h3 id="dChartT">ROAS per hari</h3><p id="dChartS"></p></div><button class="link" data-go="trend" type="button">Lihat tren<svg class="i"><use href="#i-right"/></svg></button></div>
+            <div id="dChart"></div>
+          </div>
+          <div class="card flush tbl-wrap">
+            <div class="card-h"><div><h3>Campaign dengan spend terbesar</h3><p>Klik baris buat lihat diagnosis lengkap.</p></div><button class="link" data-go="camps" type="button">Lihat semua<svg class="i"><use href="#i-right"/></svg></button></div>
+            <div id="dTable"></div>
+          </div>
+        </div>
+        <aside class="dash-side stack">
+          <div class="card"><div class="card-h"><h3>Status campaign</h3></div><div id="dDist"></div></div>
+          <div class="card"><div class="card-h"><div><h3>Perlu perhatian</h3><p>Campaign yang sebaiknya gak di-scale dulu</p></div></div><div id="dAttn"></div></div>
+          <div class="card"><div class="card-h"><div><h3>Batas aman</h3><p>Dari Kalkulator</p></div><button class="link" data-go="calc" type="button">Ubah</button></div><div id="dLimits"></div></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- CAMPAIGN -->
+    <section class="view" id="v-camps">
+      <div class="toolbar">
+        <div class="seg" id="campSeg"></div>
+        <div class="tb-r">
+          <label class="search"><svg class="i"><use href="#i-search"/></svg><input id="campQ" placeholder="Cari campaign" autocomplete="off"></label>
+          <button class="btn ghost" id="addCamp" type="button"><svg class="i"><use href="#i-plus"/></svg>Tambah manual</button>
+        </div>
+      </div>
+      <div class="card flush tbl-wrap" id="campCard"></div>
+    </section>
+
+    <!-- TREN -->
+    <section class="view" id="v-trend">
+      <div class="toolbar" id="trendBar">
+        <label class="selbox"><span>Campaign</span><select id="trendCamp"></select></label>
+        <div class="tb-r small muted" id="trendRange"></div>
+      </div>
+      <div id="trendEmpty"></div>
+      <div class="stack" id="trendBody">
+        <div class="kpis k4" id="tKpis"></div>
+        <div id="tDecision"></div>
+        <div class="grid2">
+          <div class="card"><div class="card-h"><div><h3>Spend per hari</h3></div></div><div id="chSpend"></div></div>
+          <div class="card"><div class="card-h"><div><h3 id="chMainT">ROAS per hari</h3><p id="chMainS"></p></div></div><div id="chMain"></div></div>
+          <div class="card"><div class="card-h"><div><h3 id="chCpaT">CPA per hari</h3><p id="chCpaS"></p></div></div><div id="chCpa"></div></div>
+          <div class="card"><div class="card-h"><div><h3>CTR (link) per hari</h3><p>Garis putus-putus = 1%, batas minimal yang sehat</p></div></div><div id="chCtr"></div></div>
+        </div>
+        <div class="card"><div class="card-h"><h3>Insight tren</h3></div><div id="tIns"></div></div>
+        <div class="card flush"><div class="card-h"><h3>Data harian</h3></div><div class="scroll"><table class="dt" id="tTable"></table></div></div>
+      </div>
+    </section>
+
+    <!-- KALKULATOR -->
+    <section class="view" id="v-calc">
+      <div class="grid2" style="align-items:start">
+        <div class="card">
+          <div class="card-h"><div><h3>Data produk</h3><p>Isi sekali. Semua status campaign dinilai dari angka ini.</p></div></div>
+          <label class="f"><span>Jenis campaign utama</span>
+            <select class="in" id="cMode"><option value="sales">Penjualan (purchase)</option><option value="lead">Lead gen</option></select></label>
+          <div class="fg">
+            <label class="f full"><span>Harga jual</span><div class="pw"><i>Rp</i><input class="in" id="cHarga" inputmode="numeric"></div></label>
+            <label class="f"><span>Biaya variabel per penjualan<small>Fee payment, platform, HPP</small></span><div class="pw"><i>Rp</i><input class="in" id="cVar" inputmode="numeric"></div></label>
+            <label class="f"><span>Biaya operasional per unit<small>Admin, packing, CS</small></span><div class="pw"><i>Rp</i><input class="in" id="cOps" inputmode="numeric"></div></label>
+            <label class="f full"><span>Target profit dari margin<small>50% artinya separuh margin jadi untung, separuh boleh dipakai buat iklan</small></span><div class="pw suf"><input class="in" id="cProfit" inputmode="decimal"><i>%</i></div></label>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))" id="calcOut"></div>
+          <div id="oValid"></div>
+          <div class="card small">
+            <div class="card-h"><h3>Cara hitung</h3></div>
+            <ul class="lst">
+              <li><div class="lt"><b>Margin</b><span>Harga jual &minus; biaya variabel &minus; biaya operasional</span></div></li>
+              <li><div class="lt"><b>CPA maksimal</b><span>Margin &times; (1 &minus; target profit)</span></div></li>
+              <li><div class="lt"><b>ROAS minimal</b><span>Harga jual &divide; CPA maksimal</span></div></li>
+              <li><div class="lt"><b>ROAS target</b><span>ROAS minimal &times; 1,3. Di atas ini baru boleh scale agresif</span></div></li>
+              <li><div class="lt"><b>Break-even ROAS</b><span>Harga jual &divide; margin. Di bawah ini tiap penjualan rugi</span></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- IMPORT -->
+    <section class="view" id="v-import">
+      <div class="imp-grid">
+        <div class="stack">
+          <div class="card">
+            <div id="impS1">
+              <label class="drop" id="dropZone">
+                <input type="file" id="impFile" accept=".csv,.xlsx,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+                <div class="eic"><svg class="i"><use href="#i-upload"/></svg></div>
+                <b>Tarik file ke sini, atau klik buat pilih</b>
+                <span>CSV atau XLSX hasil Export dari Ads Manager</span>
+              </label>
+              <div id="impErr" style="margin-top:12px"></div>
+            </div>
+            <div id="impS2" hidden></div>
+          </div>
+        </div>
+        <aside class="stack">
+          <div class="card">
+            <div class="card-h"><h3>Cara export dari Ads Manager</h3></div>
+            <ol class="steps">
+              <li><b>Pilih level dan tanggal</b><span>Tab Campaign, Ad set, atau Ad. Atur rentang tanggal, misalnya 7 atau 14 hari terakhir.</span></li>
+              <li><b>Cek kolomnya</b><span>Amount spent, impressions, link clicks, CPM, CTR, results, cost per result, frequency. Buat jualan tambahin purchase ROAS atau nilai konversi pembelian.</span></li>
+              <li><b>Pasang breakdown harian</b><span>Breakdown &rarr; By time &rarr; Day. Satu file ini ngisi Dashboard, Campaign, dan Tren Harian sekaligus.</span></li>
+              <li><b>Export tabel</b><span>Pilih format CSV atau Excel, terus upload di sini.</span></li>
+            </ol>
+          </div>
+          <div class="card"><div class="card-h"><h3>Riwayat import</h3></div><div id="impHist"></div></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- PANDUAN -->
+    <section class="view" id="v-guide">
+      <div class="guide-grid">
+        <div class="card"><h3>Alur pakai</h3><ol>
+          <li><b>Isi Kalkulator</b> sekali: harga jual, biaya, dan target profit. Ini yang nentuin CPA maksimal dan ROAS minimal.</li>
+          <li><b>Export data dari Ads Manager</b> pakai breakdown harian, terus upload di Import Data.</li>
+          <li><b>Buka Dashboard</b> buat lihat ringkasan dan campaign yang perlu perhatian.</li>
+          <li><b>Klik campaign</b> buat lihat diagnosis, masalah utama, dan rekomendasi.</li>
+          <li><b>Cek Tren Harian</b> sebelum naikin budget, biar ketahuan kalau performanya lagi turun.</li></ol></div>
+        <div class="card"><h3>Arti status</h3><ul class="legend-st">
+          <li><span class="lic green" style="width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none"><svg class="i"><use href="#i-rocket"/></svg></span><div><b>Scale agresif</b><span>ROAS di atas target dan CPA aman. Naikin budget 20&ndash;30% per hari.</span></div></li>
+          <li><span class="lic green" style="width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none"><svg class="i"><use href="#i-trend"/></svg></span><div><b>Scale pelan</b><span>ROAS udah lewat minimal tapi belum target. Naikin budget 10&ndash;15% per hari.</span></div></li>
+          <li><span class="lic amber" style="width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none"><svg class="i"><use href="#i-eye"/></svg></span><div><b>Pantau</b><span>Belum ada sinyal kuat ke arah mana pun.</span></div></li>
+          <li><span class="lic red" style="width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none"><svg class="i"><use href="#i-stop"/></svg></span><div><b>Jangan scale</b><span>CTR di bawah 1%, CPA lewat batas, ROAS di bawah minimal, atau belum ada konversi padahal spend udah lewat 2&times; CPA maksimal.</span></div></li>
+          <li><span class="lic grey" style="width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none"><svg class="i"><use href="#i-clock"/></svg></span><div><b>Tunggu data</b><span>Angka belum lengkap, atau spend belum cukup buat dinilai.</span></div></li></ul></div>
+        <div class="card"><h3>Patokan yang dipakai</h3><ul>
+          <li>CTR (link) di atas 2% bagus, 1&ndash;2% normal, di bawah 1% creative perlu diganti.</li>
+          <li>CPM di atas Rp50.000 dengan CTR di bawah 1,5% biasanya masalah audience atau creative.</li>
+          <li>Frekuensi harian di atas 2 artinya orang yang sama lihat iklan lu lebih dari 2 kali sehari. Siapin creative baru.</li>
+          <li>ROAS dan CPA selalu dibandingin sama angka dari Kalkulator lu, bukan angka umum.</li>
+          <li>Ad Health Score (0&ndash;100) itu ringkasan. Yang dipakai buat keputusan tetap statusnya.</li></ul></div>
+        <div class="card"><h3>Soal data lu</h3><ul>
+          <li>Semua data cuma kesimpen di browser yang lu pakai sekarang. Gak ada yang dikirim ke server.</li>
+          <li>Ganti HP, ganti browser, atau hapus data browser, datanya ikut hilang.</li>
+          <li>Pakai <b>Backup data</b> di menu samping buat simpan file cadangan, terus <b>Pulihkan backup</b> di perangkat lain.</li>
+          <li>Import file baru bakal ganti campaign hasil import sebelumnya. Campaign yang lu tambah manual tetap ada.</li></ul></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="drawer" id="drawer"><div class="dr-scrim" id="drScrim"></div><div class="dr-panel">
+  <div class="dr-h"><div class="dt-t"><small id="drType"></small><h3 id="drName"></h3></div><button class="icon-btn" id="drClose" type="button" aria-label="Tutup"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="dr-b" id="drBody"></div>
 </div></div>
 <div class="toast" id="toast"></div>
-
 <script>
 (function () {
   'use strict';
   /* ===== KODE AKSES =====
-     Simpan SHA-256 dari kode akses (huruf besar). Ganti/tambah kode dengan hash baru.
-     Ini proteksi ringan: kode bisa dibagiin, dan file HTML bisa dibaca siapa pun. */
+     SHA-256 dari kode akses (huruf besar). Ganti/tambah hash buat kode baru.
+     Proteksi ringan: kode bisa dibagiin dan isi file bisa dibaca siapa pun. */
   var ACCESS_HASHES = ['9f00e49408fb353b2d0ddbe2f999ff77b71dde92798c022db13ce91f1c2cf209']; // BFK2026
-  var KEY = 'bfk_app_v2', GATE_KEY = 'bfk_access_v2';
-  var MAX_CAMPS = 20;
+  var KEY = 'bfk_app_v3', OLD_KEY = 'bfk_app_v2', GATE_KEY = 'bfk_access_v2';
+  var MAX_CAMPS = 50, MAX_DAYS = 60;
+  var PRI = '#3d6bf0';
 
   /* ===== util ===== */
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function ic(n, extra) { return '<svg class="i"' + (extra ? ' ' + extra : '') + '><use href="#i-' + n + '"/></svg>'; }
   function num(v, isDec) {
     if (v === null || v === undefined) return null;
     if (typeof v === 'number') return isFinite(v) ? v : null;
@@ -375,38 +595,54 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 0 30px
     return isFinite(n) ? n : null;
   }
   function has(n) { return n !== null && n !== undefined && isFinite(n); }
-  function rp(n) { return has(n) ? 'Rp' + Math.round(n).toLocaleString('id-ID') : '-'; }
-  function dec(n, d) { return has(n) ? n.toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d }) : '-'; }
-  function pct(n) { return has(n) ? dec(n * 100, 2) + '%' : '-'; }
-  function xr(n) { return has(n) ? dec(n, 2) + 'x' : '-'; }
-  function avg(a) { var v = a.filter(has); return v.length ? v.reduce(function (s, x) { return s + x; }, 0) / v.length : null; }
-  function sum(a) { return a.filter(has).reduce(function (s, x) { return s + x; }, 0); }
-  function fmtInput(el) {
-    var raw = el.value;
-    if (el.inputMode === 'numeric') {
-      var d = raw.replace(/\D/g, '');
-      el.value = d ? parseInt(d, 10).toLocaleString('id-ID') : '';
-    }
+  function rp(n) { return has(n) ? 'Rp' + Math.round(n).toLocaleString('id-ID') : '–'; }
+  function rpShort(n) {
+    if (!has(n)) return '–';
+    var a = Math.abs(n);
+    if (a >= 1e9) return 'Rp' + dec(n / 1e9, a >= 1e10 ? 0 : 1) + 'M';
+    if (a >= 1e6) return 'Rp' + dec(n / 1e6, a >= 1e7 ? 0 : 1) + 'jt';
+    if (a >= 1e3) return 'Rp' + Math.round(n / 1e3) + 'rb';
+    return 'Rp' + Math.round(n);
   }
+  function dec(n, d) { return has(n) ? n.toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d }) : '–'; }
+  function pct(n) { return has(n) ? dec(n * 100, 2) + '%' : '–'; }
+  function xr(n) { return has(n) ? dec(n, 2) + 'x' : '–'; }
+  function int(n) { return has(n) ? Math.round(n).toLocaleString('id-ID') : '–'; }
+  function avg(a) { var v = a.filter(has); return v.length ? v.reduce(function (s, x) { return s + x; }, 0) / v.length : null; }
+  function fmtInput(el) {
+    if (el.inputMode !== 'numeric') return;
+    var d = el.value.replace(/\D/g, '');
+    el.value = d ? parseInt(d, 10).toLocaleString('id-ID') : '';
+  }
+  function dShort(iso) { var p = iso.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', timeZone: 'UTC' }); }
+  function dLong(iso) { var p = iso.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); }
+  function dRange(a, b) { if (!a) return ''; if (!b || a === b) return dLong(a).replace(/^\w+,?\s*/, ''); return dShort(a) + ' – ' + dLong(b).replace(/^\w+,?\s*/, ''); }
+  function stamp(t) { return new Date(t).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
   var toastT;
-  function toast(m) { var t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, 1800); }
+  function toast(m, icon) { var t = $('toast'); t.innerHTML = ic(icon || 'check') + '<span>' + esc(m) + '</span>'; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, 2400); }
+  function confirmBox(m) { try { return window.confirm(m); } catch (e) { return true; } }
 
   /* ===== state ===== */
-  function blankWeek() { var d = []; for (var i = 0; i < 7; i++) d.push({}); return { label: '', days: d, plan: '' }; }
-  var DEF = { calc: { mode: 'sales', harga: 97000, var: 5000, ops: 3500, profit: 50 }, camps: [], week: blankWeek(), hist: [] };
+  var DEF = { calc: { mode: 'sales', harga: 97000, var: 5000, ops: 3500, profit: 50 }, camps: [], daily: null, src: null, imports: [] };
   var S;
   function load() {
     try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
-    if (!S || typeof S !== 'object') S = JSON.parse(JSON.stringify(DEF));
+    if (!S || typeof S !== 'object') {
+      var old = null;
+      try { old = JSON.parse(localStorage.getItem(OLD_KEY)); } catch (e) {}
+      S = JSON.parse(JSON.stringify(DEF));
+      if (old && old.calc) { S.calc = old.calc; S.camps = Array.isArray(old.camps) ? old.camps : []; }
+    }
     S.calc = Object.assign({}, DEF.calc, S.calc || {});
     S.camps = Array.isArray(S.camps) ? S.camps : [];
-    S.week = S.week && Array.isArray(S.week.days) && S.week.days.length === 7 ? S.week : blankWeek();
-    S.hist = Array.isArray(S.hist) ? S.hist : [];
+    S.camps.forEach(function (c) { if (!c.src) c.src = 'manual'; if (!c.id) c.id = Math.random().toString(36).slice(2); });
+    S.imports = Array.isArray(S.imports) ? S.imports : [];
+    if (S.daily && !(Array.isArray(S.daily.dates) && Array.isArray(S.daily.total))) S.daily = null;
   }
   var saveT;
   function save() {
     clearTimeout(saveT);
-    saveT = setTimeout(function () { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Gagal nyimpen di browser ini'); } }, 250);
+    saveT = setTimeout(function () { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Gagal nyimpen. Memori browser penuh?', 'alert'); } }, 200);
   }
 
   /* ===== engine: kalkulator ===== */
@@ -419,13 +655,12 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 0 30px
       roasMin: roasMin, roasTarget: has(roasMin) ? roasMin * 1.3 : null, be: !lead && margin > 0 ? h / margin : null };
   }
 
-  /* ===== engine: audit (mengikuti rumus sheet Campaign Audit) ===== */
+  /* ===== engine: audit campaign ===== */
   function tier(v, steps) { for (var i = 0; i < steps.length; i++) if (steps[i][0](v)) return steps[i][1]; return 0; }
   function audit(r, K) {
-    var out = { scores: {}, health: null, status: '—', tone: 'grey', diag: '—', reco: '—', insight: '—' };
-    if (!r.name) return out;
+    var out = { scores: {}, health: null, status: 'TUNGGU DATA', tone: 'grey', diag: 'Data belum diisi.', reco: 'Lengkapi data campaign.', insight: '—' };
     var lead = r.type === 'lead';
-    var E = num(r.budget), F = num(r.spend), G = num(r.cpm), Hp = num(r.ctr, true), I = num(r.cpa), J = num(r.roas, true);
+    var F = num(r.spend), G = num(r.cpm), Hp = num(r.ctr, true), I = num(r.cpa), J = num(r.roas, true);
     var H = has(Hp) ? Hp / 100 : null;
     var Kc = K.cpaMax, L = K.roasMin, M = K.roasTarget;
     var sc = out.scores;
@@ -433,16 +668,14 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 0 30px
     sc.cpm = has(G) ? tier(G, [[function (x) { return x <= 30000; }, 100], [function (x) { return x <= 40000; }, 80], [function (x) { return x <= 50000; }, 60], [function (x) { return x <= 70000; }, 40], [function (x) { return x <= 90000; }, 20]]) : null;
     sc.cpa = (has(I) && I !== 0 && Kc > 0) ? tier(I, [[function (x) { return x <= Kc; }, 100], [function (x) { return x <= Kc * 1.2; }, 80], [function (x) { return x <= Kc * 1.5; }, 60], [function (x) { return x <= Kc * 2; }, 40], [function (x) { return x <= Kc * 3; }, 20]]) : null;
     sc.roas = (!lead && has(J) && J !== 0 && L > 0) ? tier(J, [[function (x) { return x >= L * 1.5; }, 100], [function (x) { return x >= L * 1.3; }, 80], [function (x) { return x >= L; }, 60], [function (x) { return x >= L * .7; }, 40], [function (x) { return x >= L * .5; }, 20]]) : null;
-    if (lead) { if (has(sc.ctr) && has(sc.cpm) && has(sc.cpa)) out.health = Math.round((sc.ctr * .2 + sc.cpm * .1 + sc.cpa * .7)); }
+    if (lead) { if (has(sc.ctr) && has(sc.cpm) && has(sc.cpa)) out.health = Math.round(sc.ctr * .2 + sc.cpm * .1 + sc.cpa * .7); }
     else if (has(sc.ctr) && has(sc.cpm) && has(sc.cpa) && has(sc.roas)) out.health = Math.round(sc.ctr * .2 + sc.cpm * .1 + sc.cpa * .35 + sc.roas * .35);
 
-    // budget gak ikut syarat: gak dipakai di keputusan mana pun
     var missing = !F || !G || !H || (!lead && I > 0 && !has(J));
     var noConv = !missing && Kc > 0 && !(I > 0);
     var burned = noConv && F >= Kc * 2;
     if (burned) { sc.cpa = 0; if (!lead) sc.roas = 0; out.health = Math.round(sc.ctr * .2 + sc.cpm * .1); }
     var Iv = has(I) ? I : 0, Jv = has(J) ? J : 0;
-    // STATUS
     if (missing) { out.status = 'TUNGGU DATA'; out.tone = 'grey'; }
     else if (!(Kc > 0)) { out.status = 'ISI KALKULATOR'; out.tone = 'grey'; }
     else if (noConv) { out.status = burned ? 'JANGAN SCALE' : 'TUNGGU DATA'; out.tone = burned ? 'red' : 'grey'; }
@@ -451,16 +684,15 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 0 30px
       else { out.status = 'SCALE'; out.tone = 'green'; }
     } else {
       if (H < .01 || Iv > Kc || Jv < L) { out.status = 'JANGAN SCALE'; out.tone = 'red'; }
-      else if (Jv >= L && Jv < M) { out.status = 'SCALE PELAN'; out.tone = 'amber'; }
+      else if (Jv >= L && Jv < M) { out.status = 'SCALE PELAN'; out.tone = 'green'; }
       else if (Jv >= M && Iv <= Kc) { out.status = 'SCALE AGRESIF'; out.tone = 'green'; }
       else { out.status = 'MONITOR'; out.tone = 'amber'; }
     }
-    // DIAGNOSIS + REKOMENDASI
     if (missing) {
-      out.diag = 'Data belum cukup. Lengkapi semua kolom input.';
-      out.reco = lead ? 'Lengkapi data spend, CPM, CTR, dan CPL dulu.' : 'Lengkapi data spend, CPM, CTR, CPA, dan ROAS dulu.';
+      out.diag = 'Data belum lengkap.';
+      out.reco = lead ? 'Lengkapi spend, CPM, CTR, dan CPL.' : 'Lengkapi spend, CPM, CTR, CPA, dan ROAS.';
     } else if (!(Kc > 0)) {
-      out.diag = 'Kalkulator belum diisi, jadi batas CPA belum ada.'; out.reco = 'Isi tab Kalkulator dulu.';
+      out.diag = 'Kalkulator belum diisi, jadi batas CPA belum ada.'; out.reco = 'Isi Kalkulator dulu.';
     } else if (burned) {
       out.diag = 'Belum ada ' + (lead ? 'lead' : 'konversi') + ' padahal spend udah lewat 2× ' + (lead ? 'CPL' : 'CPA') + ' maksimal.';
       out.reco = 'Stop dulu. Cek tracking pixel, landing page, dan offer sebelum ganti creative.';
@@ -480,350 +712,634 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 0 30px
       else if (Jv < M) { out.diag = 'ROAS udah lewat minimal tapi belum stabil di target.'; out.reco = 'Scale pelan: naikin budget 10–15% per hari sambil pantau CPA dan CTR.'; }
       else { out.diag = 'Profit tinggi. ROAS di atas target dan campaign sehat.'; out.reco = 'Scale agresif: naikin budget 20–30% per hari dan pertahankan creative yang menang.'; }
     }
-    // MASALAH UTAMA
-    if (burned) out.insight = 'Masalah utama: belum ada konversi sama sekali. Pastikan pixel kebaca dulu sebelum nyalahin creative.';
+    if (burned) out.insight = 'Belum ada konversi sama sekali. Pastikan pixel kebaca dulu sebelum nyalahin creative.';
     else if (noConv) out.insight = 'Belum bisa dinilai.';
     else if (!missing && Kc > 0) {
       if (lead) {
-        out.insight = (Iv <= Kc && H >= .01) ? 'Lead generation sehat. CPL masih aman.' : H < .01 ? 'Masalah utama di CTR: hook atau creative belum cukup kuat.' : G > 50000 ? 'Masalah utama di CPM: audience atau relevansi iklan perlu dioptimasi.' : Iv > Kc ? 'Masalah utama di CPL: biaya lead melebihi batas aman.' : 'Perlu optimasi lebih lanjut.';
+        out.insight = (Iv <= Kc && H >= .01) ? 'Gak ada masalah besar. CPL masih aman.' : H < .01 ? 'CTR: hook atau creative belum cukup kuat.' : G > 50000 ? 'CPM: audience atau relevansi iklan perlu dioptimasi.' : Iv > Kc ? 'CPL: biaya lead melebihi batas aman.' : 'Perlu optimasi lebih lanjut.';
       } else {
-        out.insight = (Jv >= M && Iv <= Kc && H >= .01) ? 'Campaign menang. Performa sehat dan siap di-scale.' : (Jv >= L && Jv < M) ? 'Udah lewat ROAS minimal tapi belum stabil buat scale agresif.' : H < .01 ? 'Masalah utama di CTR: hook atau creative belum cukup kuat.' : G > 50000 ? 'Masalah utama di CPM: biaya impresi tinggi, cek audience dan relevansi iklan.' : Iv > Kc ? 'Masalah utama di CPA: biaya konversi lewat batas dari kalkulator.' : Jv < L ? 'Campaign belum profitable. Benerin bottleneck utama sebelum scale.' : 'Perlu optimasi lebih lanjut.';
+        out.insight = (Jv >= M && Iv <= Kc && H >= .01) ? 'Gak ada. Performa sehat dan siap di-scale.' : H < .01 ? 'CTR: hook atau creative belum cukup kuat.' : G > 50000 ? 'CPM: biaya impresi tinggi, cek audience dan relevansi iklan.' : Iv > Kc ? 'CPA: biaya konversi lewat batas dari Kalkulator.' : Jv < L ? 'ROAS: belum profitable, benerin bottleneck utama dulu.' : (Jv < M) ? 'ROAS belum stabil di target buat scale agresif.' : 'Perlu optimasi lebih lanjut.';
       }
     }
     return out;
   }
+  var ST = {
+    'SCALE AGRESIF': { g: 'scale', label: 'Scale agresif', tone: 'green', icon: 'rocket', ord: 0 },
+    'SCALE': { g: 'scale', label: 'Scale', tone: 'green', icon: 'rocket', ord: 1 },
+    'SCALE PELAN': { g: 'scale', label: 'Scale pelan', tone: 'green', icon: 'trend', ord: 2 },
+    'MONITOR': { g: 'watch', label: 'Pantau', tone: 'amber', icon: 'eye', ord: 3 },
+    'JANGAN SCALE': { g: 'stop', label: 'Jangan scale', tone: 'red', icon: 'stop', ord: 4 },
+    'TUNGGU DATA': { g: 'wait', label: 'Tunggu data', tone: 'grey', icon: 'clock', ord: 5 },
+    'ISI KALKULATOR': { g: 'wait', label: 'Isi kalkulator', tone: 'grey', icon: 'calc', ord: 6 }
+  };
+  var GROUPS = [['all', 'Semua'], ['scale', 'Siap scale'], ['watch', 'Pantau'], ['stop', 'Jangan scale'], ['wait', 'Tunggu data']];
+  function stHtml(status) { var s = ST[status] || ST['TUNGGU DATA']; return '<span class="st ' + s.tone + '">' + s.label + '</span>'; }
+  function healthHtml(h) {
+    if (!has(h)) return '<span class="muted">–</span>';
+    var t = h >= 80 ? 'green' : h >= 60 ? 'amber' : 'red';
+    return '<span class="hb ' + t + '"><i><b style="width:' + h + '%"></b></i>' + h + '</span>';
+  }
+  function campsAudited() {
+    var K = calc();
+    return S.camps.map(function (c) { return { c: c, a: audit(c, K) }; });
+  }
 
-  /* ===== engine: mingguan ===== */
-  function weekCalc(K) {
-    var d = S.week.days.map(function (x) {
-      var sp = num(x.spend), im = num(x.impr), cl = num(x.clicks), cv = num(x.conv), va = num(x.value), fr = num(x.freq, true);
-      return {
-        spend: sp, impr: im, clicks: cl, conv: cv, value: va, freq: fr,
-        ctr: im > 0 && has(cl) ? cl / im : null,
-        cpm: im > 0 && has(sp) ? sp / im * 1000 : null,
-        cpc: cl > 0 && has(sp) ? sp / cl : null,
-        cpa: cv > 0 && has(sp) ? sp / cv : null,
-        roas: !K.lead && sp > 0 && has(va) ? va / sp : null,
-        filled: has(sp) && sp > 0
-      };
+  /* ===== engine: total & tren ===== */
+  function campRaw(c) {
+    var sp = num(c.spend) || 0, m = c.m || {};
+    var cpm = num(c.cpm), ctr = num(c.ctr, true), cpa = num(c.cpa), ro = num(c.roas, true);
+    var im = has(m.impr) ? m.impr : (cpm > 0 ? sp / cpm * 1000 : 0);
+    var cl = has(m.clicks) ? m.clicks : (has(ctr) ? im * ctr / 100 : 0);
+    var cv = has(m.conv) ? m.conv : (cpa > 0 ? sp / cpa : 0);
+    var va = c.type === 'lead' ? null : (has(m.value) ? m.value : (has(ro) ? ro * sp : null));
+    return { spend: sp, impr: im, clicks: cl, conv: cv, value: va };
+  }
+  function totals(list, mode) {
+    var t = { spend: 0, impr: 0, clicks: 0, conv: 0, value: 0, vSpend: 0, n: 0, cSpend: 0, cClicks: 0, cN: 0 };
+    list.forEach(function (c) {
+      var r = campRaw(c); if (!(r.spend > 0)) return;
+      t.n++; t.spend += r.spend; t.impr += r.impr; t.clicks += r.clicks;
+      if (!mode || c.type === mode) { t.conv += r.conv; t.cSpend += r.spend; t.cClicks += r.clicks; t.cN++; }
+      if (has(r.value)) { t.value += r.value; t.vSpend += r.spend; }
     });
-    var T = { spend: sum(d.map(function (x) { return x.spend; })), impr: sum(d.map(function (x) { return x.impr; })), clicks: sum(d.map(function (x) { return x.clicks; })), conv: sum(d.map(function (x) { return x.conv; })), value: sum(d.map(function (x) { return x.value; })) };
-    T.ctr = T.impr > 0 ? T.clicks / T.impr : null;
-    T.cpm = T.impr > 0 ? T.spend / T.impr * 1000 : null;
-    T.cpc = T.clicks > 0 ? T.spend / T.clicks : null;
-    T.cpa = T.conv > 0 ? T.spend / T.conv : null;
-    T.roas = !K.lead && T.spend > 0 ? T.value / T.spend : null;
-    T.freq = avg(d.map(function (x) { return x.freq; }));
-    T.days = d.filter(function (x) { return x.filled; }).length;
-    function seg(key, a, b) { return avg(d.slice(a, b).map(function (x) { return x[key]; })); }
-
-    // keputusan (urutan rumus sheet, dengan perbaikan: 0 konversi tidak dianggap "belum ada data")
-    var decision, tone;
-    var cpaMax = K.cpaMax, L = K.roasMin, M = K.roasTarget;
-    var roasEarly = seg('roas', 0, 5), roasLate = seg('roas', 5, 7);
-    if (!(T.spend > 0)) { decision = 'Belum ada data. Isi angka harian minggu ini.'; tone = 'grey'; }
+    t.ctr = t.impr > 0 ? t.clicks / t.impr : null;
+    t.cpm = t.impr > 0 ? t.spend / t.impr * 1000 : null;
+    t.cpa = t.conv > 0 ? t.cSpend / t.conv : null;
+    t.roas = t.vSpend > 0 ? t.value / t.vSpend : null;
+    t.cvr = t.cClicks > 0 ? t.conv / t.cClicks : null;
+    return t;
+  }
+  function derive(x) {
+    if (!x) return { spend: null, impr: null, clicks: null, conv: null, value: null, freq: null, ctr: null, cpm: null, cpc: null, cpa: null, roas: null };
+    var sp = x.spend, im = x.impr, cl = x.clicks, cv = x.conv, va = x.value;
+    return { spend: sp, impr: im, clicks: cl, conv: cv, value: va, freq: x.freq,
+      ctr: im > 0 && has(cl) ? cl / im : null, cpm: im > 0 ? sp / im * 1000 : null, cpc: cl > 0 ? sp / cl : null,
+      cpa: cv > 0 ? sp / cv : null, roas: sp > 0 && has(va) ? va / sp : null };
+  }
+  function sumDays(arr) {
+    var t = { spend: 0, impr: 0, clicks: 0, conv: 0, value: 0, hasC: false, hasV: false, hasCl: false, fw: 0, fi: 0 };
+    arr.forEach(function (x) {
+      if (!x) return;
+      t.spend += x.spend || 0; t.impr += x.impr || 0;
+      if (has(x.clicks)) { t.clicks += x.clicks; t.hasCl = true; }
+      if (has(x.conv)) { t.conv += x.conv; t.hasC = true; }
+      if (has(x.value)) { t.value += x.value; t.hasV = true; }
+      if (has(x.freq) && x.impr) { t.fw += x.freq * x.impr; t.fi += x.impr; }
+    });
+    return derive({ spend: t.spend, impr: t.impr, clicks: t.hasCl ? t.clicks : null, conv: t.hasC ? t.conv : null, value: t.hasV ? t.value : null, freq: t.fi ? t.fw / t.fi : null });
+  }
+  function combinedDays(K) {
+    var D = S.daily; if (!D) return null;
+    var want = K.lead ? 'lead' : 'sales', types = {};
+    S.camps.forEach(function (c) { types[c.name] = c.type; });
+    var names = Object.keys(D.by || {}).filter(function (n) { return types[n] === want; });
+    if (!names.length) return { days: D.total, label: 'Gabungan semua campaign', partial: false };
+    var days = D.dates.map(function (_, i) {
+      var t = { spend: 0, impr: 0, clicks: null, conv: null, value: null, freq: null }, fw = 0, fi = 0;
+      names.forEach(function (n) {
+        var x = D.by[n][i]; if (!x) return;
+        t.spend += x.spend || 0; t.impr += x.impr || 0;
+        if (has(x.clicks)) t.clicks = (t.clicks || 0) + x.clicks;
+        if (has(x.conv)) t.conv = (t.conv || 0) + x.conv;
+        if (has(x.value)) t.value = (t.value || 0) + x.value;
+        if (has(x.freq) && x.impr) { fw += x.freq * x.impr; fi += x.impr; }
+      });
+      t.freq = fi ? fw / fi : null;
+      return t;
+    });
+    var all = Object.keys(D.by).length;
+    return { days: days, label: 'Gabungan ' + names.length + ' campaign ' + (K.lead ? 'lead gen' : 'penjualan'), partial: names.length < all };
+  }
+  function trendCalc(days, K) {
+    var d = days.map(derive), n = d.length, T = sumDays(days);
+    function seg(key, a, b) { return avg(d.slice(Math.max(0, a), b).map(function (x) { return x[key]; })); }
+    var late2a = n - 2, early = Math.max(0, n - 7);
+    var roasEarly = seg('roas', early, late2a), roasLate = seg('roas', late2a, n);
+    var cpaMax = K.cpaMax, L = K.roasMin, M = K.roasTarget, lastFreq = seg('freq', n - 2, n);
+    var decision, tone, icon;
+    if (!(T.spend > 0)) { decision = 'Belum ada spend di periode ini.'; tone = 'grey'; icon = 'clock'; }
+    else if (!has(T.conv)) { decision = 'File ini gak punya kolom konversi, jadi keputusan scale belum bisa dihitung.'; tone = 'grey'; icon = 'info'; }
     else if (T.conv === 0) {
-      if (cpaMax > 0 && T.spend >= cpaMax * 2) { decision = 'STOP & AUDIT. Spend udah lewat 2× CPA maksimal tapi belum ada konversi. Cek creative, landing page, dan tracking.'; tone = 'red'; }
-      else { decision = 'TUNGGU DATA. Belum ada konversi, tapi spend belum sampai 2× CPA maksimal (' + rp(cpaMax * 2) + ').'; tone = 'grey'; }
+      if (cpaMax > 0 && T.spend >= cpaMax * 2) { decision = 'Stop dan audit. Spend udah lewat 2× CPA maksimal tapi belum ada konversi. Cek creative, landing page, dan tracking.'; tone = 'red'; icon = 'stop'; }
+      else { decision = 'Tunggu data. Belum ada konversi, tapi spend belum sampai 2× CPA maksimal (' + rp(cpaMax * 2) + ').'; tone = 'grey'; icon = 'clock'; }
     }
-    else if (!K.lead && T.roas < 1) { decision = 'PAUSE SEGERA. ROAS di bawah 1x, iklan rugi. Audit funnel dan offer.'; tone = 'red'; }
-    else if (!K.lead && roasEarly > 0 && has(roasLate) && roasLate / roasEarly < .6) { decision = 'STOP & AUDIT. ROAS 2 hari terakhir turun lebih dari 40%. Pause ad set yang bermasalah.'; tone = 'red'; }
-    else if (cpaMax > 0 && T.cpa > cpaMax * 1.2) { decision = 'STOP & AUDIT. CPA lewat batas aman 20% lebih. Cek audience dan creative fatigue.'; tone = 'red'; }
-    else if (!K.lead && L > 0 && T.roas < L) { decision = 'BELUM AMAN. ROAS di bawah ROAS minimal dari kalkulator.'; tone = 'red'; }
-    else if (T.freq >= 5) { decision = 'AUDIENCE FATIGUE. Frekuensi tinggi. Test audience baru.'; tone = 'amber'; }
-    else if (T.ctr < .005) { decision = 'HOLD. CTR rendah. Refresh hook dan visual sebelum scale.'; tone = 'amber'; }
-    else if (!K.lead && M > 0 && T.roas >= M && T.cpa <= cpaMax) { decision = 'SCALE AGRESIF. ROAS di atas target dan CPA aman. Naikin budget 20–30%.'; tone = 'green'; }
-    else if (!K.lead && L > 0 && T.roas >= L && T.cpa <= cpaMax) { decision = 'SCALE PELAN. ROAS minimal tercapai. Naikin budget 10–15%.'; tone = 'amber'; }
-    else if (K.lead && T.cpa <= cpaMax) { decision = 'SCALE PELAN. CPL masih di bawah batas. Naikin budget 10–15% sambil pantau kualitas lead.'; tone = 'green'; }
-    else { decision = 'MONITOR. Belum ada sinyal buat scale agresif.'; tone = 'amber'; }
+    else if (!K.lead && has(T.roas) && T.roas < 1) { decision = 'Pause segera. ROAS di bawah 1x, iklan rugi. Audit funnel dan offer.'; tone = 'red'; icon = 'stop'; }
+    else if (!K.lead && n >= 4 && roasEarly > 0 && has(roasLate) && roasLate / roasEarly < .6) { decision = 'Stop dan audit. ROAS 2 hari terakhir turun lebih dari 40% dibanding hari-hari sebelumnya. Pause ad set yang bermasalah.'; tone = 'red'; icon = 'stop'; }
+    else if (cpaMax > 0 && T.cpa > cpaMax * 1.2) { decision = 'Stop dan audit. CPA lewat batas aman lebih dari 20%. Cek audience dan creative fatigue.'; tone = 'red'; icon = 'stop'; }
+    else if (!K.lead && L > 0 && has(T.roas) && T.roas < L) { decision = 'Belum aman. ROAS periode ini di bawah ROAS minimal dari Kalkulator.'; tone = 'red'; icon = 'alert'; }
+    else if (lastFreq >= 3) { decision = 'Audience mulai jenuh. Frekuensi harian 2 hari terakhir ' + dec(lastFreq, 1) + '. Test audience atau creative baru sebelum scale.'; tone = 'amber'; icon = 'users'; }
+    else if (has(T.ctr) && T.ctr < .005) { decision = 'Tahan dulu. CTR rendah. Refresh hook dan visual sebelum scale.'; tone = 'amber'; icon = 'pause'; }
+    else if (!K.lead && M > 0 && T.roas >= M && T.cpa <= cpaMax) { decision = 'Scale agresif. ROAS di atas target dan CPA aman. Naikin budget 20–30%.'; tone = 'green'; icon = 'rocket'; }
+    else if (!K.lead && L > 0 && T.roas >= L && T.cpa <= cpaMax) { decision = 'Scale pelan. ROAS minimal tercapai. Naikin budget 10–15%.'; tone = 'green'; icon = 'trend'; }
+    else if (K.lead && T.cpa <= cpaMax) { decision = 'Scale pelan. CPL masih di bawah batas. Naikin budget 10–15% sambil pantau kualitas lead.'; tone = 'green'; icon = 'trend'; }
+    else { decision = 'Pantau. Belum ada sinyal kuat buat scale.'; tone = 'amber'; icon = 'eye'; }
 
-    // insight
     var ins = [];
     var ctrN = d.filter(function (x) { return has(x.ctr); }).length;
-    if (ctrN < 4) ins.push(['grey', 'Butuh minimal 4 hari data buat baca tren CTR.']);
-    else if (seg('ctr', 4, 7) < seg('ctr', 0, 3)) ins.push(['red', 'CTR melemah dibanding awal minggu. Tanda creative mulai capek: refresh hook, visual, atau angle.']);
-    else ins.push(['green', 'CTR stabil atau membaik minggu ini.']);
-
+    if (ctrN < 4) ins.push(['grey', 'info', 'Butuh minimal 4 hari data buat baca tren CTR.']);
+    else if (seg('ctr', n - 3, n) < seg('ctr', n - 7, n - 3) * .9) ins.push(['red', 'trend-down', 'CTR 3 hari terakhir lebih rendah dari hari-hari sebelumnya. Tanda creative mulai capek: refresh hook, visual, atau angle.']);
+    else ins.push(['green', 'check', 'CTR stabil atau membaik.']);
     var cpaN = d.filter(function (x) { return has(x.cpa); }).length;
-    if (cpaN < 5) ins.push(['grey', 'Butuh minimal 5 hari dengan konversi buat baca tren CPA.']);
+    if (cpaN < 5) ins.push(['grey', 'info', 'Butuh minimal 5 hari dengan konversi buat baca tren ' + (K.lead ? 'CPL' : 'CPA') + '.']);
     else {
-      var r = seg('cpa', 5, 7) / seg('cpa', 0, 5);
-      if (r > 1.4) ins.push(['red', 'CPA 2 hari terakhir naik lebih dari 40% dari awal minggu. Cek audience, frekuensi, atau creative fatigue.']);
-      else if (r > 1.2) ins.push(['amber', 'CPA mulai naik 20–40% di akhir minggu. Pantau dulu sebelum scale.']);
-      else if (cpaMax > 0 && T.cpa > cpaMax) ins.push(['amber', 'CPA rata-rata di atas batas maksimal. Review funnel, targeting, atau alur checkout.']);
-      else ins.push(['green', 'CPA stabil minggu ini.']);
+      var r = seg('cpa', n - 2, n) / seg('cpa', early, n - 2);
+      if (r > 1.4) ins.push(['red', 'trend', (K.lead ? 'CPL' : 'CPA') + ' 2 hari terakhir naik lebih dari 40%. Cek audience, frekuensi, atau creative fatigue.']);
+      else if (r > 1.2) ins.push(['amber', 'trend', (K.lead ? 'CPL' : 'CPA') + ' mulai naik 20–40% di 2 hari terakhir. Pantau dulu sebelum scale.']);
+      else if (cpaMax > 0 && T.cpa > cpaMax) ins.push(['amber', 'alert', (K.lead ? 'CPL' : 'CPA') + ' rata-rata di atas batas maksimal. Review funnel, targeting, atau alur checkout.']);
+      else ins.push(['green', 'check', (K.lead ? 'CPL' : 'CPA') + ' stabil.']);
     }
     if (!K.lead) {
       var roasN = d.filter(function (x) { return has(x.roas); }).length;
-      if (roasN < 5) ins.push(['grey', 'Butuh minimal 5 hari data buat baca tren ROAS.']);
-      else if (roasEarly > 0 && roasLate / roasEarly < .6) ins.push(['red', 'ROAS 2 hari terakhir turun lebih dari 40% dari awal minggu. Pause ad set bermasalah, audit landing page dan funnel.']);
-      else if (L > 0 && T.roas < L) ins.push(['amber', 'ROAS rata-rata di bawah minimal. Review CPA, creative, atau harga.']);
-      else ins.push(['green', 'ROAS stabil atau di atas target.']);
+      if (roasN < 5) ins.push(['grey', 'info', 'Butuh minimal 5 hari data buat baca tren ROAS.']);
+      else if (roasEarly > 0 && roasLate / roasEarly < .6) ins.push(['red', 'trend-down', 'ROAS 2 hari terakhir turun lebih dari 40%. Pause ad set bermasalah, audit landing page dan funnel.']);
+      else if (L > 0 && T.roas < L) ins.push(['amber', 'alert', 'ROAS rata-rata di bawah minimal. Review CPA, creative, atau harga.']);
+      else ins.push(['green', 'check', 'ROAS stabil atau di atas target.']);
     }
-    if (has(T.freq)) {
-      if (T.freq > 4) ins.push(['red', 'Frekuensi rata-rata ' + dec2(T.freq) + '. Audience udah jenuh, perluas targeting atau refresh creative.']);
-      else if (T.freq > 3) ins.push(['amber', 'Frekuensi rata-rata ' + dec2(T.freq) + '. Mulai jenuh, siapin creative baru.']);
+    if (has(lastFreq)) {
+      if (lastFreq >= 3) ins.push(['red', 'users', 'Frekuensi harian ' + dec(lastFreq, 1) + '. Orang yang sama lihat iklan lu ' + dec(lastFreq, 1) + ' kali sehari. Perluas audience atau ganti creative.']);
+      else if (lastFreq > 2) ins.push(['amber', 'users', 'Frekuensi harian ' + dec(lastFreq, 1) + '. Mulai tinggi, siapin creative baru.']);
     }
-    return { d: d, T: T, decision: decision, tone: tone, ins: ins };
+    return { d: d, T: T, decision: decision, tone: tone, icon: icon, ins: ins };
   }
-  function dec2(n) { return dec(n, 2); }
+  function windowDelta(days, key) {
+    var n = days.length; if (n < 4) return null;
+    var k = Math.min(3, Math.floor(n / 2));
+    var a = sumDays(days.slice(n - 2 * k, n - k)), b = sumDays(days.slice(n - k));
+    if (!has(a[key]) || !has(b[key]) || a[key] === 0) return null;
+    return { d: (b[key] - a[key]) / a[key], k: k };
+  }
+
+  /* ===== charts ===== */
+  function niceStep(max, n) {
+    if (!(max > 0)) return 1;
+    var raw = max / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+    return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
+  }
+  function chart(el, o) {
+    if (!el) return;
+    var W = el.clientWidth; if (!W) return;
+    var H = o.h || 220, L = o.left || 58, R = 16, T = 18, B = 30;
+    var vals = o.values, n = vals.length;
+    var vmax = Math.max.apply(null, vals.filter(has).concat([o.ref || 0, 0]));
+    if (!(vmax > 0)) vmax = 1;
+    var st = niceStep(vmax * 1.1, 4), top = Math.ceil(vmax * 1.1 / st) * st;
+    var pw = W - L - R, ph = H - T - B, step = pw / Math.max(1, n);
+    function y(v) { return T + ph - (v / top) * ph; }
+    function x(i) { return L + step * i + step / 2; }
+    var s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.title || '') + '">';
+    for (var t = 0; t <= top + st / 1e6; t += st) {
+      var yy = Math.round(y(t)) + .5;
+      s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" stroke="' + (t === 0 ? '#dfe3ee' : '#eff2f8') + '"/>';
+      s += '<text class="ax" x="' + (L - 10) + '" y="' + (yy + 4) + '" text-anchor="end">' + esc(o.axis(t)) + '</text>';
+    }
+    var every = Math.max(1, Math.ceil(n / Math.max(2, Math.floor(pw / 62))));
+    for (var i = 0; i < n; i++) if (i % every === 0) s += '<text class="ax" x="' + x(i) + '" y="' + (H - 9) + '" text-anchor="middle">' + esc(dShort(o.labels[i])) + '</text>';
+    if (o.ref > 0) {
+      var ry = Math.round(y(o.ref)) + .5;
+      s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + ry + '" y2="' + ry + '" stroke="#8a93ad" stroke-width="1.2" stroke-dasharray="5 4"/>';
+      s += '<text class="rl" x="' + (W - R) + '" y="' + (ry - 6) + '" text-anchor="end">' + esc(o.refLabel || '') + '</text>';
+    }
+    if (o.kind === 'bar') {
+      var bw = Math.max(4, Math.min(34, step * .62)), base = y(0);
+      for (var b = 0; b < n; b++) {
+        var v = vals[b]; if (!has(v) || v <= 0) continue;
+        var yt = y(v), x0 = x(b) - bw / 2, x1 = x0 + bw, r = Math.min(4, bw / 2, base - yt);
+        s += '<path class="mk" data-i="' + b + '" fill="' + PRI + '" d="M' + x0 + ',' + base + 'V' + (yt + r) + 'Q' + x0 + ',' + yt + ' ' + (x0 + r) + ',' + yt + 'H' + (x1 - r) + 'Q' + x1 + ',' + yt + ' ' + x1 + ',' + (yt + r) + 'V' + base + 'Z"/>';
+      }
+    } else {
+      var path = '', pen = false;
+      for (var j = 0; j < n; j++) {
+        if (!has(vals[j])) { pen = false; continue; }
+        path += (pen ? 'L' : 'M') + x(j).toFixed(1) + ',' + y(vals[j]).toFixed(1); pen = true;
+      }
+      s += '<path d="' + path + '" fill="none" stroke="' + PRI + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+      for (var k = 0; k < n; k++) if (has(vals[k])) s += '<circle class="mk" data-i="' + k + '" cx="' + x(k).toFixed(1) + '" cy="' + y(vals[k]).toFixed(1) + '" r="4" fill="#fff" stroke="' + PRI + '" stroke-width="2"/>';
+    }
+    s += '<line class="xh" x1="0" x2="0" y1="' + T + '" y2="' + (T + ph) + '" stroke="#c4cbe0" stroke-width="1" opacity="0"/>';
+    s += '</svg>';
+    el.innerHTML = '<div class="chart">' + s + '<div class="tip"></div></div>';
+    var wrap = el.firstChild, svg = wrap.firstChild, tip = wrap.lastChild, xh = svg.querySelector('.xh');
+    var marks = svg.querySelectorAll('.mk');
+    function hide() { tip.classList.remove('on'); xh.setAttribute('opacity', 0); Array.prototype.forEach.call(marks, function (m) { m.style.opacity = ''; m.setAttribute('r', 4); }); }
+    function show(ev) {
+      var rect = svg.getBoundingClientRect(), px = ev.clientX - rect.left;
+      var i = Math.floor((px - L) / step);
+      if (i < 0 || i >= n || px > W - R) { hide(); return; }
+      var v = vals[i], xi = x(i);
+      xh.setAttribute('x1', xi); xh.setAttribute('x2', xi); xh.setAttribute('opacity', o.kind === 'bar' ? 0 : 1);
+      Array.prototype.forEach.call(marks, function (m) {
+        var on = +m.getAttribute('data-i') === i;
+        if (o.kind === 'bar') m.style.opacity = on ? '' : '.45'; else m.setAttribute('r', on ? 6 : 4);
+      });
+      tip.innerHTML = '<span>' + esc(dLong(o.labels[i])) + '</span><b>' + (has(v) ? esc(o.fmt(v)) : 'Gak ada data') + '</b>' + (o.extra ? o.extra(i) : '');
+      var tx = Math.min(Math.max(xi, 80), W - 80);
+      tip.style.left = tx + 'px'; tip.style.top = (has(v) ? y(v) : T + ph / 2) + 'px';
+      tip.classList.add('on');
+    }
+    svg.addEventListener('pointermove', show);
+    svg.addEventListener('pointerdown', show);
+    svg.addEventListener('pointerleave', hide);
+  }
+
+  /* ===== render: shell ===== */
+  var VIEWS = {
+    dash: ['Dashboard', 'Ringkasan performa dan keputusan dari data terakhir.'],
+    camps: ['Campaign', 'Status, diagnosis, dan rekomendasi tiap campaign.'],
+    trend: ['Tren Harian', 'Pergerakan harian dari data yang lu import.'],
+    calc: ['Kalkulator', 'Batas CPA dan ROAS yang jadi patokan semua penilaian.'],
+    import: ['Import Data', 'Upload hasil export Ads Manager.'],
+    guide: ['Panduan', 'Cara pakai dan arti tiap status.']
+  };
+  var view = 'dash';
+  function go(v) {
+    if (!VIEWS[v]) v = 'dash';
+    view = v;
+    Array.prototype.forEach.call(document.querySelectorAll('#nav button'), function (b) { b.classList.toggle('on', b.dataset.v === v); });
+    Array.prototype.forEach.call(document.querySelectorAll('.view'), function (s) { s.classList.toggle('on', s.id === 'v-' + v); });
+    $('pageTitle').textContent = VIEWS[v][0]; $('pageSub').textContent = VIEWS[v][1];
+    closeSb();
+    try { history.replaceState(null, '', '#' + v); } catch (e) {}
+    renderView();
+    window.scrollTo(0, 0);
+  }
+  function renderView() {
+    if (view === 'dash') renderDash();
+    else if (view === 'camps') renderCamps();
+    else if (view === 'trend') renderTrend();
+    else if (view === 'calc') renderCalc();
+    else if (view === 'import') renderImport();
+  }
+  function renderShell() {
+    $('navCnt').textContent = S.camps.length;
+    var b = $('srcBadge');
+    if (S.src) {
+      b.className = 'src';
+      b.innerHTML = '<span class="ic">' + ic('file') + '</span><span><b>' + esc(S.src.fname) + '</b><small>' + esc(S.src.start ? dRange(S.src.start, S.src.end) : 'Diimport ' + stamp(S.src.at)) + '</small></span>';
+    } else {
+      b.className = 'src none';
+      b.innerHTML = '<span class="ic">' + ic('file') + '</span><span><b>Belum ada data</b><small>Import dari Ads Manager</small></span>';
+    }
+  }
+  function openSb() { $('sb').classList.add('open'); $('scrim').classList.add('on'); }
+  function closeSb() { $('sb').classList.remove('open'); $('scrim').classList.remove('on'); }
+
+  /* ===== render: dashboard ===== */
+  var HERO_ART = '<svg class="hero-art" viewBox="0 0 210 140" fill="none" aria-hidden="true">' +
+    '<rect x="8" y="14" width="150" height="112" rx="14" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-opacity=".3"/>' +
+    '<rect x="26" y="78" width="16" height="30" rx="4" fill="#fff" fill-opacity=".5"/><rect x="52" y="62" width="16" height="46" rx="4" fill="#fff" fill-opacity=".6"/>' +
+    '<rect x="78" y="70" width="16" height="38" rx="4" fill="#fff" fill-opacity=".5"/><rect x="104" y="44" width="16" height="64" rx="4" fill="#fff" fill-opacity=".85"/>' +
+    '<rect x="26" y="30" width="56" height="8" rx="4" fill="#fff" fill-opacity=".7"/><rect x="26" y="44" width="34" height="6" rx="3" fill="#fff" fill-opacity=".35"/>' +
+    '<rect x="122" y="62" width="80" height="58" rx="12" fill="#fff"/><circle cx="142" cy="84" r="9" fill="#e6f5ee"/><path d="m138 84 3 3 6-6" stroke="#11845b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<rect x="157" y="79" width="34" height="5" rx="2.5" fill="#111833" fill-opacity=".75"/><rect x="157" y="88" width="24" height="4" rx="2" fill="#626d8c" fill-opacity=".4"/>' +
+    '<rect x="134" y="102" width="56" height="6" rx="3" fill="#3d6bf0" fill-opacity=".18"/><rect x="134" y="102" width="38" height="6" rx="3" fill="#3d6bf0"/></svg>';
+  function kpiCard(icon, label, value, foot, footCls) {
+    return '<div class="kpi"><div class="kpi-h"><span class="kpi-ic">' + ic(icon) + '</span>' + esc(label) + '</div><div class="kpi-v">' + value + '</div><div class="kpi-f ' + (footCls || '') + '">' + (foot || '&nbsp;') + '</div></div>';
+  }
+  function campTable(rows, opts) {
+    var K = calc(), lead = K.lead;
+    var compact = opts && opts.compact;
+    var cols = [['name', 'Campaign', 'l'], ['spend', 'Spend'], ['ctr', 'CTR'], ['cpm', 'CPM'], ['cpa', lead ? 'CPL' : 'CPA'], ['roas', 'ROAS'], ['health', 'Health'], ['status', 'Status', 'l']];
+    if (compact) cols = cols.filter(function (c) { return c[0] !== 'cpm' && c[0] !== 'health'; });
+    var showCol = {}; cols.forEach(function (c) { showCol[c[0]] = 1; });
+    var h = '<div class="scroll"><table class="dt cards"><thead><tr>' + cols.map(function (c) {
+      var on = opts && opts.sort === c[0];
+      return '<th class="' + (c[2] || '') + (opts && opts.sortable ? ' sort' : '') + (on ? ' on' : '') + '" data-sort="' + c[0] + '">' + c[1] + (on ? (opts.dir > 0 ? ' ↑' : ' ↓') : '') + '</th>';
+    }).join('') + '<th></th></tr></thead><tbody>';
+    h += rows.map(function (x) {
+      var c = x.c, a = x.a;
+      return '<tr class="click" data-id="' + esc(c.id) + '">' +
+        '<td class="c-name"><b>' + esc(c.name || 'Tanpa nama') + '</b><small>' + (c.type === 'lead' ? 'Lead gen' : 'Penjualan') + (c.src === 'manual' ? ' · manual' : '') + '</small></td>' +
+        '<td data-l="Spend">' + rp(num(c.spend)) + '</td>' +
+        '<td data-l="CTR">' + (has(num(c.ctr, true)) ? dec(num(c.ctr, true), 2) + '%' : '–') + '</td>' +
+        (showCol.cpm ? '<td data-l="CPM">' + rp(num(c.cpm)) + '</td>' : '') +
+        '<td data-l="' + (lead ? 'CPL' : 'CPA') + '">' + rp(num(c.cpa)) + '</td>' +
+        '<td data-l="ROAS"' + (c.type === 'lead' ? ' class="dim"' : '') + '>' + (c.type === 'lead' ? 'lead' : xr(num(c.roas, true))) + '</td>' +
+        (showCol.health ? '<td data-l="Health">' + healthHtml(a.health) + '</td>' : '') +
+        '<td data-l="Status" class="l">' + stHtml(a.status) + '</td>' +
+        '<td class="chev">' + ic('right') + '</td></tr>';
+    }).join('');
+    return h + '</tbody></table></div>';
+  }
+  function emptyBlock(icon, title, text, buttons) {
+    return '<div class="empty"><div class="eic">' + ic(icon) + '</div><h4>' + title + '</h4><p>' + text + '</p>' + (buttons ? '<div class="row">' + buttons + '</div>' : '') + '</div>';
+  }
+  function renderDash() {
+    var K = calc(), AC = campsAudited().filter(function (x) { return num(x.c.spend) > 0 || x.c.name; });
+    var cnt = { scale: 0, watch: 0, stop: 0, wait: 0 };
+    AC.forEach(function (x) { cnt[(ST[x.a.status] || ST['TUNGGU DATA']).g]++; });
+    var T = totals(S.camps, K.lead ? 'lead' : 'sales');
+    // hero
+    var hero = '';
+    if (!S.camps.length) {
+      hero = '<div><div class="eyebrow">' + ic('info') + 'Belum ada data</div><h2>Mulai dari data Ads Manager lu</h2><p>Isi Kalkulator sekali, lalu import hasil export Ads Manager. Status scale atau stop tiap campaign keluar otomatis.</p>' +
+        '<div class="row"><button class="btn white" data-go="import" type="button">' + ic('upload') + 'Import data</button><button class="btn onpri" data-go="calc" type="button">' + ic('calc') + 'Isi Kalkulator</button></div></div>' + HERO_ART;
+    } else {
+      var parts = [];
+      if (cnt.scale) parts.push(cnt.scale + ' campaign siap di-scale');
+      if (cnt.stop) parts.push(cnt.stop + ' sebaiknya jangan di-scale');
+      if (!parts.length) parts.push(cnt.wait ? cnt.wait + ' campaign masih nunggu data' : 'Belum ada campaign yang siap di-scale');
+      var title = parts.join(', ');
+      title = title.charAt(0).toUpperCase() + title.slice(1);
+      var sub = S.src ? 'Dari ' + AC.length + ' campaign di ' + esc(S.src.fname) + (S.src.start ? ', periode ' + esc(dRange(S.src.start, S.src.end)) : '') + '.' : 'Dari ' + AC.length + ' campaign yang lu isi manual.';
+      if (!(K.cpaMax > 0)) sub = 'Kalkulator belum diisi, jadi status belum bisa dinilai.';
+      hero = '<div><div class="eyebrow">' + ic('calendar') + (S.src ? 'Data diimport ' + esc(stamp(S.src.at)) : 'Data manual') + '</div><h2>' + esc(title) + '</h2><p>' + sub + '</p>' +
+        '<div class="row"><button class="btn white" data-go="camps" type="button">' + ic('megaphone') + 'Lihat campaign</button><button class="btn onpri" data-go="import" type="button">' + ic('upload') + 'Import data baru</button></div></div>' + HERO_ART;
+    }
+    $('hero').innerHTML = hero;
+    // KPI
+    var none = !T.n, lead = K.lead;
+    var k = '';
+    k += kpiCard('wallet', 'Total spend', none ? '–' : rp(T.spend), none ? 'Belum ada data' : T.n + ' campaign dengan spend');
+    k += kpiCard(lead ? 'users' : 'cart', lead ? 'Lead' : 'Pembelian', none ? '–' : int(T.conv), none ? '&nbsp;' : (T.cN < T.n ? 'Dari ' + T.cN + ' campaign ' + (lead ? 'lead gen' : 'penjualan') : (has(T.cvr) ? dec(T.cvr * 100, 2) + '% dari klik link' : '&nbsp;')));
+    var cpaFoot = '', cpaCls = '';
+    if (!none && has(T.cpa) && K.cpaMax > 0) { var under = T.cpa <= K.cpaMax; cpaFoot = ic(under ? 'check' : 'alert') + (under ? 'Di bawah batas ' : 'Di atas batas ') + rp(K.cpaMax); cpaCls = under ? 'good' : 'bad'; }
+    k += kpiCard('tag', lead ? 'CPL rata-rata' : 'CPA rata-rata', none ? '–' : rp(T.cpa), cpaFoot || (none ? '&nbsp;' : 'Belum ada konversi'), cpaCls);
+    if (!lead) {
+      var rf = '', rc = '';
+      if (has(T.roas) && K.roasMin > 0) {
+        if (T.roas >= K.roasTarget) { rf = ic('check') + 'Di atas target ' + xr(K.roasTarget); rc = 'good'; }
+        else if (T.roas >= K.roasMin) { rf = ic('check') + 'Lewat minimal ' + xr(K.roasMin); rc = 'warn'; }
+        else { rf = ic('alert') + 'Di bawah minimal ' + xr(K.roasMin); rc = 'bad'; }
+      }
+      k += kpiCard('trend', 'ROAS', none ? '–' : xr(T.roas), rf || '&nbsp;', rc);
+    } else k += kpiCard('percent', 'Konversi dari klik', none ? '–' : (has(T.cvr) ? dec(T.cvr * 100, 2) + '%' : '–'), 'Lead dibagi klik link');
+    var cf = '', cc = '';
+    if (has(T.ctr)) { cf = T.ctr >= .02 ? ic('check') + 'Bagus, di atas 2%' : T.ctr >= .01 ? 'Normal, 1–2%' : ic('alert') + 'Rendah, di bawah 1%'; cc = T.ctr >= .02 ? 'good' : T.ctr >= .01 ? '' : 'bad'; }
+    k += kpiCard('pointer', 'CTR (link)', none ? '–' : pct(T.ctr), cf || '&nbsp;', cc);
+    k += kpiCard('eye', 'CPM', none ? '–' : rp(T.cpm), none ? '&nbsp;' : 'Biaya per 1.000 tayangan');
+    $('kpis').innerHTML = k;
+    // chart
+    var D = S.daily;
+    $('dChartT').textContent = lead ? 'CPL per hari' : 'ROAS per hari';
+    if (D && D.dates.length) {
+      var CB = combinedDays(K), dd = CB.days.map(derive);
+      $('dChartS').textContent = CB.label + '. ' + (lead ? (K.cpaMax > 0 ? 'Garis putus-putus = CPL maksimal.' : '') : (K.roasMin > 0 ? 'Garis putus-putus = ROAS minimal.' : ''));
+      chart($('dChart'), lead
+        ? { kind: 'line', labels: D.dates, values: dd.map(function (x) { return x.cpa; }), ref: K.cpaMax, refLabel: 'Maks ' + rpShort(K.cpaMax), axis: rpShort, fmt: rp, title: 'CPL per hari', extra: function (i) { return '<span>Spend ' + rp(dd[i].spend) + '</span>'; } }
+        : { kind: 'line', labels: D.dates, values: dd.map(function (x) { return x.roas; }), ref: K.roasMin, refLabel: 'Min ' + xr(K.roasMin), axis: function (v) { return dec(v, v % 1 ? 1 : 0) + 'x'; }, fmt: xr, title: 'ROAS per hari', extra: function (i) { return '<span>Spend ' + rp(dd[i].spend) + '</span>'; } });
+    } else {
+      $('dChartS').textContent = '';
+      $('dChart').innerHTML = emptyBlock('calendar', 'Belum ada data harian', 'Export dari Ads Manager pakai Breakdown &rarr; By time &rarr; Day biar tren per hari kelihatan.', '<button class="btn ghost sm" data-go="import" type="button">' + ic('upload') + 'Import data</button>');
+    }
+    // table
+    var top = AC.slice().sort(function (a, b) { return (num(b.c.spend) || 0) - (num(a.c.spend) || 0); }).slice(0, 6);
+    $('dTable').innerHTML = top.length ? campTable(top, { compact: true }) : emptyBlock('megaphone', 'Belum ada campaign', 'Import data dari Ads Manager, atau tambah campaign manual di halaman Campaign.', '<button class="btn sm" data-go="import" type="button">' + ic('upload') + 'Import data</button>');
+    // distribusi status
+    var total = AC.length, segs = [['scale', 'Siap scale', 'green', 'rocket'], ['watch', 'Pantau', 'amber', 'eye'], ['stop', 'Jangan scale', 'red', 'stop'], ['wait', 'Tunggu data', 'grey', 'clock']];
+    var col = { green: 'var(--green)', amber: 'var(--amber)', red: 'var(--red)', grey: '#c3c9da' };
+    $('dDist').innerHTML = total ? '<div class="dist">' + segs.filter(function (s) { return cnt[s[0]]; }).map(function (s) { return '<i style="width:' + (cnt[s[0]] / total * 100) + '%;background:' + col[s[2]] + '"></i>'; }).join('') + '</div>' +
+      '<ul class="lst">' + segs.map(function (s) { return '<li class="click" data-filter="' + s[0] + '"><span class="lic ' + s[2] + '">' + ic(s[3]) + '</span><div class="lt"><b>' + s[1] + '</b></div><span class="lv">' + cnt[s[0]] + '</span></li>'; }).join('') + '</ul>'
+      : '<p class="muted small">Belum ada campaign.</p>';
+    // perlu perhatian
+    var attn = AC.filter(function (x) { return x.a.tone === 'red'; }).sort(function (a, b) { return (num(b.c.spend) || 0) - (num(a.c.spend) || 0); });
+    $('dAttn').innerHTML = !total ? '<p class="muted small">Belum ada campaign.</p>' : attn.length ? '<ul class="lst">' + attn.slice(0, 5).map(function (x) {
+      return '<li class="click" data-id="' + esc(x.c.id) + '"><span class="lic red">' + ic('alert') + '</span><div class="lt"><b>' + esc(x.c.name) + '</b><span>' + esc(x.a.diag) + '</span></div><span class="lv">' + rpShort(num(x.c.spend)) + '</span></li>';
+    }).join('') + '</ul>' + (attn.length > 5 ? '<button class="link" data-filter="stop" type="button" style="margin-top:10px">' + (attn.length - 5) + ' lainnya' + ic('right') + '</button>' : '')
+      : '<div class="note green">' + ic('check') + '<span>Gak ada campaign yang statusnya jangan scale.</span></div>';
+    // batas aman
+    $('dLimits').innerHTML = K.cpaMax > 0 ? '<div class="limits">' +
+      '<div><span>' + (lead ? 'CPL' : 'CPA') + ' maksimal</span><b>' + rp(K.cpaMax) + '</b></div>' +
+      (lead ? '<div><span>Margin per penjualan</span><b>' + rp(K.margin) + '</b></div>' :
+        '<div><span>ROAS minimal</span><b>' + xr(K.roasMin) + '</b></div><div><span>ROAS target</span><b>' + xr(K.roasTarget) + '</b></div><div><span>Break-even ROAS</span><b>' + xr(K.be) + '</b></div>') + '</div>'
+      : '<div class="note amber">' + ic('alert') + '<span>Kalkulator belum diisi dengan benar.</span></div>';
+  }
+
+  /* ===== render: campaign ===== */
+  var campFilter = 'all', campSort = 'spend', campDir = -1, campQ = '';
+  function sortVal(x, k) {
+    var c = x.c;
+    if (k === 'name') return (c.name || '').toLowerCase();
+    if (k === 'health') return has(x.a.health) ? x.a.health : -1;
+    if (k === 'status') return (ST[x.a.status] || {}).ord;
+    if (k === 'ctr' || k === 'roas') return num(c[k], true) || 0;
+    return num(c[k]) || 0;
+  }
+  function renderCamps() {
+    var AC = campsAudited(), cnt = { all: AC.length, scale: 0, watch: 0, stop: 0, wait: 0 };
+    AC.forEach(function (x) { cnt[(ST[x.a.status] || ST['TUNGGU DATA']).g]++; });
+    $('campSeg').innerHTML = GROUPS.map(function (g) { return '<button type="button" data-f="' + g[0] + '" class="' + (campFilter === g[0] ? 'on' : '') + '">' + g[1] + '<span>' + cnt[g[0]] + '</span></button>'; }).join('');
+    var rows = AC.filter(function (x) { return campFilter === 'all' || (ST[x.a.status] || ST['TUNGGU DATA']).g === campFilter; })
+      .filter(function (x) { return !campQ || (x.c.name || '').toLowerCase().indexOf(campQ) > -1; });
+    rows.sort(function (a, b) { var va = sortVal(a, campSort), vb = sortVal(b, campSort); return (va > vb ? 1 : va < vb ? -1 : 0) * campDir; });
+    var card = $('campCard');
+    if (!AC.length) card.innerHTML = emptyBlock('megaphone', 'Belum ada campaign', 'Import hasil export Ads Manager, atau tambah campaign manual kalau cuma mau cek satu-dua campaign.', '<button class="btn" data-go="import" type="button">' + ic('upload') + 'Import data</button><button class="btn ghost" data-add="1" type="button">' + ic('plus') + 'Tambah manual</button>');
+    else if (!rows.length) card.innerHTML = emptyBlock('search', 'Gak ada yang cocok', 'Gak ada campaign dengan filter atau kata kunci ini.', '<button class="btn ghost sm" data-f="all" type="button">Tampilkan semua</button>');
+    else card.innerHTML = campTable(rows, { sortable: true, sort: campSort, dir: campDir });
+  }
+
+  /* ===== drawer ===== */
+  var drId = null;
+  function openDrawer(id) {
+    var c = S.camps.find(function (x) { return x.id === id; }); if (!c) return;
+    drId = id; renderDrawer(true);
+    $('drawer').classList.add('on');
+  }
+  function closeDrawer() { $('drawer').classList.remove('on'); drId = null; renderView(); renderShell(); }
+  function field(c, k, lbl, pre, mode, suf, full) {
+    var val = c[k] == null ? '' : c[k];
+    return '<label class="f' + (full ? ' full' : '') + '"><span>' + lbl + '</span><div class="pw' + (suf ? ' suf' : '') + '">' + (pre ? '<i>' + pre + '</i>' : '') +
+      '<input class="in df" data-k="' + k + '" inputmode="' + mode + '" value="' + esc(val) + '">' + (suf ? '<i>' + suf + '</i>' : '') + '</div></label>';
+  }
+  function drawerResult(c) {
+    var a = audit(c, calc()), s = ST[a.status] || ST['TUNGGU DATA'], sc = a.scores, lead = c.type === 'lead';
+    function bar(lbl, v) {
+      var t = !has(v) ? 'grey' : v >= 80 ? 'green' : v >= 60 ? 'amber' : 'red';
+      return '<div class="' + t + '"><span>' + lbl + '</span><i><b style="width:' + (has(v) ? v : 0) + '%"></b></i><em>' + (has(v) ? v : '–') + '</em></div>';
+    }
+    return '<div class="verdict ' + s.tone + '"><span class="lic ' + s.tone + '">' + ic(s.icon) + '</span><div><b>' + s.label + '</b><p>' + esc(a.reco) + '</p></div></div>' +
+      '<div class="dr-sec"><h4>Diagnosis</h4><dl class="kv"><dt>Kondisi</dt><dd>' + esc(a.diag) + '</dd><dt>Masalah utama</dt><dd>' + esc(a.insight) + '</dd><dt>Ad Health</dt><dd>' + (has(a.health) ? '<b>' + a.health + '</b> dari 100' : '–') + '</dd></dl></div>' +
+      '<div class="dr-sec"><h4>Skor per metrik</h4><div class="bars-s">' + bar('CTR', sc.ctr) + bar('CPM', sc.cpm) + bar(lead ? 'CPL' : 'CPA', sc.cpa) + (lead ? '' : bar('ROAS', sc.roas)) + '</div></div>';
+  }
+  function renderDrawer(full) {
+    var c = S.camps.find(function (x) { return x.id === drId; }); if (!c) return;
+    $('drType').textContent = (c.type === 'lead' ? 'Lead gen' : 'Penjualan') + ' · ' + (c.src === 'manual' ? 'diisi manual' : 'dari import');
+    $('drName').textContent = c.name || 'Campaign baru';
+    if (!full) { $('drRes').innerHTML = drawerResult(c); return; }
+    var lead = c.type === 'lead';
+    $('drBody').innerHTML = '<div id="drRes">' + drawerResult(c) + '</div>' +
+      '<div class="dr-sec"><h4>Data campaign</h4>' + (c.src !== 'manual' ? '<p class="small muted" style="margin:-4px 0 12px">Angka dari file import. Kalau lu ubah, hasilnya langsung dihitung ulang.</p>' : '') +
+      '<div class="fg">' +
+      '<label class="f full"><span>Nama campaign</span><input class="in df" data-k="name" value="' + esc(c.name || '') + '" placeholder="Contoh: Ebook - Broad - Video A"></label>' +
+      '<label class="f"><span>Tipe hasil</span><select class="in df" data-k="type"><option value="sales"' + (!lead ? ' selected' : '') + '>Penjualan</option><option value="lead"' + (lead ? ' selected' : '') + '>Lead gen</option></select></label>' +
+      '<label class="f"><span>Objective</span><select class="in df" data-k="objective">' + ['Sales', 'Leads', 'Traffic', 'Engagement', 'Awareness'].map(function (o) { return '<option' + (c.objective === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></label>' +
+      field(c, 'spend', 'Spend', 'Rp', 'numeric') + field(c, 'cpm', 'CPM', 'Rp', 'numeric') +
+      field(c, 'ctr', 'CTR (link)', '', 'decimal', '%') + field(c, 'cpa', lead ? 'CPL' : 'CPA', 'Rp', 'numeric') +
+      (lead ? '' : field(c, 'roas', 'ROAS', '', 'decimal', 'x')) + field(c, 'budget', 'Budget per hari', 'Rp', 'numeric') +
+      '</div></div>' +
+      '<div class="dr-sec"><button class="btn danger" id="drDel" type="button">' + ic('trash') + 'Hapus campaign</button></div>';
+  }
+
+  /* ===== render: tren ===== */
+  var trendCamp = '';
+  function renderTrend() {
+    var K = calc(), D = S.daily, lead = K.lead;
+    if (!D || !D.dates.length) {
+      $('trendBar').style.display = 'none'; $('trendBody').style.display = 'none';
+      $('trendEmpty').innerHTML = '<div class="card">' + emptyBlock('calendar', 'Belum ada data harian', (S.src ? 'File terakhir (' + esc(S.src.fname) + ') gak punya breakdown harian. ' : '') + 'Export ulang dari Ads Manager pakai Breakdown &rarr; By time &rarr; Day, lalu import di sini.', '<button class="btn" data-go="import" type="button">' + ic('upload') + 'Import data</button>') + '</div>';
+      return;
+    }
+    $('trendEmpty').innerHTML = ''; $('trendBar').style.display = ''; $('trendBody').style.display = '';
+    var names = Object.keys(D.by || {});
+    if (trendCamp && names.indexOf(trendCamp) < 0) trendCamp = '';
+    var CB = combinedDays(K);
+    $('trendCamp').innerHTML = '<option value="">' + esc(CB.label) + '</option>' + names.map(function (n) { return '<option' + (n === trendCamp ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('');
+    $('trendRange').innerHTML = ic('calendar', 'style="width:15px;height:15px;vertical-align:-3px"') + ' ' + esc(dRange(D.dates[0], D.dates[D.dates.length - 1])) + ' &middot; ' + D.dates.length + ' hari';
+    var days = trendCamp ? D.by[trendCamp].map(function (x) { return x || { spend: 0, impr: 0, clicks: 0, conv: 0, value: null, freq: null }; }) : CB.days;
+    var tcType = trendCamp ? ((S.camps.find(function (c) { return c.name === trendCamp; }) || {}).type || K.mode) : (K.lead ? 'lead' : 'sales');
+    K = Object.assign({}, K, { lead: tcType === 'lead' }); lead = K.lead;
+    var R = trendCalc(days, K), T = R.T, d = R.d, dates = D.dates;
+    // KPI + delta
+    function deltaFoot(key, goodUp) {
+      var w = windowDelta(days, key); if (!w) return ['Total ' + dates.length + ' hari', ''];
+      var up = w.d >= 0, good = key === 'spend' ? null : (goodUp ? up : !up);
+      return [ic(up ? 'trend' : 'trend-down') + (up ? '+' : '') + dec(w.d * 100, 0) + '% vs ' + w.k + ' hari sebelumnya', good === null ? '' : good ? 'good' : 'bad'];
+    }
+    var f1 = deltaFoot('spend', true), f2 = deltaFoot('conv', true), f3 = deltaFoot('cpa', false), f4 = lead ? deltaFoot('ctr', true) : deltaFoot('roas', true);
+    $('tKpis').innerHTML = kpiCard('wallet', 'Spend', rp(T.spend), f1[0], f1[1]) +
+      kpiCard(lead ? 'users' : 'cart', lead ? 'Lead' : 'Pembelian', has(T.conv) ? int(T.conv) : '–', f2[0], f2[1]) +
+      kpiCard('tag', lead ? 'CPL' : 'CPA', rp(T.cpa), f3[0], f3[1]) +
+      (lead ? kpiCard('pointer', 'CTR (link)', pct(T.ctr), f4[0], f4[1]) : kpiCard('trend', 'ROAS', xr(T.roas), f4[0], f4[1]));
+    $('tDecision').innerHTML = '<div class="verdict ' + R.tone + '" style="background:' + ({ green: 'var(--green-50)', amber: 'var(--amber-50)', red: 'var(--red-50)', grey: '#fff' })[R.tone] + ';border:1px solid var(--line)"><span class="lic ' + R.tone + '">' + ic(R.icon) + '</span><div><b>Keputusan ' + (trendCamp ? 'campaign ini' : 'periode ini') + '</b><p>' + esc(R.decision) + '</p></div></div>';
+    $('tIns').innerHTML = R.ins.map(function (i) { return '<div class="note ' + i[0] + '">' + ic(i[1]) + '<span>' + esc(i[2]) + '</span></div>'; }).join('');
+    // charts
+    var spendExtra = function (i) { return '<span>' + (lead ? 'Lead ' : 'Pembelian ') + (has(d[i].conv) ? int(d[i].conv) : '–') + '</span>'; };
+    chart($('chSpend'), { kind: 'bar', labels: dates, values: d.map(function (x) { return x.spend; }), axis: rpShort, fmt: rp, title: 'Spend per hari', extra: spendExtra, h: 210 });
+    if (lead) {
+      $('chMainT').textContent = 'Lead per hari'; $('chMainS').textContent = '';
+      chart($('chMain'), { kind: 'bar', labels: dates, values: d.map(function (x) { return x.conv; }), axis: function (v) { return dec(v, v % 1 ? 1 : 0); }, fmt: function (v) { return int(v) + ' lead'; }, title: 'Lead per hari', h: 210 });
+    } else {
+      $('chMainT').textContent = 'ROAS per hari'; $('chMainS').textContent = K.roasMin > 0 ? 'Garis putus-putus = ROAS minimal ' + xr(K.roasMin) : '';
+      chart($('chMain'), { kind: 'line', labels: dates, values: d.map(function (x) { return x.roas; }), ref: K.roasMin, refLabel: 'Min ' + xr(K.roasMin), axis: function (v) { return dec(v, v % 1 ? 1 : 0) + 'x'; }, fmt: xr, title: 'ROAS per hari', h: 210 });
+    }
+    $('chCpaT').textContent = (lead ? 'CPL' : 'CPA') + ' per hari';
+    $('chCpaS').textContent = K.cpaMax > 0 ? 'Garis putus-putus = batas maksimal ' + rp(K.cpaMax) : '';
+    chart($('chCpa'), { kind: 'line', labels: dates, values: d.map(function (x) { return x.cpa; }), ref: K.cpaMax, refLabel: 'Maks ' + rpShort(K.cpaMax), axis: rpShort, fmt: rp, title: 'CPA per hari', h: 210 });
+    chart($('chCtr'), { kind: 'line', labels: dates, values: d.map(function (x) { return has(x.ctr) ? x.ctr * 100 : null; }), ref: 1, refLabel: '1%', axis: function (v) { return dec(v, v % 1 ? 1 : 0) + '%'; }, fmt: function (v) { return dec(v, 2) + '%'; }, title: 'CTR per hari', h: 210 });
+    // tabel
+    var cols = [['Spend', 'spend', rp], ['Impresi', 'impr', int], ['Klik', 'clicks', int], ['CTR', 'ctr', pct], ['CPM', 'cpm', rp], [lead ? 'Lead' : 'Pembelian', 'conv', int], [lead ? 'CPL' : 'CPA', 'cpa', rp]];
+    if (!lead) cols.push(['ROAS', 'roas', xr]);
+    cols.push(['Frek.', 'freq', function (v) { return dec(v, 2); }]);
+    var h = '<thead><tr><th class="l">Tanggal</th>' + cols.map(function (c) { return '<th>' + c[0] + '</th>'; }).join('') + '</tr></thead><tbody>';
+    for (var i = d.length - 1; i >= 0; i--) h += '<tr><td class="l">' + esc(dLong(dates[i])) + '</td>' + cols.map(function (c) { return '<td>' + c[2](d[i][c[1]]) + '</td>'; }).join('') + '</tr>';
+    h += '<tr><td class="l"><b>Total</b></td>' + cols.map(function (c) { return '<td><b>' + c[2](T[c[1]]) + '</b></td>'; }).join('') + '</tr>';
+    $('tTable').innerHTML = h + '</tbody>';
+  }
 
   /* ===== render: kalkulator ===== */
   var calcIds = { cMode: 'mode', cHarga: 'harga', cVar: 'var', cOps: 'ops', cProfit: 'profit' };
   function fillCalc() {
     $('cMode').value = S.calc.mode;
-    $('cHarga').value = has(num(S.calc.harga)) ? Math.round(num(S.calc.harga)).toLocaleString('id-ID') : '';
-    $('cVar').value = has(num(S.calc.var)) ? Math.round(num(S.calc.var)).toLocaleString('id-ID') : '';
-    $('cOps').value = has(num(S.calc.ops)) ? Math.round(num(S.calc.ops)).toLocaleString('id-ID') : '';
-    $('cProfit').value = has(num(S.calc.profit)) ? String(num(S.calc.profit)).replace('.', ',') : '';
+    ['cHarga', 'cVar', 'cOps'].forEach(function (id) { var v = num(S.calc[calcIds[id]]); $(id).value = has(v) ? Math.round(v).toLocaleString('id-ID') : ''; });
+    var p = num(S.calc.profit, true); $('cProfit').value = has(p) ? String(p).replace('.', ',') : '';
   }
   function renderCalc() {
-    var K = calc();
-    $('lblCpa').textContent = K.lead ? 'CPL maksimal' : 'CPA maksimal';
-    $('oCpa').textContent = K.cpaMax > 0 ? rp(K.cpaMax) : '-';
-    $('oRoasMin').textContent = K.lead ? 'tidak dipakai' : xr(K.roasMin);
-    $('oRoasTarget').textContent = K.lead ? '-' : xr(K.roasTarget);
-    $('oBe').textContent = K.lead ? '-' : xr(K.be);
-    $('oMargin').textContent = rp(K.margin);
-    $('oProfit').textContent = rp(K.profit);
+    var K = calc(), lead = K.lead;
+    $('calcOut').innerHTML =
+      kpiCard('tag', lead ? 'CPL maksimal' : 'CPA maksimal', K.cpaMax > 0 ? rp(K.cpaMax) : '–', 'Batas biaya per ' + (lead ? 'lead' : 'penjualan')) +
+      (lead ? kpiCard('wallet', 'Margin per penjualan', rp(K.margin), 'Harga dikurangi biaya') :
+        kpiCard('trend', 'ROAS minimal', xr(K.roasMin), 'Di bawah ini target profit gak kecapai')) +
+      (lead ? '' : kpiCard('rocket', 'ROAS target', xr(K.roasTarget), 'Di atas ini boleh scale agresif') + kpiCard('shield', 'Break-even ROAS', xr(K.be), 'Di bawah ini tiap penjualan rugi')) +
+      (lead ? kpiCard('target', 'Target profit per penjualan', rp(K.profit), '&nbsp;') : kpiCard('wallet', 'Margin per penjualan', rp(K.margin), 'Target profit ' + rp(K.profit)));
     var v = $('oValid');
-    if (!(K.harga > 0)) v.innerHTML = '<div class="note grey">Isi harga jual dulu.</div>';
-    else if (!(K.margin > 0)) v.innerHTML = '<div class="note red">Biaya lebih besar dari harga jual. Tiap penjualan udah rugi sebelum ada iklan. Cek lagi angkanya.</div>';
-    else if (!(K.cpaMax > 0)) v.innerHTML = '<div class="note red">Target profit 100% artinya gak ada sisa buat iklan. Turunin target profitnya.</div>';
-    else if (K.lead) v.innerHTML = '<div class="note green">Mode lead gen aktif. Patokan utamanya CPL maksimal.</div>';
-    else v.innerHTML = '<div class="note green">Kalkulator siap. Angka ini jadi patokan di Audit dan Mingguan.</div>';
+    if (!(K.harga > 0)) v.innerHTML = '<div class="note grey">' + ic('info') + '<span>Isi harga jual dulu.</span></div>';
+    else if (!(K.margin > 0)) v.innerHTML = '<div class="note red">' + ic('alert') + '<span>Biaya lebih besar dari harga jual. Tiap penjualan udah rugi sebelum ada iklan.</span></div>';
+    else if (!(K.cpaMax > 0)) v.innerHTML = '<div class="note red">' + ic('alert') + '<span>Target profit 100% artinya gak ada sisa buat iklan. Turunin target profitnya.</span></div>';
+    else v.innerHTML = '<div class="note green">' + ic('check') + '<span>Kalkulator siap. Semua status campaign dinilai dari angka ini.</span></div>';
   }
 
-  /* ===== render: audit ===== */
-  var openId = null;
-  function campFields(c) {
-    var lead = c.type === 'lead';
-    function f(k, lbl, pre, mode, suf) {
-      var val = c[k] == null ? '' : c[k];
-      return '<label class="f"><span>' + lbl + '</span><div class="pw' + (suf ? ' suf' : '') + '">' + (pre ? '<i>' + pre + '</i>' : '') +
-        '<input class="in ' + (pre ? 'pre ' : '') + 'cf" data-id="' + c.id + '" data-k="' + k + '" inputmode="' + mode + '" value="' + esc(val) + '">' + (suf ? '<i>' + suf + '</i>' : '') + '</div></label>';
-    }
-    return '<div class="grid g2">' +
-      '<label class="f" style="grid-column:1/-1"><span>Nama campaign / ad set</span><input class="in cf" data-id="' + c.id + '" data-k="name" value="' + esc(c.name || '') + '" placeholder="Contoh: Ebook - Broad - Video A"></label>' +
-      '<label class="f"><span>Objective</span><select class="in cf" data-id="' + c.id + '" data-k="objective">' + ['Sales', 'Leads', 'Traffic', 'Engagement', 'Awareness'].map(function (o) { return '<option' + (c.objective === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></label>' +
-      '<label class="f"><span>Tipe hasil</span><select class="in cf" data-id="' + c.id + '" data-k="type"><option value="sales"' + (!lead ? ' selected' : '') + '>Penjualan</option><option value="lead"' + (lead ? ' selected' : '') + '>Lead gen</option></select></label>' +
-      f('budget', 'Budget per hari', 'Rp', 'numeric') + f('spend', 'Spend total', 'Rp', 'numeric') +
-      f('cpm', 'CPM', 'Rp', 'numeric') + f('ctr', 'CTR (link)', '', 'decimal', '%') +
-      f('cpa', lead ? 'CPL' : 'CPA', 'Rp', 'numeric') + (lead ? '' : f('roas', 'ROAS', '', 'decimal', 'x')) +
-      '</div>';
-  }
-  function campResult(c, A) {
-    var s = A.scores;
-    function sv(x) { return has(x) ? x : '-'; }
-    return '<div class="res">' +
-      '<div class="note ' + A.tone + '"><b>' + esc(A.status) + '</b><br>' + esc(A.reco) + '</div>' +
-      '<dl><dt>Diagnosis</dt><dd>' + esc(A.diag) + '</dd><dt>Masalah utama</dt><dd>' + esc(A.insight) + '</dd></dl>' +
-      '<div class="scores"><span>CTR <b>' + sv(s.ctr) + '</b></span><span>CPM <b>' + sv(s.cpm) + '</b></span><span>' + (c.type === 'lead' ? 'CPL' : 'CPA') + ' <b>' + sv(s.cpa) + '</b></span>' + (c.type === 'lead' ? '' : '<span>ROAS <b>' + sv(s.roas) + '</b></span>') + '</div>' +
-      '<div class="row" style="margin-top:6px"><button class="btn danger sm" data-del="' + c.id + '" type="button">Hapus campaign</button></div>' +
-      '</div>';
-  }
-  function campHead(c, A) {
-    var t = A.health == null ? 'grey' : A.health >= 80 ? 'green' : A.health >= 60 ? 'amber' : 'red';
-    return '<div class="score ' + t + '">' + (A.health == null ? '–' : A.health) + '</div>' +
-      '<div class="nm"><b>' + esc(c.name || 'Campaign tanpa nama') + '</b><span>' + (c.type === 'lead' ? 'Lead gen' : 'Penjualan') + ' &middot; spend ' + rp(num(c.spend)) + '</span></div>' +
-      '<span class="st ' + A.tone + '">' + esc(A.status) + '</span>';
-  }
-  function renderAudit(full) {
-    var K = calc(), list = $('campList');
-    $('campCount').textContent = S.camps.length + ' dari ' + MAX_CAMPS + ' campaign';
-    $('addCamp').disabled = S.camps.length >= MAX_CAMPS;
-    if (!S.camps.length) { list.innerHTML = '<div class="card empty">Belum ada campaign. Import dari Ads Manager, atau klik &ldquo;Tambah campaign&rdquo; buat isi manual.</div>'; return; }
-    if (full) {
-      list.innerHTML = S.camps.map(function (c) {
-        var A = audit(c, K);
-        return '<div class="camp' + (openId === c.id ? ' open' : '') + '" id="camp-' + c.id + '"><div class="camp-h" data-tog="' + c.id + '">' + campHead(c, A) + '</div><div class="camp-b">' + campFields(c) + '<div class="out">' + campResult(c, A) + '</div></div></div>';
-      }).join('');
-    } else {
-      S.camps.forEach(function (c) {
-        var el = $('camp-' + c.id); if (!el) return;
-        var A = audit(c, K);
-        el.querySelector('.camp-h').innerHTML = campHead(c, A);
-        el.querySelector('.out').innerHTML = campResult(c, A);
-      });
-    }
+  /* ===== render: import (riwayat) ===== */
+  function renderImport() {
+    var h = $('impHist');
+    h.innerHTML = S.imports.length ? '<ul class="lst">' + S.imports.map(function (x) {
+      return '<li><span class="lic blue">' + ic('file') + '</span><div class="lt"><b>' + esc(x.fname) + '</b><span>' + esc(x.start ? dRange(x.start, x.end) : 'Tanpa tanggal') + ' &middot; ' + x.camps + ' campaign</span></div><div style="text-align:right"><span class="lv">' + rpShort(x.spend) + '</span><span class="small muted" style="display:block">' + esc(stamp(x.at)) + '</span></div></li>';
+    }).join('') + '</ul>' : '<p class="muted small">Belum ada file yang diimport.</p>';
   }
 
-  /* ===== render: mingguan ===== */
-  var day = 0;
-  function renderDayTabs() {
-    $('dayTabs').innerHTML = S.week.days.map(function (x, i) {
-      var f = num(x.spend) > 0;
-      return '<button type="button" data-day="' + i + '" class="' + (i === day ? 'on' : '') + (f ? ' filled' : '') + '">H' + (i + 1) + '</button>';
-    }).join('');
-  }
-  function fillDay() {
-    var x = S.week.days[day];
-    Array.prototype.forEach.call(document.querySelectorAll('.wd'), function (el) {
-      var k = el.dataset.k, v = num(x[k]);
-      el.value = has(v) ? (el.inputMode === 'numeric' ? Math.round(v).toLocaleString('id-ID') : String(v).replace('.', ',')) : '';
-    });
-  }
-  function renderWeek() {
-    var K = calc(), W = weekCalc(K);
-    $('lblConv').textContent = K.lead ? 'Lead' : 'Pembelian';
-    $('valWrap').style.display = K.lead ? 'none' : '';
-    var rows = [['Spend', 'spend', rp, rp], ['Impresi', 'impr', function (v) { return has(v) ? Math.round(v).toLocaleString('id-ID') : '-'; }], ['Klik', 'clicks', function (v) { return has(v) ? Math.round(v).toLocaleString('id-ID') : '-'; }],
-      ['CTR', 'ctr', pct], ['CPM', 'cpm', rp], ['CPC', 'cpc', rp], [K.lead ? 'Lead' : 'Pembelian', 'conv', function (v) { return has(v) ? Math.round(v).toLocaleString('id-ID') : '-'; }],
-      [K.lead ? 'CPL' : 'CPA', 'cpa', rp]];
-    if (!K.lead) rows.push(['ROAS', 'roas', xr]);
-    rows.push(['Frekuensi', 'freq', dec2]);
-    var h = '<tr><th>Metrik</th>' + W.d.map(function (_, i) { return '<th>H' + (i + 1) + '</th>'; }).join('') + '<th>Minggu</th><th>Status</th></tr>';
-    rows.forEach(function (r) {
-      var f = r[2], k = r[1], tv = W.T[k], st = '';
-      if (k === 'ctr' && has(tv)) st = tv >= .02 ? '<span class="st green">Bagus</span>' : tv >= .01 ? '<span class="st amber">Normal</span>' : '<span class="st red">Rendah</span>';
-      if (k === 'cpa' && has(tv) && K.cpaMax > 0) st = tv > K.cpaMax ? '<span class="st red">Lewat batas</span>' : '<span class="st green">Aman</span>';
-      if (k === 'roas' && has(tv) && K.roasMin > 0) st = tv >= K.roasTarget ? '<span class="st green">Di atas target</span>' : tv >= K.roasMin ? '<span class="st amber">Hampir scale</span>' : '<span class="st red">Di bawah minimal</span>';
-      if (k === 'freq' && has(tv)) st = tv > 4 ? '<span class="st red">Terlalu tinggi</span>' : tv > 3 ? '<span class="st amber">Mulai jenuh</span>' : '<span class="st green">Aman</span>';
-      h += '<tr><td>' + r[0] + '</td>' + W.d.map(function (x) { return '<td>' + f(x[k]) + '</td>'; }).join('') + '<td class="tot">' + f(tv) + '</td><td>' + st + '</td></tr>';
-    });
-    $('wTable').innerHTML = h;
-    $('wDecision').innerHTML = '<div class="note ' + W.tone + '">' + esc(W.decision) + '</div>';
-    $('wInsights').innerHTML = W.ins.map(function (i) { return '<div class="note ' + i[0] + '">' + esc(i[1]) + '</div>'; }).join('');
-    renderDayTabs();
-    // riwayat
-    $('histCard').style.display = S.hist.length ? '' : 'none';
-    $('histList').innerHTML = S.hist.slice().reverse().map(function (x) {
-      return '<li><span><b>' + esc(x.label || 'Tanpa label') + '</b><br><span class="small muted">' + esc(x.decision || '') + '</span></span><span class="small" style="text-align:right;white-space:nowrap">' + rp(x.spend) + '<br>' + (x.roas != null ? xr(x.roas) : rp(x.cpa)) + '</span></li>';
-    }).join('');
-    return W;
-  }
-
-  /* ===== render: dashboard ===== */
-  function renderDash() {
-    var K = calc(), W = weekCalc(K);
-    $('weekLabelDash').textContent = S.week.label ? S.week.label : 'Minggu ini';
-    $('dSpend').textContent = W.T.spend > 0 ? rp(W.T.spend) : '-';
-    $('dCtr').textContent = pct(W.T.ctr);
-    $('dCpa').textContent = rp(W.T.cpa);
-    $('dRoas').textContent = K.lead ? '-' : xr(W.T.roas);
-    var A = S.camps.map(function (c) { return { c: c, a: audit(c, K) }; }).filter(function (x) { return x.c.name; });
-    var hs = A.map(function (x) { return x.a.health; }).filter(has);
-    $('dHealth').textContent = hs.length ? Math.round(avg(hs)) : '-';
-    $('dDecision').innerHTML = '<div class="note ' + W.tone + '">' + esc(W.decision) + '</div>';
-    var cnt = { 'SCALE AGRESIF': ['green', 0], 'SCALE': ['green', 0], 'SCALE PELAN': ['amber', 0], 'MONITOR': ['amber', 0], 'JANGAN SCALE': ['red', 0], 'TUNGGU DATA': ['grey', 0], 'ISI KALKULATOR': ['grey', 0] };
-    A.forEach(function (x) { if (cnt[x.a.status]) cnt[x.a.status][1]++; });
-    $('dCounts').innerHTML = Object.keys(cnt).filter(function (k) { return cnt[k][1] > 0; }).map(function (k) { return '<span class="st ' + cnt[k][0] + '">' + cnt[k][1] + ' ' + k + '</span>'; }).join('') || '<span class="small muted">Belum ada campaign di Audit.</span>';
-    $('dCamps').innerHTML = A.map(function (x) {
-      return '<li><span><b>' + esc(x.c.name) + '</b><br><span class="small muted">' + esc(x.a.diag) + '</span></span><span class="st ' + x.a.tone + '">' + esc(x.a.status) + '</span></li>';
-    }).join('');
-    $('dInsights').innerHTML = W.ins.map(function (i) { return '<div class="note ' + i[0] + '">' + esc(i[1]) + '</div>'; }).join('');
-    // ROAS bars
-    if (K.lead) { $('dBars').innerHTML = '<div class="empty">Mode lead gen: ROAS gak dipakai.</div>'; $('dBarsNote').textContent = ''; }
-    else {
-      var vals = W.d.map(function (x) { return x.roas; });
-      var mx = Math.max.apply(null, vals.filter(has).concat([K.roasTarget || 0, 0.01]));
-      $('dBars').innerHTML = '<div class="bars">' + vals.map(function (v, i) {
-        var hgt = has(v) ? Math.max(2, v / mx * 100) : 0;
-        return '<div>' + (has(v) ? '<em>' + dec(v, 1) + '</em>' : '') + '<i class="' + (has(v) && K.roasMin && v < K.roasMin ? 'lo' : '') + '" style="height:' + hgt + '%"></i><small>H' + (i + 1) + '</small></div>';
-      }).join('') + '</div>';
-      $('dBarsNote').textContent = has(K.roasMin) ? 'Batang merah muda = di bawah ROAS minimal (' + xr(K.roasMin) + ').' : '';
-    }
-    // top ROAS
-    var top = A.filter(function (x) { return x.c.type !== 'lead' && num(x.c.roas, true) > 0; }).sort(function (a, b) { return num(b.c.roas, true) - num(a.c.roas, true); }).slice(0, 5);
-    $('dTop').innerHTML = top.length ? top.map(function (x, i) { return '<li><span>' + (i + 1) + '. ' + esc(x.c.name) + '</span><b>' + xr(num(x.c.roas, true)) + '</b></li>'; }).join('') : '<li class="empty" style="display:block">Belum ada campaign penjualan dengan ROAS.</li>';
-  }
-
-  function renderAll(full) { renderCalc(); renderAudit(full); renderWeek(); renderDash(); }
+  function renderAll() { renderShell(); renderView(); if (drId) renderDrawer(false); }
 
   /* ===== events ===== */
   function bind() {
-    // tabs
-    $('tabs').addEventListener('click', function (e) {
-      var b = e.target.closest('button[data-v]'); if (!b) return;
-      Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (x) { x.classList.toggle('on', x === b); });
-      Array.prototype.forEach.call(document.querySelectorAll('.view'), function (v) { v.classList.toggle('on', v.id === 'v-' + b.dataset.v); });
-      if (b.dataset.v === 'dash') renderDash();
-      window.scrollTo(0, 0);
+    document.addEventListener('click', function (e) {
+      var g = e.target.closest('[data-go]'); if (g) { go(g.dataset.go); return; }
+      var row = e.target.closest('[data-id]'); if (row && !e.target.closest('#drawer')) { openDrawer(row.dataset.id); return; }
+      var flt = e.target.closest('[data-filter]'); if (flt) { campFilter = flt.dataset.filter; go('camps'); return; }
+      var add = e.target.closest('[data-add]'); if (add) { addManual(); return; }
     });
+    $('nav').addEventListener('click', function (e) { var b = e.target.closest('button[data-v]'); if (b) go(b.dataset.v); });
+    $('menuBtn').addEventListener('click', openSb);
+    $('scrim').addEventListener('click', closeSb);
+    // campaign page
+    $('campSeg').addEventListener('click', function (e) { var b = e.target.closest('[data-f]'); if (b) { campFilter = b.dataset.f; renderCamps(); } });
+    $('campCard').addEventListener('click', function (e) {
+      var th = e.target.closest('th[data-sort]');
+      if (th) { var k = th.dataset.sort; if (campSort === k) campDir = -campDir; else { campSort = k; campDir = (k === 'name' || k === 'status') ? 1 : -1; } renderCamps(); return; }
+      var f = e.target.closest('[data-f]'); if (f) { campFilter = 'all'; campQ = ''; $('campQ').value = ''; renderCamps(); }
+    });
+    $('campQ').addEventListener('input', function (e) { campQ = e.target.value.trim().toLowerCase(); renderCamps(); });
+    $('addCamp').addEventListener('click', addManual);
+    // drawer
+    $('drClose').addEventListener('click', closeDrawer);
+    $('drScrim').addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && drId) closeDrawer(); });
+    function onDr(e) {
+      var el = e.target; if (!el.classList.contains('df')) return;
+      var c = S.camps.find(function (x) { return x.id === drId; }); if (!c) return;
+      if (el.inputMode === 'numeric') fmtInput(el);
+      c[el.dataset.k] = el.value;
+      if (el.dataset.k !== 'name' && el.dataset.k !== 'objective') c.m = null;
+      save();
+      if (view === 'camps') renderCamps();
+      if (el.dataset.k === 'type') { renderDrawer(true); return; }
+      renderDrawer(false);
+    }
+    $('drBody').addEventListener('input', onDr);
+    $('drBody').addEventListener('change', function (e) { if (e.target.tagName === 'SELECT') onDr(e); });
+    $('drBody').addEventListener('click', function (e) {
+      if (e.target.closest('#drDel') && confirmBox('Hapus campaign ini?')) {
+        S.camps = S.camps.filter(function (c) { return c.id !== drId; }); save(); closeDrawer(); toast('Campaign dihapus', 'trash');
+      }
+    });
+    // tren
+    $('trendCamp').addEventListener('change', function (e) { trendCamp = e.target.value; renderTrend(); });
     // kalkulator
     Object.keys(calcIds).forEach(function (id) {
       $(id).addEventListener(id === 'cMode' ? 'change' : 'input', function (e) {
-        if (id !== 'cMode') fmtInput(e.target);
+        fmtInput(e.target);
         S.calc[calcIds[id]] = id === 'cMode' ? e.target.value : num(e.target.value, id === 'cProfit');
-        save(); renderCalc(); renderAudit(id === 'cMode'); renderWeek();
+        save(); renderCalc(); renderShell();
       });
     });
-    // audit
-    $('addCamp').addEventListener('click', function () {
-      if (S.camps.length >= MAX_CAMPS) return;
-      var c = { id: Date.now().toString(36), name: '', objective: 'Sales', type: calc().lead ? 'lead' : 'sales' };
-      S.camps.push(c); openId = c.id; save(); renderAudit(true);
-      var el = $('camp-' + c.id); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); var i = el.querySelector('input'); if (i) i.focus(); }
-    });
-    $('campList').addEventListener('click', function (e) {
-      var t = e.target.closest('[data-tog]');
-      if (t) { var id = t.dataset.tog; openId = openId === id ? null : id; Array.prototype.forEach.call(document.querySelectorAll('.camp'), function (el) { el.classList.toggle('open', el.id === 'camp-' + openId); }); return; }
-      var d = e.target.closest('[data-del]');
-      if (d && confirmBox('Hapus campaign ini?')) { S.camps = S.camps.filter(function (c) { return c.id !== d.dataset.del; }); save(); renderAudit(true); }
-    });
-    function onCamp(e) {
-      var el = e.target; if (!el.classList.contains('cf')) return;
-      var c = S.camps.find(function (x) { return x.id === el.dataset.id; }); if (!c) return;
-      var k = el.dataset.k;
-      if (el.inputMode === 'numeric') fmtInput(el);
-      c[k] = el.value;
-      save();
-      if (k === 'type') { renderAudit(true); return; }
-      renderAudit(false);
-    }
-    $('campList').addEventListener('input', onCamp);
-    $('campList').addEventListener('change', function (e) { if (e.target.tagName === 'SELECT') onCamp(e); });
-    // mingguan
-    $('dayTabs').addEventListener('click', function (e) { var b = e.target.closest('button[data-day]'); if (!b) return; day = +b.dataset.day; renderDayTabs(); fillDay(); });
-    Array.prototype.forEach.call(document.querySelectorAll('.wd'), function (el) {
-      el.addEventListener('input', function () { fmtInput(el); S.week.days[day][el.dataset.k] = num(el.value, el.inputMode === 'decimal'); save(); renderWeek(); });
-    });
-    $('clearDay').addEventListener('click', function () { S.week.days[day] = {}; save(); fillDay(); renderWeek(); });
-    $('wLabel').addEventListener('input', function (e) { S.week.label = e.target.value; save(); });
-    $('wPlan').addEventListener('input', function (e) { S.week.plan = e.target.value; save(); });
-    $('newWeek').addEventListener('click', function () {
-      var K = calc(), W = weekCalc(K);
-      if (!(W.T.spend > 0)) { toast('Minggu ini belum ada data'); return; }
-      if (!confirmBox('Simpan ringkasan minggu ini ke riwayat dan mulai minggu baru?')) return;
-      S.hist.push({ label: S.week.label, spend: W.T.spend, cpa: W.T.cpa, roas: K.lead ? null : W.T.roas, decision: W.decision, plan: S.week.plan, saved: new Date().toISOString() });
-      if (S.hist.length > 26) S.hist = S.hist.slice(-26);
-      S.week = blankWeek(); day = 0; save();
-      $('wLabel').value = ''; $('wPlan').value = ''; fillDay(); renderWeek(); toast('Minggu baru dimulai');
-    });
-    // menu data
-    $('menuBtn').addEventListener('click', function () { $('menu').classList.add('on'); });
-    $('mClose').addEventListener('click', function () { $('menu').classList.remove('on'); });
-    $('menu').addEventListener('click', function (e) { if (e.target.id === 'menu') $('menu').classList.remove('on'); });
-    $('mExport').addEventListener('click', function () {
-      var blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
+    // data
+    $('bkExport').addEventListener('click', function () {
+      var blob = new Blob([JSON.stringify(S)], { type: 'application/json' });
       var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
       a.download = 'boncos-fix-kit-backup-' + new Date().toISOString().slice(0, 10) + '.json';
-      document.body.appendChild(a); a.click(); a.remove(); toast('Backup diunduh');
+      document.body.appendChild(a); a.click(); a.remove(); toast('File backup diunduh', 'download'); closeSb();
     });
-    $('mImport').addEventListener('click', function () { $('importFile').click(); });
-    $('importFile').addEventListener('change', function (e) {
+    $('bkImport').addEventListener('click', function () { $('restoreFile').click(); });
+    $('restoreFile').addEventListener('change', function (e) {
       var f = e.target.files[0]; if (!f) return;
-      var r = new FileReader();
-      r.onload = function () {
-        try {
-          var d = JSON.parse(r.result);
-          if (!d || typeof d !== 'object' || !d.calc) throw 0;
-          if (!confirmBox('Ganti semua data sekarang dengan isi backup?')) return;
-          localStorage.setItem(KEY, JSON.stringify(d)); load(); fillCalc(); fillWeekMeta(); fillDay(); renderAll(true);
-          $('menu').classList.remove('on'); toast('Backup berhasil di-import');
-        } catch (err) { toast('File backup gak valid'); }
-        e.target.value = '';
-      };
-      r.readAsText(f);
+      f.text().then(function (t) {
+        var d = JSON.parse(t); if (!d || typeof d !== 'object' || !d.calc) throw 0;
+        if (!confirmBox('Ganti semua data sekarang dengan isi backup?')) return;
+        localStorage.setItem(KEY, JSON.stringify(d)); load(); fillCalc(); renderAll(); toast('Backup dipulihkan'); closeSb();
+      }).catch(function () { toast('File backup gak valid', 'alert'); }).then(function () { e.target.value = ''; });
     });
-    $('mReset').addEventListener('click', function () {
-      if (!confirmBox('Hapus semua data di browser ini? Ini gak bisa dibalikin kalau belum export.')) return;
+    $('bkReset').addEventListener('click', function () {
+      if (!confirmBox('Hapus semua data di browser ini? Gak bisa dibalikin kalau belum backup.')) return;
       S = JSON.parse(JSON.stringify(DEF)); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
-      fillCalc(); fillWeekMeta(); day = 0; fillDay(); renderAll(true); $('menu').classList.remove('on'); toast('Data dihapus');
+      fillCalc(); renderAll(); toast('Semua data dihapus', 'trash'); closeSb();
     });
+    $('lockBtn').addEventListener('click', function () { try { localStorage.removeItem(GATE_KEY); } catch (e) {} location.reload(); });
+    var rt;
+    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (view === 'dash' || view === 'trend') renderView(); }, 150); });
   }
-  function confirmBox(m) { try { return window.confirm(m); } catch (e) { return true; } }
-  function fillWeekMeta() { $('wLabel').value = S.week.label || ''; $('wPlan').value = S.week.plan || ''; }
+  function addManual() {
+    if (S.camps.length >= MAX_CAMPS) { toast('Maksimal ' + MAX_CAMPS + ' campaign', 'alert'); return; }
+    var c = { id: Date.now().toString(36), name: '', objective: calc().lead ? 'Leads' : 'Sales', type: calc().lead ? 'lead' : 'sales', src: 'manual' };
+    S.camps.push(c); save(); renderAll(); openDrawer(c.id);
+    setTimeout(function () { var i = $('drBody').querySelector('[data-k=name]'); if (i) i.focus(); }, 220);
+  }
 
   /* ===== IMPORT META ADS (CSV / XLSX) ===== */
   var IMP_FIELDS = [
@@ -1097,152 +1613,131 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 0 30px
   function rpS(n) { return Math.round(n).toLocaleString('id-ID'); }
   function dS(n, d) { return n.toFixed(d).replace('.', ','); }
 
-  /* --- UI --- */
-  function impOpen() { $('menu').classList.remove('on'); impReset(); $('imp').classList.add('on'); }
-  function impClose() { $('imp').classList.remove('on'); }
-  function impReset() { IMP = null; $('impS1').hidden = false; $('impS2').hidden = true; $('impErr').innerHTML = ''; $('impFile').value = ''; }
+
+  /* --- import UI --- */
+  function impReset() { IMP = null; $('impS1').hidden = false; $('impS2').hidden = true; $('impS2').innerHTML = ''; $('impErr').innerHTML = ''; $('impFile').value = ''; }
+  function impHandle(f) {
+    if (!f) return;
+    $('impErr').innerHTML = '<div class="note grey">' + ic('clock') + '<span>Lagi baca file...</span></div>';
+    readFile(f).then(function (p) { impLoad(p, f.name); $('impErr').innerHTML = ''; impRender(); })
+      .catch(function (err) { $('impErr').innerHTML = '<div class="note red">' + ic('alert') + '<span>' + esc(err && err.message ? err.message : 'File gak kebaca.') + '</span></div>'; $('impFile').value = ''; });
+  }
   function impRender() {
-    var C = impCampaigns(), K = calc();
-    var Dall = impDays(''), hasDay = Dall.total > 0;
-    var names = C.map(function (c) { return c.name; });
-    if (IMP.weekFilter && names.indexOf(IMP.weekFilter) < 0) IMP.weekFilter = '';
-    var D = IMP.weekFilter ? impDays(IMP.weekFilter) : Dall;
+    var C = impCampaigns(), K = calc(), Dall = impDays('');
+    var manual = S.camps.filter(function (c) { return c.src === 'manual'; }).length, room = Math.max(0, MAX_CAMPS - manual);
     var levels = [['campaign', 'Campaign'], ['adset', 'Ad set'], ['ad', 'Iklan']].filter(function (l) { return IMP.map[l[0]] != null; });
-    var h = '';
-    // info file
-    var period = '';
-    if (Dall.total) period = Dall.total + ' hari data harian';
-    else if (IMP.map.start != null && IMP.data.length) { var s0 = isoDate(cell(IMP.data[0], 'start')), e0 = isoDate(cell(IMP.data[0], 'end')); if (s0) period = 'Periode ' + fmtD(s0) + (e0 && e0 !== s0 ? ' – ' + fmtD(e0, true) : ''); }
-    h += '<div class="fileinfo"><b>' + esc(IMP.fname) + '</b>' + IMP.data.length + ' baris' + (period ? ' &middot; ' + esc(period) : '') + '</div>';
-    // peringatan
+    var h = '<div class="fileinfo"><span class="lic">' + ic('file') + '</span><div style="flex:1;min-width:0"><b>' + esc(IMP.fname) + '</b><span>' + IMP.data.length + ' baris data' +
+      (Dall.total ? (function () { var AD = impAllDates(); return ' &middot; ' + AD.length + ' hari (' + esc(dRange(AD[0], AD[AD.length - 1])) + ')'; })() : '') + '</span></div><button class="btn ghost sm" id="impBack" type="button">Ganti file</button></div>';
     var warn = [];
-        if (IMP.map.impr == null && IMP.map.cpm == null) warn.push('Kolom impressions dan CPM gak ada. Skor CPM gak bisa dihitung.');
-    if (IMP.map.clicks == null && IMP.map.ctr == null) warn.push('Kolom link clicks dan CTR gak ada. Status campaign bakal TUNGGU DATA.');
+    if (IMP.map.impr == null && IMP.map.cpm == null) warn.push('Kolom impressions dan CPM gak ada. Skor CPM gak bisa dihitung.');
+    if (IMP.map.clicks == null && IMP.map.ctr == null) warn.push('Kolom link clicks dan CTR gak ada. Status campaign bakal tunggu data.');
     if (IMP.map.results == null && IMP.map.purchases == null) warn.push('Kolom results atau purchases gak ada, jadi CPA gak bisa dihitung.');
-    if (IMP.map.roas == null && IMP.map.value == null && C.some(function (c) { return c.type === 'sales'; })) warn.push('Kolom ROAS atau nilai konversi pembelian gak ada. Campaign penjualan bakal TUNGGU DATA sampai ROAS diisi manual.');
+    if (IMP.map.roas == null && IMP.map.value == null && C.some(function (c) { return c.type === 'sales'; })) warn.push('Kolom ROAS atau nilai konversi pembelian gak ada. Campaign penjualan bakal tunggu data sampai ROAS diisi manual.');
     var others = C.filter(function (c) { return c.other; });
     if (others.length) warn.push(others.length + ' campaign hasilnya bukan pembelian atau lead (misalnya klik atau jangkauan). CPA-nya dikosongin.');
-    warn.forEach(function (w) { h += '<div class="note amber" style="margin-top:8px">' + esc(w) + '</div>'; });
-    if (!K.cpaMax || K.cpaMax <= 0) h += '<div class="note red" style="margin-top:8px">Kalkulator belum diisi. Datanya tetap bisa di-import, tapi status baru keluar setelah Kalkulator diisi.</div>';
-
-    // audit
-    var room = IMP.auditMode === 'append' ? Math.max(0, MAX_CAMPS - S.camps.length) : MAX_CAMPS;
-    h += '<div class="sec"><h4>Audit Campaign</h4>';
-    h += '<div class="grid g2">' +
-      (levels.length > 1 ? '<label class="f" style="margin:0"><span>Level</span><select class="in" id="impLevel">' + levels.map(function (l) { return '<option value="' + l[0] + '"' + (IMP.level === l[0] ? ' selected' : '') + '>' + l[1] + '</option>'; }).join('') + '</select></label>' : '') +
-      '<label class="f" style="margin:0"><span>Masukin ke Audit</span><select class="in" id="impAMode">' +
-      '<option value="replace"' + (IMP.auditMode === 'replace' ? ' selected' : '') + '>Ganti semua campaign</option>' +
-      '<option value="append"' + (IMP.auditMode === 'append' ? ' selected' : '') + '>Tambahin ke yang ada</option>' +
-      '<option value="skip"' + (IMP.auditMode === 'skip' ? ' selected' : '') + '>Jangan import</option></select></label></div>';
-    if (IMP.auditMode !== 'skip') {
-      if (!C.length) h += '<div class="note grey" style="margin-top:10px">Gak ada baris dengan spend di atas 0.</div>';
-      else {
-        h += '<div class="scroll" style="margin-top:10px"><table class="tbl"><tr><th>Nama</th><th>Spend</th><th>CTR</th><th>' + (K.lead ? 'CPL' : 'CPA') + '</th><th>ROAS</th></tr>' +
-          C.slice(0, room).map(function (c) { return '<tr><td style="max-width:170px;overflow:hidden;text-overflow:ellipsis">' + esc(c.name) + '</td><td>' + rp(c.spend) + '</td><td>' + (c.ctr != null ? dS(c.ctr, 2) + '%' : '-') + '</td><td>' + rp(c.cpa) + '</td><td>' + (c.type === 'lead' ? 'lead' : xr(c.roas)) + '</td></tr>'; }).join('') + '</table></div>';
-        if (C.length > room) h += '<p class="small muted" style="margin-top:6px">' + C.length + ' baris kebaca, yang masuk ' + room + ' dengan spend terbesar (batas ' + MAX_CAMPS + ' campaign).</p>';
-      }
-    }
-    h += '</div>';
-
-    // mingguan
-    h += '<div class="sec"><h4>Monitor Mingguan</h4>';
-    if (!hasDay) h += '<div class="note grey">File ini gak ada data per hari. Buat isi Monitor Mingguan, export ulang dengan Breakdown &rarr; By time &rarr; Day.</div>';
+    if (!Dall.total) warn.push('File ini gak ada breakdown harian, jadi Tren Harian bakal kosong. Export pakai Breakdown → By time → Day biar lengkap.');
+    if (!(K.cpaMax > 0)) warn.push('Kalkulator belum diisi. Data tetap bisa masuk, tapi status baru keluar setelah Kalkulator diisi.');
+    h += '<div style="margin-top:12px">' + warn.map(function (w) { return '<div class="note amber">' + ic('alert') + '<span>' + esc(w) + '</span></div>'; }).join('') + '</div>';
+    h += '<div class="card-h" style="margin:20px 0 10px"><div><h3>Preview campaign</h3><p>' + C.length + ' campaign dengan spend' + (C.length > room ? ', yang masuk ' + room + ' dengan spend terbesar' : '') + '.</p></div>' +
+      (levels.length > 1 ? '<label class="selbox"><span>Level</span><select id="impLevel">' + levels.map(function (l) { return '<option value="' + l[0] + '"' + (IMP.level === l[0] ? ' selected' : '') + '>' + l[1] + '</option>'; }).join('') + '</select></label>' : '') + '</div>';
+    if (!C.length) h += '<div class="note grey">' + ic('info') + '<span>Gak ada baris dengan spend di atas 0.</span></div>';
     else {
-      h += '<div class="grid g2">' +
-        '<label class="f" style="margin:0"><span>Masukin ke Mingguan</span><select class="in" id="impWMode"><option value="replace"' + (IMP.weekMode === 'replace' ? ' selected' : '') + '>Timpa minggu ini</option><option value="skip"' + (IMP.weekMode === 'skip' ? ' selected' : '') + '>Jangan import</option></select></label>' +
-        (IMP.level && names.length > 1 ? '<label class="f" style="margin:0"><span>Campaign</span><select class="in" id="impWFilter"><option value="">Gabungan semua</option>' + names.map(function (n) { return '<option' + (IMP.weekFilter === n ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select></label>' : '') +
-        '</div>';
-      if (IMP.weekMode !== 'skip') {
-        h += '<div class="scroll" style="margin-top:10px"><table class="tbl"><tr><th>Hari</th><th>Spend</th><th>Konversi</th><th>' + (K.lead ? 'CPL' : 'ROAS') + '</th></tr>' +
-          D.days.map(function (x, i) { return '<tr><td>H' + (i + 1) + ' &middot; ' + fmtD(D.dates[i]) + '</td><td>' + rp(x.spend) + '</td><td>' + (x.conv != null ? Math.round(x.conv) : '-') + '</td><td>' + (K.lead ? rp(x.cpa) : xr(x.roas)) + '</td></tr>'; }).join('') + '</table></div>';
-        if (D.total > 7) h += '<p class="small muted" style="margin-top:6px">File ini ada ' + D.total + ' hari. Yang masuk 7 hari terakhir.</p>';
-        if (D.total < 7) h += '<p class="small muted" style="margin-top:6px">Baru ' + D.total + ' hari. Sisanya bisa diisi manual nanti.</p>';
-      }
+      var shown = C.slice(0, Math.min(room, 8));
+      h += '<div class="scroll" style="border:1px solid var(--line);border-radius:12px"><table class="dt"><thead><tr><th class="l">Nama</th><th>Spend</th><th>CTR</th><th>' + (K.lead ? 'CPL' : 'CPA') + '</th><th>ROAS</th></tr></thead><tbody>' +
+        shown.map(function (c) { return '<tr><td class="l" style="max-width:260px;overflow:hidden;text-overflow:ellipsis">' + esc(c.name) + '</td><td>' + rp(c.spend) + '</td><td>' + (c.ctr != null ? dec(c.ctr, 2) + '%' : '–') + '</td><td>' + rp(c.cpa) + '</td><td>' + (c.type === 'lead' ? 'lead' : xr(c.roas)) + '</td></tr>'; }).join('') +
+        '</tbody></table></div>' + (Math.min(C.length, room) > shown.length ? '<p class="small muted" style="margin-top:8px">dan ' + (Math.min(C.length, room) - shown.length) + ' campaign lainnya.</p>' : '');
     }
-    h += '</div>';
-
-    // mapping
-    h += '<details class="howto"><summary>Cek kolom yang kebaca</summary><table class="maptbl" style="margin-top:8px">' + IMP_FIELDS.map(function (f) {
+    h += '<details class="more"><summary>Cek kolom yang kebaca</summary><table class="maptbl">' + IMP_FIELDS.map(function (f) {
       return '<tr><td>' + f.l + '</td><td><select data-map="' + f.k + '"><option value="">— gak ada —</option>' + IMP.headers.map(function (hd, i) { return '<option value="' + i + '"' + (IMP.map[f.k] === i ? ' selected' : '') + '>' + esc(hd) + '</option>'; }).join('') + '</select></td></tr>';
     }).join('') + '</table></details>';
-
-    var can = (IMP.auditMode !== 'skip' && C.length && room > 0) || (hasDay && IMP.weekMode !== 'skip');
-    h += '<div class="imp-bar"><button class="btn" id="impGo" type="button"' + (can ? '' : ' disabled style="opacity:.5"') + '>Import sekarang</button>' +
-      '<button class="btn ghost sm" id="impBack" type="button" style="width:100%;margin-top:8px">Pilih file lain</button></div>';
+    var prevImp = S.camps.some(function (c) { return c.src !== 'manual'; });
+    h += '<div class="row" style="margin-top:18px;justify-content:space-between"><span class="small muted">' + (prevImp ? 'Campaign hasil import sebelumnya bakal diganti. ' : '') + (manual ? 'Campaign manual tetap ada.' : '') + '</span>' +
+      '<button class="btn" id="impGo" type="button"' + (C.length && room ? '' : ' disabled') + '>' + ic('upload') + 'Import ' + Math.min(C.length, room) + ' campaign</button></div>';
     $('impS2').innerHTML = h;
     $('impS1').hidden = true; $('impS2').hidden = false;
   }
+  function impAllDates() {
+    IMP._sv = startVaries();
+    var seen = {};
+    IMP.data.forEach(function (r) { if (skipRow(r)) return; var d = rowDate(r); if (d) seen[d] = 1; });
+    return Object.keys(seen).sort();
+  }
+  function compact(f) { return { spend: f.spend, impr: f.impr, clicks: IMP.map.clicks != null ? f.clicks : null, conv: f.conv, value: f.value, freq: f.freq != null ? Math.round(f.freq * 100) / 100 : null }; }
   function impApply() {
-    var K = calc(), C = impCampaigns(), Dall = impDays(''), done = [], go = null;
-    var doA = IMP.auditMode !== 'skip' && C.length;
-    var doW = Dall.total > 0 && IMP.weekMode !== 'skip';
-    if (doA && IMP.auditMode === 'replace' && S.camps.length && !confirmBox('Campaign yang ada di Audit sekarang bakal diganti. Lanjut?')) return;
-    var weekHas = S.week.days.some(function (d) { return num(d.spend) > 0; });
-    if (doW && weekHas && !confirmBox('Data Monitor Mingguan yang sekarang bakal ditimpa. Lanjut?')) return;
-    if (doA) {
-      var room = IMP.auditMode === 'append' ? Math.max(0, MAX_CAMPS - S.camps.length) : MAX_CAMPS;
-      var base = Date.now();
-      var made = C.slice(0, room).map(function (c, i) {
-        return { id: (base + i).toString(36), name: c.name.slice(0, 120), objective: objLabel(c), type: c.type,
-          budget: c.budget != null ? rpS(c.budget) : '', spend: rpS(c.spend), cpm: c.cpm != null ? rpS(c.cpm) : '',
-          ctr: c.ctr != null ? dS(c.ctr, 2) : '', cpa: c.cpa != null && !c.other ? rpS(c.cpa) : '',
-          roas: c.type === 'lead' || c.roas == null ? '' : dS(c.roas, 2) };
-      });
-      S.camps = IMP.auditMode === 'replace' ? made : S.camps.concat(made);
-      openId = null; done.push(made.length + ' campaign ke Audit'); go = 'audit';
+    var C = impCampaigns(), K = calc();
+    if (!C.length) return;
+    var manual = S.camps.filter(function (c) { return c.src === 'manual'; }), room = Math.max(0, MAX_CAMPS - manual.length);
+    var base = Date.now();
+    var made = C.slice(0, room).map(function (c, i) {
+      return { id: 'i' + (base + i).toString(36), src: 'import', name: c.name.slice(0, 140), objective: objLabel(c), type: c.type,
+        budget: c.budget != null ? rpS(c.budget) : '', spend: rpS(c.spend), cpm: c.cpm != null ? rpS(c.cpm) : '',
+        ctr: c.ctr != null ? dS(c.ctr, 2) : '', cpa: c.cpa != null && !c.other ? rpS(c.cpa) : '',
+        roas: c.type === 'lead' || c.roas == null ? '' : dS(c.roas, 2),
+        m: { impr: IMP.map.impr != null ? c.impr : null, clicks: IMP.map.clicks != null ? c.clicks : null, conv: c.other ? null : c.conv, value: c.type === 'lead' ? null : c.value } };
+    });
+    // data harian per campaign
+    IMP._sv = startVaries();
+    var names = {}; made.forEach(function (c) { names[c.name] = 1; });
+    var g = {}, tot = {};
+    IMP.data.forEach(function (r) {
+      if (skipRow(r)) return;
+      var d = rowDate(r); if (!d) return;
+      var n = (rowName(r) || 'Semua campaign').slice(0, 140);
+      if (!tot[d]) tot[d] = blankAgg(); addRow(tot[d], r);
+      if (!names[n]) return;
+      if (!g[n]) g[n] = {};
+      if (!g[n][d]) g[n][d] = blankAgg(); addRow(g[n][d], r);
+    });
+    var dates = Object.keys(tot).sort().slice(-MAX_DAYS);
+    var daily = null;
+    if (dates.length) {
+      daily = { dates: dates, total: dates.map(function (d) { return compact(finish(tot[d])); }), by: {} };
+      Object.keys(g).forEach(function (n) { daily.by[n] = dates.map(function (d) { return g[n][d] ? compact(finish(g[n][d])) : null; }); });
     }
-    if (doW) {
-      var D = IMP.weekFilter ? impDays(IMP.weekFilter) : Dall, days = [];
-      for (var i = 0; i < 7; i++) {
-        var x = D.days[i];
-        days.push(x ? { spend: x.spend, impr: x.impr || null, clicks: IMP.map.clicks != null ? x.clicks : null, conv: x.conv, value: K.lead ? null : x.value, freq: x.freq != null ? Math.round(x.freq * 100) / 100 : null } : {});
-      }
-      var lbl = D.dates.length ? fmtD(D.dates[0]) + ' – ' + fmtD(D.dates[D.dates.length - 1], true) : '';
-      S.week = { label: lbl + (IMP.weekFilter ? ' · ' + IMP.weekFilter : ''), days: days, plan: S.week.plan || '' };
-      day = 0; done.push(D.dates.length + ' hari ke Mingguan'); go = go || 'week';
-    }
-    if (!done.length) return;
-    save(); fillWeekMeta(); fillDay(); renderAll(true);
-    impClose(); toast('Masuk: ' + done.join(', '));
-    var b = document.querySelector('#tabs button[data-v="' + (go === 'audit' && doW ? 'dash' : go) + '"]'); if (b) b.click();
+    var start = dates[0] || null, end = dates[dates.length - 1] || null;
+    if (!start && IMP.map.start != null && IMP.data.length) { start = isoDate(cell(IMP.data[0], 'start')); end = isoDate(cell(IMP.data[0], 'end')) || start; }
+    S.camps = made.concat(manual);
+    S.daily = daily;
+    S.src = { fname: IMP.fname, at: Date.now(), start: start, end: end };
+    var t = totals(made);
+    S.imports.unshift({ fname: IMP.fname, at: S.src.at, start: start, end: end, camps: made.length, spend: t.spend, roas: t.roas });
+    S.imports = S.imports.slice(0, 12);
+    save(); impReset(); trendCamp = ''; campFilter = 'all';
+    toast(made.length + ' campaign masuk' + (daily ? ', ' + dates.length + ' hari data harian' : ''));
+    renderShell(); go('dash');
   }
   function impBind() {
-    Array.prototype.forEach.call(document.querySelectorAll('.imp-open'), function (b) { b.addEventListener('click', impOpen); });
-    $('impClose').addEventListener('click', impClose);
-    $('imp').addEventListener('click', function (e) { if (e.target.id === 'imp') impClose(); });
-    $('impFile').addEventListener('change', function (e) {
-      var f = e.target.files[0]; if (!f) return;
-      $('impErr').innerHTML = '<div class="note grey">Lagi baca file...</div>';
-      readFile(f).then(function (p) { impLoad(p, f.name); $('impErr').innerHTML = ''; impRender(); })
-        .catch(function (err) { $('impErr').innerHTML = '<div class="note red">' + esc(err && err.message ? err.message : 'File gak kebaca.') + '</div>'; e.target.value = ''; });
-    });
+    $('impFile').addEventListener('change', function (e) { impHandle(e.target.files[0]); });
+    var dz = $('dropZone');
+    ['dragenter', 'dragover'].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.add('over'); }); });
+    ['dragleave', 'drop'].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.remove('over'); }); });
+    dz.addEventListener('drop', function (e) { var f = e.dataTransfer && e.dataTransfer.files[0]; impHandle(f); });
     $('impS2').addEventListener('change', function (e) {
       var t = e.target;
-      if (t.id === 'impLevel') IMP.level = t.value;
-      else if (t.id === 'impAMode') IMP.auditMode = t.value;
-      else if (t.id === 'impWMode') IMP.weekMode = t.value;
-      else if (t.id === 'impWFilter') IMP.weekFilter = t.value;
-      else if (t.dataset.map) {
+      if (t.id === 'impLevel') { IMP.level = t.value; impRender(); return; }
+      if (t.dataset.map) {
         var k = t.dataset.map, v = t.value === '' ? null : +t.value;
         Object.keys(IMP.map).forEach(function (o) { if (v != null && IMP.map[o] === v) delete IMP.map[o]; });
         if (v == null) delete IMP.map[k]; else IMP.map[k] = v;
         if (['campaign', 'adset', 'ad'].indexOf(k) > -1 || (IMP.level && IMP.map[IMP.level] == null)) impLevelDefault();
-        impRender(); var d = $('impS2').querySelector('details'); if (d) d.open = true; return;
-      } else return;
-      impRender();
+        impRender(); var d = $('impS2').querySelector('details'); if (d) d.open = true;
+      }
     });
     $('impS2').addEventListener('click', function (e) {
-      if (e.target.id === 'impGo') impApply();
-      else if (e.target.id === 'impBack') impReset();
+      if (e.target.closest('#impGo')) impApply();
+      else if (e.target.closest('#impBack')) impReset();
     });
   }
 
   /* ===== gate ===== */
   function sha256(s) {
-    var buf = new TextEncoder().encode(s);
-    return crypto.subtle.digest('SHA-256', buf).then(function (h) { return Array.prototype.map.call(new Uint8Array(h), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); });
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (h) { return Array.prototype.map.call(new Uint8Array(h), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); });
   }
-  function start() { load(); fillCalc(); fillWeekMeta(); fillDay(); bind(); impBind(); renderAll(true); }
+  function start() {
+    load(); fillCalc(); bind(); impBind();
+    renderShell();
+    go((location.hash || '').replace('#', '') || 'dash');
+  }
   var ok = false;
   try { ok = ACCESS_HASHES.indexOf(localStorage.getItem(GATE_KEY)) > -1; } catch (e) {}
   if (ok) start();
@@ -1252,7 +1747,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 0 30px
       e.preventDefault();
       var code = $('gateCode').value.trim().toUpperCase();
       if (!code) return;
-      if (!window.crypto || !crypto.subtle) { $('gateErr').textContent = 'Browser ini gak mendukung. Coba buka lewat Chrome terbaru.'; return; }
+      if (!window.crypto || !crypto.subtle) { $('gateErr').textContent = 'Browser ini gak mendukung. Buka lewat Chrome versi terbaru.'; return; }
       sha256(code).then(function (h) {
         if (ACCESS_HASHES.indexOf(h) > -1) { try { localStorage.setItem(GATE_KEY, h); } catch (err) {} $('gate').classList.remove('on'); start(); }
         else $('gateErr').textContent = 'Kode akses salah. Cek lagi email pembelian lu.';
