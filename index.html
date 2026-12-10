@@ -289,6 +289,32 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
 .need b{font-family:Sora,sans-serif;font-size:17px;font-variant-numeric:tabular-nums}
 .need b.g{color:var(--green)}.need b.r{color:var(--red)}
 .need small{display:block;font-size:12px;color:var(--muted)}
+.blue{--c:var(--pri)}
+.verdict.blue{background:var(--pri-50)}
+textarea.in{height:auto;min-height:84px;padding:10px 12px;resize:vertical;line-height:1.5}
+input[type=date].in{padding:0 10px}
+.st-cell small{display:block;color:var(--muted);font-size:12px;white-space:normal;max-width:260px;margin-top:2px;line-height:1.4}
+.cmp-sel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.mt{width:100%;border-collapse:collapse;font-size:13.5px}
+.mt th{font-size:12.5px;color:var(--muted);font-weight:600;padding:12px 20px;text-align:right;background:#fafbfe;border-bottom:1px solid var(--line)}
+.mt td{padding:11px 20px;border-bottom:1px solid var(--line2);text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.mt td:first-child,.mt th:first-child{text-align:left;color:var(--muted);font-weight:500}
+.mt tr:last-child td{border-bottom:0}
+.tests{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.tcard{cursor:pointer;transition:border-color .15s}
+.tcard:hover{border-color:#b9c8f6}
+.tcard h4{font-size:15.5px;margin:10px 0 3px}
+.tmeta{font-size:12.5px;color:var(--muted)}
+.tcard p{font-size:13.5px;margin-top:8px}
+.tres{margin-top:12px;padding-top:12px;border-top:1px solid var(--line2);font-size:13.5px}
+.lb-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.lb-steps .lic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center}
+.lb-steps h4{font-size:15px;margin:12px 0 4px}
+.lb-steps .kv{margin-top:12px;grid-template-columns:90px 1fr}
+.dimrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.dimrow .f>span small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exname{height:42px;display:flex;align-items:center;padding:0 12px;border-radius:10px;background:var(--line2);font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.dt tr.best td{background:#f3fbf7}
 .guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .guide-grid .card h3{display:flex;align-items:center;gap:10px;font-size:15.5px;margin-bottom:12px}
 .guide-grid ol,.guide-grid ul{padding-left:20px}
@@ -343,6 +369,10 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
   .limits{grid-template-columns:1fr 1fr}
   .fg{grid-template-columns:1fr}
   .fn-st{grid-template-columns:34px 1fr;row-gap:6px}
+  .cmp-sel,.tests,.lb-steps{grid-template-columns:1fr}
+  .dimrow{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fg[style]{grid-template-columns:1fr!important}
+  .st-cell small{text-align:right;max-width:200px}
   .fn-bar{grid-column:1/-1}
   .need{grid-template-columns:1fr 1fr}
 }
@@ -389,6 +419,7 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
   <symbol id="i-pause" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="10" x2="10" y1="15" y2="9"/><line x1="14" x2="14" y1="15" y2="9"/></symbol>
   <symbol id="i-funnel" viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></symbol>
   <symbol id="i-logo" viewBox="0 0 24 24"><path d="M4 19V9"/><path d="M10 19V5"/><path d="M16 19v-7"/><path d="m14 9 3-3 4 4"/></symbol>
 </svg>
 
@@ -413,6 +444,7 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
     <button data-v="camps" type="button"><svg class="i"><use href="#i-megaphone"/></svg>Campaign<span class="cnt" id="navCnt">0</span></button>
     <button data-v="trend" type="button"><svg class="i"><use href="#i-activity"/></svg>Tren Harian</button>
     <button data-v="funnel" type="button"><svg class="i"><use href="#i-funnel"/></svg>Bedah Funnel</button>
+    <button data-v="lab" type="button"><svg class="i"><use href="#i-flask"/></svg>Lab Creative</button>
     <button data-v="calc" type="button"><svg class="i"><use href="#i-calc"/></svg>Kalkulator</button>
     <button data-v="import" type="button"><svg class="i"><use href="#i-upload"/></svg>Import Data</button>
     <button data-v="guide" type="button"><svg class="i"><use href="#i-book"/></svg>Panduan</button>
@@ -425,7 +457,7 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
   </div>
   <div class="sb-foot">
     <div class="sb-nav"><button id="lockBtn" type="button"><svg class="i"><use href="#i-lock"/></svg>Kunci aplikasi</button></div>
-    <p>v3.1 &middot; @ejjaarf</p>
+    <p>v3.2 &middot; @ejjaarf</p>
   </div>
 </aside>
 <div class="scrim" id="scrim"></div>
@@ -518,6 +550,12 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
       </div>
     </section>
 
+    <!-- LAB CREATIVE -->
+    <section class="view" id="v-lab">
+      <div class="toolbar"><div class="seg" id="labTabs"></div><div class="tb-r small muted" id="labSrc"></div></div>
+      <div id="labBody"></div>
+    </section>
+
     <!-- KALKULATOR -->
     <section class="view" id="v-calc">
       <div class="grid2" style="align-items:start">
@@ -570,8 +608,8 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
           <div class="card">
             <div class="card-h"><h3>Cara export dari Ads Manager</h3></div>
             <ol class="steps">
-              <li><b>Pilih level dan tanggal</b><span>Tab Campaign, Ad set, atau Ad. Atur rentang tanggal, misalnya 7 atau 14 hari terakhir.</span></li>
-              <li><b>Cek kolomnya</b><span>Amount spent, impressions, link clicks, CPM, CTR, results, cost per result, frequency. Buat jualan tambahin purchase ROAS atau nilai konversi pembelian. Buat Bedah Funnel tambahin landing page views, adds to cart, dan checkouts initiated.</span></li>
+              <li><b>Pilih level dan tanggal</b><span>Paling lengkap di tab Ad: datanya kebaca per campaign sekaligus per creative. Atur rentang tanggal, misalnya 7 atau 14 hari terakhir.</span></li>
+              <li><b>Cek kolomnya</b><span>Amount spent, impressions, link clicks, CPM, CTR, results, cost per result, frequency. Buat jualan tambahin purchase ROAS atau nilai konversi pembelian. Buat Bedah Funnel tambahin landing page views, adds to cart, dan checkouts initiated. Buat Lab Creative tambahin 3-second video plays dan ThruPlays.</span></li>
               <li><b>Pasang breakdown harian</b><span>Breakdown &rarr; By time &rarr; Day. Satu file ini ngisi semua halaman sekaligus.</span></li>
               <li><b>Export tabel</b><span>Pilih format CSV atau Excel, terus upload di sini.</span></li>
             </ol>
@@ -607,6 +645,13 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
           <li>Tahap dengan volume kecil (di bawah 50 klik atau 50 landing page view) gak dipakai buat nentuin titik bocor.</li>
           <li>Kalau tahap berikutnya lebih banyak dari tahap sebelumnya, misalnya pembelian lebih banyak dari checkout, itu tanda pixel bermasalah.</li>
           <li>Bagian &ldquo;Biar CPA tetap aman&rdquo; ngitung berapa persen klik yang harus jadi pembeli, dari CPC sekarang dan CPA maksimal di Kalkulator.</li></ul></div>
+        <div class="card"><h3>Lab Creative</h3><ul>
+          <li><b>Papan peringkat:</b> tiap creative dapat status menang, lanjut, pantau, matikan, atau data kurang, dari batas CPA di Kalkulator.</li>
+          <li><b>Hook rate</b> = putar video 3 detik dibagi tayangan. <b>Hold rate</b> = ThruPlay dibagi putar 3 detik. Hook rate rendah artinya pembukanya lemah, hold rate rendah artinya isinya gak nahan.</li>
+          <li><b>Bandingin</b> ngecek apakah beda dua creative itu meyakinkan atau masih bisa kebetulan.</li>
+          <li><b>Per konsep</b> butuh nama iklan berpola, misalnya K01_Testimoni_Hook3_Video.</li>
+          <li><b>Budget test</b> ngitung budget dan waktu yang dibutuhin sebelum test jalan.</li>
+          <li><b>Log test</b> nyimpen hipotesis dan pelajaran tiap test.</li></ul></div>
         <div class="card"><h3>Soal data lu</h3><ul>
           <li>Semua data cuma kesimpen di browser yang lu pakai sekarang. Gak ada yang dikirim ke server.</li>
           <li>Ganti HP, ganti browser, atau hapus data browser, datanya ikut hilang.</li>
@@ -620,6 +665,10 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
 <div class="drawer" id="drawer"><div class="dr-scrim" id="drScrim"></div><div class="dr-panel">
   <div class="dr-h"><div class="dt-t"><small id="drType"></small><h3 id="drName"></h3></div><button class="icon-btn" id="drClose" type="button" aria-label="Tutup"><svg class="i"><use href="#i-x"/></svg></button></div>
   <div class="dr-b" id="drBody"></div>
+</div></div>
+<div class="drawer" id="lgDr"><div class="dr-scrim" id="lgScrim"></div><div class="dr-panel">
+  <div class="dr-h"><div class="dt-t"><small>Log test</small><h3 id="lgName"></h3></div><button class="icon-btn" id="lgClose" type="button" aria-label="Tutup"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="dr-b" id="lgBody"></div>
 </div></div>
 <div class="toast" id="toast"></div>
 <script>
@@ -1001,6 +1050,7 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
     camps: ['Campaign', 'Status, diagnosis, dan rekomendasi tiap campaign.'],
     trend: ['Tren Harian', 'Pergerakan harian dari data yang lu import.'],
     funnel: ['Bedah Funnel', 'Di tahap mana calon pembeli paling banyak hilang.'],
+    lab: ['Lab Creative', 'Creative mana yang menang, mana yang dimatiin, dan kapan boleh mutusin.'],
     calc: ['Kalkulator', 'Batas CPA dan ROAS yang jadi patokan semua penilaian.'],
     import: ['Import Data', 'Upload hasil export Ads Manager.'],
     guide: ['Panduan', 'Cara pakai dan arti tiap status.']
@@ -1022,6 +1072,7 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
     else if (view === 'camps') renderCamps();
     else if (view === 'trend') renderTrend();
     else if (view === 'funnel') renderFunnel();
+    else if (view === 'lab') renderLab();
     else if (view === 'calc') renderCalc();
     else if (view === 'import') renderImport();
   }
@@ -1460,6 +1511,332 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
     else el.innerHTML = '<div class="note green">' + ic('check') + '<span>Gak ada tahap yang bocor dibanding patokan.</span></div>';
   }
 
+  /* ===== LAB CREATIVE ===== */
+  var labTab = 'board', labFilter = 'all', labSort = 'spend', labDir = -1, cmpA = '', cmpB = '', logFilter = 'all', lgId = null, labT;
+  var DIMS = [['konsep', 'Konsep'], ['angle', 'Angle'], ['hook', 'Hook'], ['format', 'Format'], ['audience', 'Audience'], ['skip', 'Abaikan']];
+  var VARS = ['Hook', 'Angle', 'Visual', 'Format', 'Offer', 'Audience', 'Landing page', 'Lainnya'];
+  var AST = {
+    win: { label: 'Menang', tone: 'green', icon: 'rocket', ord: 0 }, go: { label: 'Lanjut', tone: 'blue', icon: 'trend', ord: 1 },
+    watch: { label: 'Pantau', tone: 'amber', icon: 'eye', ord: 2 }, kill: { label: 'Matikan', tone: 'red', icon: 'stop', ord: 3 }, wait: { label: 'Data kurang', tone: 'grey', icon: 'clock', ord: 4 }
+  };
+  function labState() {
+    S.lab = Object.assign({ sep: '_', dims: ['konsep', 'angle', 'hook', 'format', 'skip', 'skip'], groupBy: 'konsep', n: 5, cpa: null, daily: 200000, convs: 10 }, S.lab || {});
+    while (S.lab.dims.length < 6) S.lab.dims.push('skip');
+    return S.lab;
+  }
+  function adsList() { return (S.ads && S.ads.list) || []; }
+  function adsCols() { return (S.ads && S.ads.cols) || {}; }
+  function adDerive(a) {
+    return {
+      ctr: a.impr > 0 && has(a.clicks) ? a.clicks / a.impr : null, hook: a.impr > 0 && has(a.v3s) ? a.v3s / a.impr : null,
+      hold: a.v3s > 0 && has(a.thru) ? a.thru / a.v3s : null, cpm: a.impr > 0 ? a.spend / a.impr * 1000 : null,
+      cpa: a.conv > 0 ? a.spend / a.conv : null, roas: has(a.value) && a.spend > 0 && a.type !== 'lead' ? a.value / a.spend : null,
+      cvr: a.clicks > 0 && has(a.conv) ? a.conv / a.clicks : null
+    };
+  }
+  function median(arr) { var v = arr.filter(has).sort(function (a, b) { return a - b; }); if (!v.length) return null; var m = Math.floor(v.length / 2); return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; }
+  function adJudge(a, d, K, med) {
+    var cap = K.cpaMax, lead = a.type === 'lead', cl = lead ? 'CPL' : 'CPA', cv = lead ? 'lead' : 'konversi';
+    if (!(cap > 0)) return { s: 'wait', why: 'Isi Kalkulator dulu.' };
+    if (!has(a.conv)) return { s: 'wait', why: 'File gak punya kolom konversi buat creative ini.' };
+    var weakCtr = a.impr >= 2000 && has(d.ctr) && med.ctr && d.ctr < med.ctr * .5;
+    var weakHook = a.impr >= 2000 && has(d.hook) && med.hook && d.hook < med.hook * .5;
+    if (a.conv === 0) {
+      if (a.spend >= cap * 2) return { s: 'kill', why: 'Belum ada ' + cv + ' padahal spend udah ' + dec(a.spend / cap, 1) + '× ' + cl + ' maksimal.' };
+      if (a.spend >= cap && (weakCtr || weakHook)) return { s: 'kill', why: (weakHook ? 'Hook rate' : 'CTR') + ' kurang dari separuh median creative lain, dan belum ada ' + cv + '.' };
+      if (a.spend >= cap) return { s: 'watch', why: 'Spend udah lewat 1× ' + cl + ' maksimal, belum ada ' + cv + '. Kasih sampai 2× sebelum dimatiin.' };
+      return { s: 'wait', why: (weakCtr || weakHook) ? 'Sinyal awal lemah (' + (weakHook ? 'hook rate' : 'CTR') + ' rendah), tapi spend belum cukup buat diputusin.' : 'Spend belum sampai 1× ' + cl + ' maksimal (' + rp(cap) + ').' };
+    }
+    var roasBad = !lead && has(d.roas) && K.roasMin > 0 && d.roas < K.roasMin;
+    if (d.cpa > cap * 1.5 && a.spend >= cap * 2) return { s: 'kill', why: cl + ' ' + rp(d.cpa) + ', lebih dari 1,5× batas ' + rp(cap) + '.' };
+    if (d.cpa > cap) return { s: 'watch', why: cl + ' ' + rp(d.cpa) + ' masih di atas batas ' + rp(cap) + '.' };
+    if (roasBad) return { s: 'watch', why: 'ROAS ' + xr(d.roas) + ' di bawah minimal ' + xr(K.roasMin) + '.' };
+    if (a.conv >= 3) return { s: 'win', why: int(a.conv) + ' ' + cv + ' dengan ' + cl + ' ' + rp(d.cpa) + ', di bawah batas.' };
+    return { s: 'go', why: cl + ' aman, tapi baru ' + int(a.conv) + ' ' + cv + '. Biarin jalan sampai minimal 3.' };
+  }
+  function labRows() {
+    var K = calc(), list = adsList(), D = list.map(adDerive);
+    var med = { ctr: median(list.map(function (a, i) { return a.impr >= 1000 ? D[i].ctr : null; })), hook: median(list.map(function (a, i) { return a.impr >= 1000 ? D[i].hook : null; })) };
+    return list.map(function (a, i) { return { a: a, d: D[i], j: adJudge(a, D[i], K, med) }; });
+  }
+  function labEmpty() {
+    return '<div class="card">' + emptyBlock('flask', 'Belum ada data per creative', 'Fitur ini butuh export di level <b>Ad</b> (ada kolom Ad name). Buat creative video, tambahin kolom 3-second video plays dan ThruPlays biar hook rate dan hold rate kehitung.', '<button class="btn" data-go="import" type="button">' + ic('upload') + 'Import data</button>') + '</div>';
+  }
+  function astHtml(s) { var x = AST[s]; return '<span class="st ' + x.tone + '">' + x.label + '</span>'; }
+
+  // --- statistik ---
+  function phi(z) { var t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.3989423 * Math.exp(-z * z / 2); var p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; }
+  function zTest(x1, n1, x2, n2) {
+    if (!has(x1) || !has(x2) || !has(n1) || !has(n2)) return { ok: false, why: 'Data belum ada.' };
+    if (n1 < 30 || n2 < 30) return { ok: false, why: 'Sampel masih terlalu kecil.' };
+    if (x1 + x2 < 5) return { ok: false, why: 'Kejadiannya masih terlalu sedikit buat dibandingin.' };
+    var p1 = x1 / n1, p2 = x2 / n2, p = (x1 + x2) / (n1 + n2), se = Math.sqrt(p * (1 - p) * (1 / n1 + 1 / n2));
+    var z = se > 0 ? (p1 - p2) / se : 0, pval = 2 * (1 - phi(Math.abs(z)));
+    var diff = p1 - p2, need = diff !== 0 ? Math.ceil(Math.pow(1.96 + 0.8416, 2) * (p1 * (1 - p1) + p2 * (1 - p2)) / (diff * diff)) : Infinity;
+    return { ok: true, p1: p1, p2: p2, pval: pval, more: Math.max(0, need - Math.min(n1, n2)), need: need };
+  }
+
+  function renderLab() {
+    var body = $('labBody');
+    $('labTabs').innerHTML = [['board', 'Papan peringkat'], ['compare', 'Bandingin'], ['concept', 'Per konsep'], ['budget', 'Budget test'], ['log', 'Log test']].map(function (t) { return '<button type="button" data-t="' + t[0] + '" class="' + (labTab === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('');
+    $('labSrc').innerHTML = S.ads && (labTab === 'board' || labTab === 'compare' || labTab === 'concept') ? ic('file', 'style="width:15px;height:15px;vertical-align:-3px"') + ' ' + esc(S.ads.fname) + ' &middot; ' + adsList().length + ' creative' : '';
+    if (labTab === 'board') renderBoard(body);
+    else if (labTab === 'compare') renderCompare(body);
+    else if (labTab === 'concept') renderConcept(body);
+    else if (labTab === 'budget') renderBudget(body);
+    else renderLog(body);
+  }
+
+  // --- 1. papan peringkat ---
+  function renderBoard(body) {
+    var rows = labRows(), K = calc(), cols = adsCols();
+    if (!rows.length) { body.innerHTML = labEmpty(); return; }
+    var cnt = { all: rows.length, win: 0, go: 0, watch: 0, kill: 0, wait: 0 }, killSpend = 0, camps = {};
+    rows.forEach(function (r) { cnt[r.j.s]++; if (r.j.s === 'kill') killSpend += r.a.spend; (r.a.camp || '').split(', ').forEach(function (c) { if (c) camps[c] = 1; }); });
+    var lead = K.lead, cl = lead ? 'CPL' : 'CPA';
+    var h = '<div class="kpis k4">' +
+      kpiCard('megaphone', 'Creative dites', int(rows.length), Object.keys(camps).length ? 'Dari ' + Object.keys(camps).length + ' campaign' : '&nbsp;') +
+      kpiCard('rocket', 'Menang', int(cnt.win), cnt.win ? ic('check') + 'Siap dapat budget lebih' : 'Belum ada yang lolos', cnt.win ? 'good' : '') +
+      kpiCard('stop', 'Harus dimatiin', int(cnt.kill), cnt.kill ? ic('alert') + 'Spend ' + rp(killSpend) : 'Gak ada', cnt.kill ? 'bad' : '') +
+      kpiCard('clock', 'Data kurang', int(cnt.wait), 'Belum bisa diputusin') + '</div>';
+    h += '<div class="toolbar" style="margin:18px 0 14px"><div class="seg" id="boardSeg">' + [['all', 'Semua'], ['win', 'Menang'], ['go', 'Lanjut'], ['watch', 'Pantau'], ['kill', 'Matikan'], ['wait', 'Data kurang']].map(function (g) { return '<button type="button" data-bf="' + g[0] + '" class="' + (labFilter === g[0] ? 'on' : '') + '">' + g[1] + '<span>' + cnt[g[0]] + '</span></button>'; }).join('') + '</div></div>';
+    var list = rows.filter(function (r) { return labFilter === 'all' || r.j.s === labFilter; });
+    function sv(r, k) { if (k === 'name') return r.a.name.toLowerCase(); if (k === 'status') return AST[r.j.s].ord; if (k === 'spend' || k === 'conv') return r.a[k] || 0; var v = r.d[k]; return has(v) ? v : -1; }
+    list.sort(function (a, b) { var x = sv(a, labSort), y = sv(b, labSort); return (x > y ? 1 : x < y ? -1 : 0) * labDir; });
+    var C = [['name', 'Creative', 'l'], ['spend', 'Spend'], ['ctr', 'CTR']];
+    if (cols.v3s) C.push(['hook', 'Hook rate']);
+    if (cols.thru) C.push(['hold', 'Hold rate']);
+    C.push(['conv', lead ? 'Lead' : 'Konversi'], ['cpa', cl]);
+    if (!lead) C.push(['roas', 'ROAS']);
+    C.push(['status', 'Status', 'l']);
+    if (!list.length) h += '<div class="card">' + emptyBlock('search', 'Gak ada creative di status ini', '', '') + '</div>';
+    else {
+      h += '<div class="card flush tbl-wrap"><div class="scroll"><table class="dt cards" id="boardT"><thead><tr>' + C.map(function (c) { var on = labSort === c[0]; return '<th class="sort ' + (c[2] || '') + (on ? ' on' : '') + '" data-ls="' + c[0] + '">' + c[1] + (on ? (labDir > 0 ? ' ↑' : ' ↓') : '') + '</th>'; }).join('') + '</tr></thead><tbody>';
+      h += list.map(function (r) {
+        var a = r.a, d = r.d;
+        var cells = { spend: rp(a.spend), ctr: pct(d.ctr), hook: pct(d.hook), hold: pct(d.hold), conv: has(a.conv) ? int(a.conv) : '–', cpa: rp(d.cpa), roas: a.type === 'lead' ? 'lead' : xr(d.roas) };
+        return '<tr><td class="c-name"><b title="' + esc(a.name) + '">' + esc(a.name) + '</b><small>' + esc(a.camp || '') + '</small></td>' +
+          C.slice(1, -1).map(function (c) { return '<td data-l="' + c[1] + '">' + cells[c[0]] + '</td>'; }).join('') +
+          '<td data-l="Status" class="l st-cell">' + astHtml(r.j.s) + '<small>' + esc(r.j.why) + '</small></td></tr>';
+      }).join('') + '</tbody></table></div></div>';
+    }
+    h += '<p class="small muted" style="margin-top:12px">Aturan: matikan kalau belum ada konversi padahal spend udah 2× ' + cl + ' maksimal, atau ' + cl + ' di atas 1,5× batas. Menang kalau minimal 3 konversi dengan ' + cl + ' di bawah batas' + (lead ? '' : ' dan ROAS di atas minimal') + '. Batasnya diambil dari Kalkulator.</p>';
+    body.innerHTML = h;
+  }
+
+  // --- 2. bandingin ---
+  function renderCompare(body) {
+    var rows = labRows(), cols = adsCols();
+    if (rows.length < 2) { body.innerHTML = rows.length ? '<div class="card">' + emptyBlock('flask', 'Butuh minimal 2 creative', 'File terakhir cuma punya satu creative.', '') + '</div>' : labEmpty(); return; }
+    var byName = {}; rows.forEach(function (r) { byName[r.a.id] = r; });
+    var top = rows.slice().sort(function (a, b) { return b.a.spend - a.a.spend; });
+    if (!byName[cmpA]) cmpA = top[0].a.id;
+    if (!byName[cmpB] || cmpB === cmpA) cmpB = (top[0].a.id === cmpA ? top[1] : top[0]).a.id;
+    var A = byName[cmpA], B = byName[cmpB], lead = A.a.type === 'lead' && B.a.type === 'lead';
+    function opts(sel) { return top.map(function (r) { return '<option value="' + esc(r.a.id) + '"' + (r.a.id === sel ? ' selected' : '') + '>' + esc(r.a.name) + '</option>'; }).join(''); }
+    var h = '<div class="cmp-sel"><label class="f"><span>Creative A</span><select class="in" id="cmpA">' + opts(cmpA) + '</select></label><label class="f"><span>Creative B</span><select class="in" id="cmpB">' + opts(cmpB) + '</select></label></div>';
+    var M = [['Spend', rp(A.a.spend), rp(B.a.spend)], ['Tayangan', int(A.a.impr), int(B.a.impr)], ['Klik link', int(A.a.clicks), int(B.a.clicks)], ['CTR', pct(A.d.ctr), pct(B.d.ctr)]];
+    if (cols.v3s) M.push(['Hook rate', pct(A.d.hook), pct(B.d.hook)]);
+    if (cols.thru) M.push(['Hold rate', pct(A.d.hold), pct(B.d.hold)]);
+    M.push([lead ? 'Lead' : 'Konversi', int(A.a.conv), int(B.a.conv)], [lead ? 'CPL' : 'CPA', rp(A.d.cpa), rp(B.d.cpa)]);
+    if (!lead) M.push(['ROAS', xr(A.d.roas), xr(B.d.roas)]);
+    M.push(['Status', astHtml(A.j.s), astHtml(B.j.s)]);
+    h += '<div class="grid2" style="align-items:start"><div class="card flush"><table class="mt"><thead><tr><th></th><th>A</th><th>B</th></tr></thead><tbody>' + M.map(function (m) { return '<tr><td>' + m[0] + '</td><td>' + m[1] + '</td><td>' + m[2] + '</td></tr>'; }).join('') + '</tbody></table></div><div class="stack">';
+    var T = [['CTR link', 'clicks', 'impr', 'tayangan']];
+    if (cols.v3s) T.push(['Hook rate', 'v3s', 'impr', 'tayangan']);
+    T.push([(lead ? 'Lead' : 'Konversi') + ' per klik', 'conv', 'clicks', 'klik']);
+    var convVerdict = null;
+    T.forEach(function (t) {
+      var r = zTest(A.a[t[1]], A.a[t[2]], B.a[t[1]], B.a[t[2]]), tone, title, txt;
+      if (!r.ok) { tone = 'grey'; title = 'Belum bisa dinilai'; txt = r.why; }
+      else {
+        var win = r.p1 > r.p2 ? 'A' : 'B', conf = Math.max(0, Math.min(99.9, (1 - r.pval) * 100)), confT = conf > 99 ? 'di atas 99%' : 'sekitar ' + dec(conf, 0) + '%';
+        if (r.pval < .05) { tone = 'green'; title = 'Bedanya meyakinkan: ' + win + ' lebih tinggi'; txt = 'Tingkat keyakinan ' + confT + '. Kecil kemungkinan ini kebetulan.'; }
+        else if (!isFinite(r.need) || r.more > Math.max(A.a[t[2]], B.a[t[2]]) * 20) { tone = 'grey'; title = 'Anggap seri'; txt = 'Bedanya terlalu tipis buat dibuktiin dengan budget wajar.'; }
+        else if (r.pval < .2) { tone = 'amber'; title = 'Ada indikasi ' + win + ' lebih bagus'; txt = 'Belum meyakinkan (keyakinan ' + confT + '). Butuh kira-kira ' + int(r.more) + ' ' + t[3] + ' lagi per creative.'; }
+        else { tone = 'grey'; title = 'Masih bisa kebetulan'; txt = 'Keyakinan baru ' + confT + '. Butuh kira-kira ' + int(r.more) + ' ' + t[3] + ' lagi per creative buat mastiin.'; }
+        if (t[1] === 'conv') convVerdict = { win: win, sure: r.pval < .05 };
+      }
+      h += '<div class="card"><div class="card-h" style="margin-bottom:10px"><div><h3>' + t[0] + '</h3><p>A ' + (r.ok ? dec(r.p1 * 100, 2) + '%' : '–') + ' vs B ' + (r.ok ? dec(r.p2 * 100, 2) + '%' : '–') + '</p></div></div><div class="note ' + tone + '">' + ic(tone === 'green' ? 'check' : tone === 'amber' ? 'alert' : 'info') + '<span><b>' + esc(title) + '.</b> ' + esc(txt) + '</span></div></div>';
+    });
+    h += '<button class="btn ghost" id="cmpLog" type="button">' + ic('book') + 'Catat ke Log test</button></div></div>';
+    h += '<p class="small muted" style="margin-top:14px">Pakai uji dua proporsi dengan batas keyakinan 95%. Perkiraan "butuh berapa lagi" pakai power 80%, dengan asumsi selisihnya tetap kayak sekarang.</p>';
+    body.innerHTML = h;
+    body._cmp = { A: A, B: B, convVerdict: convVerdict };
+  }
+
+  // --- 3. per konsep ---
+  function parseName(name, st) { var parts = String(name).split(st.sep || '_').map(function (x) { return x.trim(); }), o = {}, last = -1; st.dims.forEach(function (dm, i) { if (dm !== 'skip') last = i; }); if (parts.length < last + 1) return o; st.dims.forEach(function (dm, i) { if (dm !== 'skip' && parts[i]) o[dm] = parts[i]; }); return o; }
+  function renderConcept(body) {
+    var rows = labRows(), st = labState();
+    if (!rows.length) { body.innerHTML = labEmpty(); return; }
+    var ex = rows.slice().sort(function (a, b) { return b.a.spend - a.a.spend; })[0].a.name, parts = ex.split(st.sep || '_');
+    var h = '<div class="card"><div class="card-h"><div><h3>Format nama iklan</h3><p>Kasih nama iklan pakai pola tetap, misalnya <b>K01_Testimoni_Hook3_Video</b>. Atur di sini bagian ke berapa itu konsep, angle, hook, atau format.</p></div></div>' +
+      '<div class="fg" style="grid-template-columns:120px 1fr"><label class="f"><span>Pemisah</span><input class="in" id="lcSep" maxlength="3" value="' + esc(st.sep) + '"></label><div class="f"><span style="display:block;font-weight:600;font-size:13px;margin-bottom:6px">Contoh dari data lu</span><div class="exname">' + esc(ex) + '</div></div></div>' +
+      '<div class="dimrow">' + st.dims.map(function (dm, i) { return '<label class="f"><span>Bagian ' + (i + 1) + '<small>' + esc(parts[i] ? parts[i].trim() : '—') + '</small></span><select class="in" data-dim="' + i + '">' + DIMS.map(function (d) { return '<option value="' + d[0] + '"' + (dm === d[0] ? ' selected' : '') + '>' + d[1] + '</option>'; }).join('') + '</select></label>'; }).join('') + '</div></div>';
+    h += '<div id="lcOut" style="margin-top:18px"></div>';
+    body.innerHTML = h;
+    renderConceptOut();
+  }
+  function renderConceptOut() {
+    var out = $('lcOut'); if (!out) return;
+    var rows = labRows(), st = labState(), K = calc(), lead = K.lead;
+    var used = DIMS.filter(function (d) { return d[0] !== 'skip' && st.dims.indexOf(d[0]) > -1; });
+    if (!used.length) { out.innerHTML = '<div class="note grey">' + ic('info') + '<span>Pilih minimal satu bagian nama iklan sebagai konsep, angle, hook, atau format.</span></div>'; return; }
+    if (used.map(function (d) { return d[0]; }).indexOf(st.groupBy) < 0) st.groupBy = used[0][0];
+    var parsed = rows.map(function (r) { return { r: r, p: parseName(r.a.name, st) }; });
+    var h = '';
+    var unl = parsed.filter(function (x) { return !x.p[st.groupBy]; }).length;
+    if (st.dims.indexOf('konsep') > -1) {
+      var ks = {}, nAds = 0; parsed.forEach(function (x) { if (x.p.konsep) { ks[x.p.konsep.toLowerCase()] = 1; nAds++; } });
+      var nK = Object.keys(ks).length, ratio = nK ? nAds / nK : 0;
+      if (nK && nK < 3) h += '<div class="note amber">' + ic('alert') + '<span>Baru <b>' + nK + ' konsep</b> dari ' + nAds + ' creative. Variasi yang mirip cenderung dibaca sistem Meta sebagai konsep yang sama. Tambah konsep dengan angle yang beda, bukan cuma ganti warna atau teks.</span></div>';
+      else if (ratio > 4) h += '<div class="note amber">' + ic('alert') + '<span>Rata-rata ' + dec(ratio, 1) + ' variasi per konsep (' + nK + ' konsep, ' + nAds + ' creative). Lebih efektif nambah konsep baru daripada nambah variasi dari konsep yang sama.</span></div>';
+      else if (nK) h += '<div class="note green">' + ic('check') + '<span>' + nK + ' konsep berbeda dari ' + nAds + ' creative. Keragamannya udah lumayan.</span></div>';
+    }
+    if (unl) h += '<div class="note grey">' + ic('info') + '<span>' + unl + ' creative namanya gak sesuai format, masuk ke grup "(tanpa label)".</span></div>';
+    var g = {}, order = [];
+    parsed.forEach(function (x) {
+      var key = x.p[st.groupBy] || '(tanpa label)', a = x.r.a;
+      if (!g[key]) { g[key] = { n: 0, spend: 0, impr: 0, clicks: 0, conv: 0, value: 0, v3s: 0, v3i: 0, hasV: false, hasC: false, win: 0, kill: 0 }; order.push(key); }
+      var o = g[key]; o.n++; o.spend += a.spend; o.impr += a.impr || 0; o.clicks += a.clicks || 0;
+      if (has(a.conv)) { o.conv += a.conv; o.hasC = true; } if (has(a.value)) { o.value += a.value; o.hasV = true; } if (has(a.v3s)) { o.v3s += a.v3s; o.v3i += a.impr || 0; }
+      if (x.r.j.s === 'win') o.win++; if (x.r.j.s === 'kill') o.kill++;
+    });
+    var tot = order.reduce(function (s, k) { return s + g[k].spend; }, 0), cols = adsCols();
+    var list = order.map(function (k) { var o = g[k]; return { k: k, o: o, ctr: o.impr ? o.clicks / o.impr : null, hook: o.v3i ? o.v3s / o.v3i : null, cpa: o.conv > 0 ? o.spend / o.conv : null, roas: o.hasV && o.spend ? o.value / o.spend : null }; }).sort(function (a, b) { return b.o.spend - a.o.spend; });
+    var best = list.filter(function (x) { return x.o.conv >= 3 && has(x.cpa); }).sort(function (a, b) { return a.cpa - b.cpa; })[0];
+    if (best && list.length > 1) h += '<div class="note green">' + ic('rocket') + '<span>Paling efisien: <b>' + esc(best.k) + '</b> dengan ' + (lead ? 'CPL' : 'CPA') + ' ' + rp(best.cpa) + ' dari ' + int(best.o.conv) + ' ' + (lead ? 'lead' : 'konversi') + '.' + (K.cpaMax > 0 && best.cpa > K.cpaMax ? ' Tapi masih di atas batas ' + rp(K.cpaMax) + '.' : '') + '</span></div>';
+    h += '<div class="card flush tbl-wrap" style="margin-top:14px"><div class="card-h"><div><h3>Hasil per grup</h3></div><div class="seg" id="lcGroup">' + used.map(function (d) { return '<button type="button" data-g="' + d[0] + '" class="' + (st.groupBy === d[0] ? 'on' : '') + '">' + d[1] + '</button>'; }).join('') + '</div></div>' +
+      '<div class="scroll"><table class="dt cards"><thead><tr><th class="l">' + esc((DIMS.filter(function (d) { return d[0] === st.groupBy; })[0] || [])[1]) + '</th><th>Creative</th><th>Spend</th><th>Porsi</th><th>CTR</th>' + (cols.v3s ? '<th>Hook rate</th>' : '') + '<th>' + (lead ? 'Lead' : 'Konversi') + '</th><th>' + (lead ? 'CPL' : 'CPA') + '</th>' + (lead ? '' : '<th>ROAS</th>') + '<th class="l">Menang / matikan</th></tr></thead><tbody>' +
+      list.map(function (x) {
+        return '<tr' + (best && best.k === x.k ? ' class="best"' : '') + '><td class="c-name"><b>' + esc(x.k) + '</b></td><td data-l="Creative">' + x.o.n + '</td><td data-l="Spend">' + rp(x.o.spend) + '</td><td data-l="Porsi">' + (tot ? dec(x.o.spend / tot * 100, 0) + '%' : '–') + '</td><td data-l="CTR">' + pct(x.ctr) + '</td>' + (cols.v3s ? '<td data-l="Hook rate">' + pct(x.hook) + '</td>' : '') +
+          '<td data-l="' + (lead ? 'Lead' : 'Konversi') + '">' + (x.o.hasC ? int(x.o.conv) : '–') + '</td><td data-l="' + (lead ? 'CPL' : 'CPA') + '">' + rp(x.cpa) + '</td>' + (lead ? '' : '<td data-l="ROAS">' + xr(x.roas) + '</td>') +
+          '<td data-l="Menang / matikan" class="l">' + (x.o.win ? '<span class="st green">' + x.o.win + ' menang</span> ' : '') + (x.o.kill ? '<span class="st red">' + x.o.kill + ' matikan</span>' : '') + (!x.o.win && !x.o.kill ? '<span class="muted">–</span>' : '') + '</td></tr>';
+      }).join('') + '</tbody></table></div></div>';
+    out.innerHTML = h;
+  }
+
+  // --- 4. budget test ---
+  function renderBudget(body) {
+    var st = labState(), K = calc();
+    function inp(id, lbl, val, pre, mode, hint, ph) { return '<label class="f"><span>' + lbl + (hint ? '<small>' + hint + '</small>' : '') + '</span><div class="pw' + (pre ? '' : ' suf') + '">' + (pre ? '<i>' + pre + '</i>' : '') + '<input class="in lb" id="' + id + '" inputmode="' + mode + '" value="' + esc(has(val) ? (mode === 'numeric' && pre ? Math.round(val).toLocaleString('id-ID') : String(val)) : '') + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + '></div></label>'; }
+    body.innerHTML = '<div class="grid2" style="align-items:start"><div class="card"><div class="card-h"><div><h3>Rencana test</h3><p>Hitung dulu sebelum campaign jalan, biar gak kehabisan budget sebelum ada keputusan.</p></div></div>' +
+      inp('lbN', 'Jumlah creative yang mau dites', st.n, '', 'numeric') +
+      inp('lbCpa', (K.lead ? 'CPL' : 'CPA') + ' perkiraan', st.cpa, 'Rp', 'numeric', 'Kosongin buat pakai ' + (K.lead ? 'CPL' : 'CPA') + ' maksimal dari Kalkulator', K.cpaMax > 0 ? Math.round(K.cpaMax).toLocaleString('id-ID') : '') +
+      inp('lbDaily', 'Budget harian total', st.daily, 'Rp', 'numeric') +
+      inp('lbConvs', (K.lead ? 'Lead' : 'Konversi') + ' per creative buat milih pemenang', st.convs, '', 'numeric', 'Makin banyak, makin yakin. 10 itu patokan kasar, bukan angka pasti.') +
+      '</div><div id="lbOut" class="stack"></div></div>';
+    renderBudgetOut();
+  }
+  function renderBudgetOut() {
+    var out = $('lbOut'); if (!out) return;
+    var st = labState(), K = calc(), cl = K.lead ? 'CPL' : 'CPA', cv = K.lead ? 'lead' : 'konversi';
+    var n = Math.max(1, Math.round(st.n || 0)), cpa = st.cpa > 0 ? st.cpa : K.cpaMax, daily = st.daily, convs = Math.max(1, Math.round(st.convs || 10));
+    if (!(cpa > 0)) { out.innerHTML = '<div class="note amber">' + ic('alert') + '<span>Isi ' + cl + ' perkiraan, atau lengkapi Kalkulator dulu.</span></div>'; return; }
+    if (!(daily > 0)) { out.innerHTML = '<div class="note amber">' + ic('alert') + '<span>Isi budget harian dulu.</span></div>'; return; }
+    var per1 = cpa * 2, tot1 = per1 * n, d1 = tot1 / daily, per2 = cpa * convs, tot2 = per2 * n, d2 = tot2 / daily;
+    var maxN = Math.floor(daily * 7 / per1), lp = 50 * cpa / 7, perWeek = daily * 7 / cpa;
+    function days(x) { return x < 1 ? 'kurang dari 1 hari' : dec(Math.ceil(x * 10) / 10, x < 10 ? 1 : 0) + ' hari'; }
+    var h = '<div class="lb-steps"><div class="card"><span class="lic blue">' + ic('funnel') + '</span><h4>Tahap 1: saring yang gagal</h4><p class="small muted">Tiap creative dikasih spend sampai 2× ' + cl + '. Yang belum dapat ' + cv + ' sampai situ dimatiin.</p>' +
+      '<dl class="kv"><dt>Per creative</dt><dd><b>' + rp(per1) + '</b></dd><dt>Total</dt><dd><b>' + rp(tot1) + '</b></dd><dt>Waktu</dt><dd><b>' + days(d1) + '</b></dd></dl></div>' +
+      '<div class="card"><span class="lic green">' + ic('rocket') + '</span><h4>Tahap 2: pilih pemenang</h4><p class="small muted">Biar tiap creative dapat sekitar ' + convs + ' ' + cv + ' di ' + cl + ' ' + rp(cpa) + '.</p>' +
+      '<dl class="kv"><dt>Per creative</dt><dd><b>' + rp(per2) + '</b></dd><dt>Total</dt><dd><b>' + rp(tot2) + '</b></dd><dt>Waktu</dt><dd><b>' + days(d2) + '</b></dd></dl></div></div>';
+    if (d1 <= 7) h += '<div class="note green">' + ic('check') + '<span>Budget harian ' + rp(daily) + ' cukup buat nyaring ' + n + ' creative dalam ' + days(d1) + '.</span></div>';
+    else h += '<div class="note amber">' + ic('alert') + '<span>Nyaring ' + n + ' creative butuh ' + days(d1) + '. Biar selesai dalam seminggu, ' + (maxN >= 1 ? 'kurangi jadi <b>' + maxN + ' creative</b>, atau ' : '') + 'naikin budget harian ke sekitar <b>' + rp(tot1 / 7) + '</b>.</span></div>';
+    if (d2 > 14) h += '<div class="note amber">' + ic('clock') + '<span>Milih pemenang dari ' + n + ' creative butuh ' + days(d2) + '. Saring dulu di tahap 1, terus lanjutin tahap 2 cuma buat 2–3 creative yang lolos. Dengan 3 creative, tahap 2 butuh sekitar ' + days(per2 * Math.min(3, n) / daily) + '.</span></div>';
+    if (daily < lp) h += '<div class="note blue">' + ic('info') + '<span>Meta umumnya butuh sekitar 50 ' + cv + ' per ad set dalam 7 hari buat keluar dari learning phase. Dengan ' + cl + ' ' + rp(cpa) + ', budget harian lu cuma cukup buat sekitar ' + int(perWeek) + ' ' + cv + ' per minggu. Wajar kalau ad set lama di learning phase, jadi jangan pecah budget ke banyak ad set.</span></div>';
+    out.innerHTML = h;
+  }
+
+  // --- 5. log test ---
+  function testsList() { S.tests = Array.isArray(S.tests) ? S.tests : []; return S.tests; }
+  var TST = { plan: ['Rencana', 'grey'], run: ['Jalan', 'blue'], done: ['Selesai', 'green'] };
+  var TRES = { '': 'Belum ada hasil', win: 'Hipotesis terbukti', lose: 'Hipotesis gak terbukti', draw: 'Gak jelas' };
+  function renderLog(body) {
+    var T = testsList(), cnt = { all: T.length, plan: 0, run: 0, done: 0 };
+    T.forEach(function (t) { cnt[t.status || 'plan']++; });
+    var h = '<div class="toolbar"><div class="seg" id="logSeg">' + [['all', 'Semua'], ['plan', 'Rencana'], ['run', 'Jalan'], ['done', 'Selesai']].map(function (g) { return '<button type="button" data-lf="' + g[0] + '" class="' + (logFilter === g[0] ? 'on' : '') + '">' + g[1] + '<span>' + cnt[g[0]] + '</span></button>'; }).join('') + '</div><div class="tb-r"><button class="btn" id="logAdd" type="button">' + ic('plus') + 'Catat test baru</button></div></div>';
+    var learn = T.filter(function (t) { return t.status === 'done' && t.learn; });
+    if (learn.length) h += '<div class="card" style="margin-bottom:16px"><div class="card-h"><div><h3>Pembelajaran yang udah terkumpul</h3><p>Dari ' + learn.length + ' test yang selesai</p></div></div><ul class="lst">' + learn.slice(0, 8).map(function (t) { return '<li class="click" data-lg="' + esc(t.id) + '"><span class="lic ' + (t.result === 'win' ? 'green' : t.result === 'lose' ? 'red' : 'grey') + '">' + ic(t.result === 'win' ? 'check' : t.result === 'lose' ? 'x' : 'info') + '</span><div class="lt"><b>' + esc(t.learn) + '</b><span>' + esc(t.title || 'Tanpa judul') + (t.vari ? ' · ' + esc(t.vari) : '') + '</span></div></li>'; }).join('') + '</ul></div>';
+    var list = T.filter(function (t) { return logFilter === 'all' || (t.status || 'plan') === logFilter; }).sort(function (a, b) { return (b.start || '').localeCompare(a.start || '') || (b.id > a.id ? 1 : -1); });
+    if (!T.length) h += '<div class="card">' + emptyBlock('book', 'Belum ada test yang dicatat', 'Catat tiap test: apa yang dites, hipotesisnya, hasilnya, dan pelajarannya. Lama-lama jadi catatan apa yang berhasil di akun lu sendiri.', '<button class="btn" id="logAdd2" type="button">' + ic('plus') + 'Catat test pertama</button>') + '</div>';
+    else if (!list.length) h += '<div class="card">' + emptyBlock('search', 'Gak ada test di status ini', '', '') + '</div>';
+    else h += '<div class="tests">' + list.map(function (t) {
+      var s = TST[t.status || 'plan'];
+      return '<div class="card tcard" data-lg="' + esc(t.id) + '"><div class="row" style="justify-content:space-between"><span class="st ' + s[1] + '">' + s[0] + '</span><span class="tmeta">' + (t.start ? esc(dLong(t.start)) : '') + '</span></div><h4>' + esc(t.title || 'Tanpa judul') + '</h4><div class="tmeta">' + esc(t.vari || 'Variabel belum diisi') + (t.ads ? ' · ' + esc(t.ads) : '') + '</div>' +
+        (t.hypo ? '<p>' + esc(t.hypo) + '</p>' : '') + (t.status === 'done' ? '<div class="tres"><b>' + TRES[t.result || ''] + '.</b> ' + esc(t.learn || '') + '</div>' : '') + '</div>';
+    }).join('') + '</div>';
+    body.innerHTML = h;
+  }
+  function newTest(pre) {
+    var t = Object.assign({ id: 't' + Date.now().toString(36), title: '', start: new Date().toISOString().slice(0, 10), vari: 'Hook', ads: '', hypo: '', status: 'run', result: '', learn: '' }, pre || {});
+    testsList().unshift(t); labTab = 'log'; logFilter = 'all'; save(); openLog(t.id);
+  }
+  function openLog(id) {
+    var t = testsList().find(function (x) { return x.id === id; }); if (!t) return;
+    lgId = id;
+    function sel(k, opts) { return '<select class="in lgf" data-k="' + k + '">' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + ((t[k] || '') === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>'; }
+    $('lgName').textContent = t.title || 'Test baru';
+    $('lgBody').innerHTML = '<label class="f"><span>Judul test</span><input class="in lgf" data-k="title" value="' + esc(t.title) + '" placeholder="Contoh: Hook pertanyaan vs hook angka"></label>' +
+      '<div class="fg"><label class="f"><span>Yang dites</span>' + sel('vari', VARS.map(function (v) { return [v, v]; })) + '</label><label class="f"><span>Tanggal mulai</span><input class="in lgf" type="date" data-k="start" value="' + esc(t.start) + '"></label></div>' +
+      '<label class="f"><span>Creative yang dites<small>Nama iklan atau kode konsep</small></span><input class="in lgf" data-k="ads" value="' + esc(t.ads) + '" placeholder="K01 vs K02"></label>' +
+      '<label class="f"><span>Hipotesis<small>Kalau ..., maka ..., karena ...</small></span><textarea class="in lgf" data-k="hypo" rows="3">' + esc(t.hypo) + '</textarea></label>' +
+      '<div class="fg"><label class="f"><span>Status</span>' + sel('status', [['plan', 'Rencana'], ['run', 'Jalan'], ['done', 'Selesai']]) + '</label><label class="f"><span>Hasil</span>' + sel('result', [['', 'Belum ada hasil'], ['win', 'Hipotesis terbukti'], ['lose', 'Hipotesis gak terbukti'], ['draw', 'Gak jelas']]) + '</label></div>' +
+      '<label class="f"><span>Pembelajaran<small>Satu kalimat yang bakal lu pakai di test berikutnya</small></span><textarea class="in lgf" data-k="learn" rows="3">' + esc(t.learn) + '</textarea></label>' +
+      '<div class="dr-sec"><button class="btn danger" id="lgDel" type="button">' + ic('trash') + 'Hapus catatan</button></div>';
+    $('lgDr').classList.add('on');
+  }
+  function closeLog() { $('lgDr').classList.remove('on'); lgId = null; if (view === 'lab') renderLab(); }
+  function labBind() {
+    $('labTabs').addEventListener('click', function (e) { var b = e.target.closest('[data-t]'); if (b) { labTab = b.dataset.t; renderLab(); } });
+    var body = $('labBody');
+    body.addEventListener('click', function (e) {
+      var t = e.target;
+      var bf = t.closest('[data-bf]'); if (bf) { labFilter = bf.dataset.bf; renderLab(); return; }
+      var ls = t.closest('[data-ls]'); if (ls) { var k = ls.dataset.ls; if (labSort === k) labDir = -labDir; else { labSort = k; labDir = (k === 'name' || k === 'status') ? 1 : -1; } renderLab(); return; }
+      var g = t.closest('[data-g]'); if (g) { labState().groupBy = g.dataset.g; save(); renderConceptOut(); return; }
+      var lf = t.closest('[data-lf]'); if (lf) { logFilter = lf.dataset.lf; renderLab(); return; }
+      if (t.closest('#logAdd') || t.closest('#logAdd2')) { newTest(); return; }
+      var lg = t.closest('[data-lg]'); if (lg) { openLog(lg.dataset.lg); return; }
+      if (t.closest('#cmpLog') && body._cmp) {
+        var c = body._cmp, v = c.convVerdict;
+        newTest({ title: c.A.a.name + ' vs ' + c.B.a.name, vari: 'Lainnya', ads: c.A.a.name + ' vs ' + c.B.a.name, status: v && v.sure ? 'done' : 'run', learn: v && v.sure ? (v.win === 'A' ? c.A.a.name : c.B.a.name) + ' menang dengan beda yang meyakinkan.' : '' });
+      }
+    });
+    body.addEventListener('change', function (e) {
+      var t = e.target;
+      if (t.id === 'cmpA') { cmpA = t.value; if (cmpA === cmpB) cmpB = ''; renderLab(); }
+      else if (t.id === 'cmpB') { cmpB = t.value; if (cmpA === cmpB) cmpA = ''; renderLab(); }
+      else if (t.dataset.dim) { labState().dims[+t.dataset.dim] = t.value; save(); renderLab(); }
+    });
+    body.addEventListener('input', function (e) {
+      var t = e.target, st = labState();
+      if (t.id === 'lcSep') { st.sep = t.value || '_'; save(); clearTimeout(labT); labT = setTimeout(renderConceptOut, 250); return; }
+      if (t.classList.contains('lb')) {
+        fmtInput(t);
+        var v = num(t.value);
+        if (t.id === 'lbN') st.n = v; else if (t.id === 'lbCpa') st.cpa = v; else if (t.id === 'lbDaily') st.daily = v; else if (t.id === 'lbConvs') st.convs = v;
+        save(); renderBudgetOut();
+      }
+    });
+    $('lgClose').addEventListener('click', closeLog);
+    $('lgScrim').addEventListener('click', closeLog);
+    function onLg(e) {
+      var el = e.target; if (!el.classList.contains('lgf')) return;
+      var t = testsList().find(function (x) { return x.id === lgId; }); if (!t) return;
+      t[el.dataset.k] = el.value;
+      if (el.dataset.k === 'result' && el.value && t.status !== 'done') { t.status = 'done'; var s = $('lgBody').querySelector('[data-k=status]'); if (s) s.value = 'done'; }
+      if (el.dataset.k === 'title') $('lgName').textContent = el.value || 'Test baru';
+      save();
+    }
+    $('lgBody').addEventListener('input', onLg);
+    $('lgBody').addEventListener('change', onLg);
+    $('lgBody').addEventListener('click', function (e) {
+      if (e.target.closest('#lgDel') && confirmBox('Hapus catatan test ini?')) { S.tests = testsList().filter(function (x) { return x.id !== lgId; }); save(); closeLog(); toast('Catatan dihapus', 'trash'); }
+    });
+  }
+
   /* ===== render: kalkulator ===== */
   var calcIds = { cMode: 'mode', cHarga: 'harga', cVar: 'var', cOps: 'ops', cProfit: 'profit' };
   function fillCalc() {
@@ -1515,7 +1892,7 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
     // drawer
     $('drClose').addEventListener('click', closeDrawer);
     $('drScrim').addEventListener('click', closeDrawer);
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && drId) closeDrawer(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (lgId) closeLog(); else if (drId) closeDrawer(); } });
     function onDr(e) {
       var el = e.target; if (!el.classList.contains('df')) return;
       var c = S.camps.find(function (x) { return x.id === drId; }); if (!c) return;
@@ -1614,6 +1991,8 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
     { k: 'lpv', l: 'Landing page view', m: [/landing page view|halaman (landas|landing|arahan)/], x: /cost|biaya|per |unique|unik|rate|rasio/ },
     { k: 'atc', l: 'Add to cart', m: [/^(website )?adds? to cart$|^(penambahan|tambahkan|tambah) ke (keranjang|troli)( di situs web)?$/, /adds? to cart|ke keranjang|ke troli/], x: /cost|biaya|per |value|nilai|unique|unik|rate|rasio/ },
     { k: 'ic', l: 'Checkout dimulai', m: [/^(website )?checkouts? initiated$|checkout (dimulai|yang dimulai)|memulai checkout|pembayaran (dimulai|yang dimulai)/, /checkouts? initiated|initiate(d)? checkout/], x: /cost|biaya|per |value|nilai|unique|unik|rate|rasio/ },
+    { k: 'v3s', l: 'Putar video 3 detik', m: [/3[- ]second video plays|(pemutaran|putar|penayangan) video (selama )?3 detik/], x: /cost|biaya|per |rate|rasio|unique|unik/ },
+    { k: 'thru', l: 'ThruPlay', m: [/^thruplays?$/, /thruplay/], x: /cost|biaya|per |rate|rasio|unique|unik/ },
     { k: 'clicks', l: 'Klik tautan', m: [/^(link clicks|klik tautan|klik link)/], x: /unique|unik|per |cost|biaya|ctr|rate|rasio/ },
     { k: 'results', l: 'Hasil', m: [/^(results|hasil)$/] },
     { k: 'purchases', l: 'Pembelian', m: [/^(purchases|pembelian)$/, /^(website purchases|pembelian (di )?situs( web)?)$/] },
@@ -1801,7 +2180,7 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
     var ro = numc(r, 'roas'); if (ro != null) return ro * sp;
     return (IMP.map.value != null || IMP.map.roas != null) ? 0 : null;
   }
-  function blankAgg() { return { spend: 0, impr: 0, clicks: 0, conv: 0, convN: 0, value: 0, valN: 0, fw: 0, fi: 0, cpmS: 0, cpmN: 0, ctrS: 0, ctrN: 0, cpr: [], kinds: {}, budget: null, obj: '', lpv: 0, lpvN: 0, atc: 0, atcN: 0, ic: 0, icN: 0 }; }
+  function blankAgg() { return { spend: 0, impr: 0, clicks: 0, conv: 0, convN: 0, value: 0, valN: 0, fw: 0, fi: 0, cpmS: 0, cpmN: 0, ctrS: 0, ctrN: 0, cpr: [], kinds: {}, budget: null, obj: '', lpv: 0, lpvN: 0, atc: 0, atcN: 0, ic: 0, icN: 0, v3s: 0, v3sN: 0, thru: 0, thruN: 0 }; }
   function addRow(a, r) {
     var sp = numc(r, 'spend') || 0, im = numc(r, 'impr'), cl = numc(r, 'clicks'), cv = rowConv(r), va = rowValue(r, sp), fr = numc(r, 'freq');
     a.spend += sp;
@@ -1816,7 +2195,7 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
     x = numc(r, 'cpr'); if (x != null) a.cpr.push(x);
     x = numc(r, 'budget'); if (x != null) a.budget = x;
     x = cell(r, 'objective'); if (x) a.obj = String(x);
-    ['lpv', 'atc', 'ic'].forEach(function (k) { var v = numc(r, k); if (v != null) { a[k] += v; a[k + 'N']++; } });
+    ['lpv', 'atc', 'ic', 'v3s', 'thru'].forEach(function (k) { var v = numc(r, k); if (v != null) { a[k] += v; a[k + 'N']++; } });
   }
   function finish(a) {
     var hasClicks = IMP.map.clicks != null;
@@ -1827,7 +2206,8 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
       cpa: a.conv > 0 ? a.spend / a.conv : (!a.convN && a.cpr.length === 1 ? a.cpr[0] : null),
       roas: a.valN && a.spend > 0 ? a.value / a.spend : null,
       freq: a.fi ? a.fw / a.fi : null, budget: a.budget, kinds: a.kinds, obj: a.obj,
-      lpv: IMP.map.lpv != null ? a.lpv : null, atc: IMP.map.atc != null ? a.atc : null, ic: IMP.map.ic != null ? a.ic : null
+      lpv: IMP.map.lpv != null ? a.lpv : null, atc: IMP.map.atc != null ? a.atc : null, ic: IMP.map.ic != null ? a.ic : null,
+      v3s: IMP.map.v3s != null && a.v3sN ? a.v3s : null, thru: IMP.map.thru != null && a.thruN ? a.thru : null
     };
   }
   function impCampaigns() {
@@ -1896,6 +2276,8 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
     var others = C.filter(function (c) { return c.other; });
     if (others.length) warn.push(others.length + ' campaign hasilnya bukan pembelian atau lead (misalnya klik atau jangkauan). CPA-nya dikosongin.');
     var fmiss = [['lpv', 'landing page views'], ['atc', 'adds to cart'], ['ic', 'checkouts initiated']].filter(function (x) { return IMP.map[x[0]] == null; }).map(function (x) { return x[1]; });
+    if (IMP.map.ad == null) warn.push('File ini gak punya kolom Ad name, jadi Lab Creative gak keisi. Export di level Ad buat analisa per creative.');
+    else if (IMP.map.v3s == null) warn.push('Kolom 3-second video plays dan ThruPlays gak ada. Hook rate dan hold rate gak dihitung di Lab Creative.');
     if (fmiss.length) warn.push('Kolom ' + fmiss.join(', ') + ' gak ada. Bedah Funnel bakal ngelewatin tahap itu.');
     if (!Dall.total) warn.push('File ini gak ada breakdown harian, jadi Tren Harian bakal kosong. Export pakai Breakdown → By time → Day biar lengkap.');
     if (!(K.cpaMax > 0)) warn.push('Kalkulator belum diisi. Data tetap bisa masuk, tapi status baru keluar setelah Kalkulator diisi.');
@@ -1960,6 +2342,23 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
     if (!start && IMP.map.start != null && IMP.data.length) { start = isoDate(cell(IMP.data[0], 'start')); end = isoDate(cell(IMP.data[0], 'end')) || start; }
     S.camps = made.concat(manual);
     S.daily = daily;
+    if (IMP.map.ad != null) {
+      var ga = {}, ordA = [];
+      IMP.data.forEach(function (r) {
+        if (skipRow(r)) return;
+        var an = String(cell(r, 'ad') || '').trim(); if (!an || /^(total|hasil dari|results from)/i.test(an)) return;
+        if (!ga[an]) { ga[an] = { agg: blankAgg(), camps: {} }; ordA.push(an); }
+        addRow(ga[an].agg, r);
+        var cn = String(cell(r, 'campaign') || cell(r, 'adset') || '').trim(); if (cn) ga[an].camps[cn] = 1;
+      });
+      var alist = ordA.map(function (an, i) {
+        var f = finish(ga[an].agg), k = f.kinds, other = k.other && !k.lead && !k.sales;
+        return { id: 'a' + i, name: an.slice(0, 160), camp: Object.keys(ga[an].camps).slice(0, 3).join(', '), spend: f.spend,
+          impr: IMP.map.impr != null ? f.impr : null, clicks: IMP.map.clicks != null ? f.clicks : null, conv: other ? null : f.conv,
+          value: f.value, v3s: f.v3s, thru: f.thru, type: k.lead ? 'lead' : k.sales ? 'sales' : (K.lead ? 'lead' : 'sales') };
+      }).filter(function (a) { return a.spend > 0; }).sort(function (a, b) { return b.spend - a.spend; }).slice(0, 300);
+      S.ads = { fname: IMP.fname, at: Date.now(), list: alist, cols: { v3s: IMP.map.v3s != null, thru: IMP.map.thru != null } };
+    }
     S.src = { fname: IMP.fname, at: Date.now(), start: start, end: end, cols: { lpv: IMP.map.lpv != null, atc: IMP.map.atc != null, ic: IMP.map.ic != null } };
     var t = totals(made);
     S.imports.unshift({ fname: IMP.fname, at: S.src.at, start: start, end: end, camps: made.length, spend: t.spend, roas: t.roas });
@@ -1996,7 +2395,7 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
     return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (h) { return Array.prototype.map.call(new Uint8Array(h), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); });
   }
   function start() {
-    load(); fillCalc(); bind(); impBind();
+    load(); fillCalc(); bind(); impBind(); labBind();
     renderShell();
     go((location.hash || '').replace('#', '') || 'dash');
   }
