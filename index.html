@@ -266,6 +266,29 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
 #gate .err{color:var(--red);font-size:13px;margin-top:10px;min-height:18px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 16px;border-radius:11px;font-size:13.5px;z-index:200;opacity:0;transition:opacity .2s;pointer-events:none;display:flex;gap:8px;align-items:center;max-width:calc(100% - 32px)}
 .toast.on{opacity:1}
+.fn-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.fn-st{display:grid;grid-template-columns:34px 150px 1fr;gap:12px;align-items:center}
+.fn-l span{display:block;font-size:12.5px;color:var(--muted);font-weight:600}
+.fn-l b{font-family:Sora,sans-serif;font-size:17px;font-variant-numeric:tabular-nums}
+.fn-bar{height:14px;background:var(--line2);border-radius:7px;overflow:hidden}
+.fn-bar i{display:block;height:100%;background:var(--pri);border-radius:7px}
+.fn-bar.ctx i{background:#c9d5f7}
+.fn-tr{display:flex;align-items:center;gap:10px;margin:6px 0 6px 8px;padding:8px 12px 8px 30px;border-left:2px dashed var(--line);font-size:13px;position:relative}
+.fn-tr .fn-arrow{position:absolute;left:-11px;top:50%;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center;color:var(--c,var(--grey))}
+.fn-tr .fn-arrow svg.i{width:12px;height:12px;stroke-width:2.4}
+.fn-tr b{display:block;color:var(--text);font-size:13.5px}
+.fn-tr span{color:var(--muted)}
+.fn-tr b::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c,var(--grey));margin-right:7px;vertical-align:1px}
+.fn-tr em{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;color:var(--red);background:var(--red-50);padding:3px 9px;border-radius:999px;white-space:nowrap}
+.fn-tr.worst{background:var(--red-50);border-radius:0 10px 10px 0}
+.fn-tr.amber.worst{background:var(--amber-50)}.fn-tr.amber.worst em{color:var(--amber);background:#fff}
+.fn-tr.worst em{background:#fff}
+.need{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.need div{background:var(--line2);border-radius:10px;padding:10px 12px}
+.need span{display:block;font-size:12px;color:var(--muted)}
+.need b{font-family:Sora,sans-serif;font-size:17px;font-variant-numeric:tabular-nums}
+.need b.g{color:var(--green)}.need b.r{color:var(--red)}
+.need small{display:block;font-size:12px;color:var(--muted)}
 .guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .guide-grid .card h3{display:flex;align-items:center;gap:10px;font-size:15.5px;margin-bottom:12px}
 .guide-grid ol,.guide-grid ul{padding-left:20px}
@@ -294,7 +317,7 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
   .content{padding:4px 16px 40px}
   .src{display:none}
   .sb-nav button.on::after{display:none}
-  .grid2,.guide-grid{grid-template-columns:minmax(0,1fr)}
+  .grid2,.guide-grid,.fn-grid{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:760px){
   .hero{padding:22px}
@@ -319,6 +342,9 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
   .card.flush.tbl-wrap .card-h{padding:0}
   .limits{grid-template-columns:1fr 1fr}
   .fg{grid-template-columns:1fr}
+  .fn-st{grid-template-columns:34px 1fr;row-gap:6px}
+  .fn-bar{grid-column:1/-1}
+  .need{grid-template-columns:1fr 1fr}
 }
 </style>
 </head>
@@ -361,6 +387,8 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
   <symbol id="i-percent" viewBox="0 0 24 24"><line x1="19" x2="5" y1="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></symbol>
   <symbol id="i-restore" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="10" x2="10" y1="15" y2="9"/><line x1="14" x2="14" y1="15" y2="9"/></symbol>
+  <symbol id="i-funnel" viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></symbol>
   <symbol id="i-logo" viewBox="0 0 24 24"><path d="M4 19V9"/><path d="M10 19V5"/><path d="M16 19v-7"/><path d="m14 9 3-3 4 4"/></symbol>
 </svg>
 
@@ -384,6 +412,7 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
     <button data-v="dash" class="on" type="button"><svg class="i"><use href="#i-grid"/></svg>Dashboard</button>
     <button data-v="camps" type="button"><svg class="i"><use href="#i-megaphone"/></svg>Campaign<span class="cnt" id="navCnt">0</span></button>
     <button data-v="trend" type="button"><svg class="i"><use href="#i-activity"/></svg>Tren Harian</button>
+    <button data-v="funnel" type="button"><svg class="i"><use href="#i-funnel"/></svg>Bedah Funnel</button>
     <button data-v="calc" type="button"><svg class="i"><use href="#i-calc"/></svg>Kalkulator</button>
     <button data-v="import" type="button"><svg class="i"><use href="#i-upload"/></svg>Import Data</button>
     <button data-v="guide" type="button"><svg class="i"><use href="#i-book"/></svg>Panduan</button>
@@ -396,7 +425,7 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
   </div>
   <div class="sb-foot">
     <div class="sb-nav"><button id="lockBtn" type="button"><svg class="i"><use href="#i-lock"/></svg>Kunci aplikasi</button></div>
-    <p>v3.0 &middot; @ejjaarf</p>
+    <p>v3.1 &middot; @ejjaarf</p>
   </div>
 </aside>
 <div class="scrim" id="scrim"></div>
@@ -430,6 +459,7 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
         </div>
         <aside class="dash-side stack">
           <div class="card"><div class="card-h"><h3>Status campaign</h3></div><div id="dDist"></div></div>
+          <div class="card"><div class="card-h"><div><h3>Titik bocor funnel</h3><p>Gabungan campaign</p></div><button class="link" data-go="funnel" type="button">Bedah<svg class="i"><use href="#i-right"/></svg></button></div><div id="dFunnel"></div></div>
           <div class="card"><div class="card-h"><div><h3>Perlu perhatian</h3><p>Campaign yang sebaiknya gak di-scale dulu</p></div></div><div id="dAttn"></div></div>
           <div class="card"><div class="card-h"><div><h3>Batas aman</h3><p>Dari Kalkulator</p></div><button class="link" data-go="calc" type="button">Ubah</button></div><div id="dLimits"></div></div>
         </aside>
@@ -466,6 +496,25 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
         </div>
         <div class="card"><div class="card-h"><h3>Insight tren</h3></div><div id="tIns"></div></div>
         <div class="card flush"><div class="card-h"><h3>Data harian</h3></div><div class="scroll"><table class="dt" id="tTable"></table></div></div>
+      </div>
+    </section>
+
+    <!-- FUNNEL -->
+    <section class="view" id="v-funnel">
+      <div id="fnEmpty"></div>
+      <div class="stack" id="fnBody">
+        <div class="toolbar" style="margin:0"><label class="selbox"><span>Campaign</span><select id="fnCamp"></select></label></div>
+        <div id="fnNotes"></div>
+        <div id="fnVerdict"></div>
+        <div class="fn-grid">
+          <div class="card"><div class="card-h"><div><h3>Perjalanan pembeli</h3><p>Berapa orang yang lanjut di tiap tahap</p></div></div><div class="fn" id="fnViz"></div></div>
+          <div class="stack">
+            <div class="card"><div class="card-h"><div><h3>Biar CPA tetap aman</h3><p>Dihitung dari CPC dan batas di Kalkulator</p></div></div><div id="fnNeed"></div></div>
+            <div class="card"><div class="card-h"><div><h3>Kemungkinan penyebab</h3><p>Di tahap yang paling bocor</p></div></div><div id="fnWhy"></div></div>
+          </div>
+        </div>
+        <div class="card flush tbl-wrap"><div class="card-h"><div><h3>Funnel per campaign</h3><p>Klik baris buat bedah satu campaign.</p></div></div><div id="fnTable"></div></div>
+        <div class="card"><div class="card-h"><div><h3>Patokan tiap tahap</h3><p>Angka awal ini cuma titik mulai, bukan benchmark industri. Paling akurat pakai hasil terbaik atau rata-rata akun lu sendiri.</p></div></div><div id="fnTargets"></div></div>
       </div>
     </section>
 
@@ -522,8 +571,8 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
             <div class="card-h"><h3>Cara export dari Ads Manager</h3></div>
             <ol class="steps">
               <li><b>Pilih level dan tanggal</b><span>Tab Campaign, Ad set, atau Ad. Atur rentang tanggal, misalnya 7 atau 14 hari terakhir.</span></li>
-              <li><b>Cek kolomnya</b><span>Amount spent, impressions, link clicks, CPM, CTR, results, cost per result, frequency. Buat jualan tambahin purchase ROAS atau nilai konversi pembelian.</span></li>
-              <li><b>Pasang breakdown harian</b><span>Breakdown &rarr; By time &rarr; Day. Satu file ini ngisi Dashboard, Campaign, dan Tren Harian sekaligus.</span></li>
+              <li><b>Cek kolomnya</b><span>Amount spent, impressions, link clicks, CPM, CTR, results, cost per result, frequency. Buat jualan tambahin purchase ROAS atau nilai konversi pembelian. Buat Bedah Funnel tambahin landing page views, adds to cart, dan checkouts initiated.</span></li>
+              <li><b>Pasang breakdown harian</b><span>Breakdown &rarr; By time &rarr; Day. Satu file ini ngisi semua halaman sekaligus.</span></li>
               <li><b>Export tabel</b><span>Pilih format CSV atau Excel, terus upload di sini.</span></li>
             </ol>
           </div>
@@ -553,6 +602,11 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
           <li>Frekuensi harian di atas 2 artinya orang yang sama lihat iklan lu lebih dari 2 kali sehari. Siapin creative baru.</li>
           <li>ROAS dan CPA selalu dibandingin sama angka dari Kalkulator lu, bukan angka umum.</li>
           <li>Ad Health Score (0&ndash;100) itu ringkasan. Yang dipakai buat keputusan tetap statusnya.</li></ul></div>
+        <div class="card"><h3>Cara baca Bedah Funnel</h3><ul>
+          <li>Tiap tahap dibandingin sama patokan yang lu set sendiri. Tahap dengan selisih terbesar ditandai <b>bocor utama</b>.</li>
+          <li>Tahap dengan volume kecil (di bawah 50 klik atau 50 landing page view) gak dipakai buat nentuin titik bocor.</li>
+          <li>Kalau tahap berikutnya lebih banyak dari tahap sebelumnya, misalnya pembelian lebih banyak dari checkout, itu tanda pixel bermasalah.</li>
+          <li>Bagian &ldquo;Biar CPA tetap aman&rdquo; ngitung berapa persen klik yang harus jadi pembeli, dari CPC sekarang dan CPA maksimal di Kalkulator.</li></ul></div>
         <div class="card"><h3>Soal data lu</h3><ul>
           <li>Semua data cuma kesimpen di browser yang lu pakai sekarang. Gak ada yang dikirim ke server.</li>
           <li>Ganti HP, ganti browser, atau hapus data browser, datanya ikut hilang.</li>
@@ -946,6 +1000,7 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
     dash: ['Dashboard', 'Ringkasan performa dan keputusan dari data terakhir.'],
     camps: ['Campaign', 'Status, diagnosis, dan rekomendasi tiap campaign.'],
     trend: ['Tren Harian', 'Pergerakan harian dari data yang lu import.'],
+    funnel: ['Bedah Funnel', 'Di tahap mana calon pembeli paling banyak hilang.'],
     calc: ['Kalkulator', 'Batas CPA dan ROAS yang jadi patokan semua penilaian.'],
     import: ['Import Data', 'Upload hasil export Ads Manager.'],
     guide: ['Panduan', 'Cara pakai dan arti tiap status.']
@@ -966,6 +1021,7 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
     if (view === 'dash') renderDash();
     else if (view === 'camps') renderCamps();
     else if (view === 'trend') renderTrend();
+    else if (view === 'funnel') renderFunnel();
     else if (view === 'calc') renderCalc();
     else if (view === 'import') renderImport();
   }
@@ -1096,6 +1152,7 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
       return '<li class="click" data-id="' + esc(x.c.id) + '"><span class="lic red">' + ic('alert') + '</span><div class="lt"><b>' + esc(x.c.name) + '</b><span>' + esc(x.a.diag) + '</span></div><span class="lv">' + rpShort(num(x.c.spend)) + '</span></li>';
     }).join('') + '</ul>' + (attn.length > 5 ? '<button class="link" data-filter="stop" type="button" style="margin-top:10px">' + (attn.length - 5) + ' lainnya' + ic('right') + '</button>' : '')
       : '<div class="note green">' + ic('check') + '<span>Gak ada campaign yang statusnya jangan scale.</span></div>';
+    dashFunnelCard();
     // batas aman
     $('dLimits').innerHTML = K.cpaMax > 0 ? '<div class="limits">' +
       '<div><span>' + (lead ? 'CPL' : 'CPA') + ' maksimal</span><b>' + rp(K.cpaMax) + '</b></div>' +
@@ -1170,7 +1227,7 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
   }
 
   /* ===== render: tren ===== */
-  var trendCamp = '';
+  var trendCamp = '', ftT;
   function renderTrend() {
     var K = calc(), D = S.daily, lead = K.lead;
     if (!D || !D.dates.length) {
@@ -1223,6 +1280,184 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
     for (var i = d.length - 1; i >= 0; i--) h += '<tr><td class="l">' + esc(dLong(dates[i])) + '</td>' + cols.map(function (c) { return '<td>' + c[2](d[i][c[1]]) + '</td>'; }).join('') + '</tr>';
     h += '<tr><td class="l"><b>Total</b></td>' + cols.map(function (c) { return '<td><b>' + c[2](T[c[1]]) + '</b></td>'; }).join('') + '</tr>';
     $('tTable').innerHTML = h + '</tbody>';
+  }
+
+  /* ===== engine: bedah funnel ===== */
+  var FT_DEF = { ctr: 1, lpv: 70, atc: 10, ic: 50, lpvic: 5, buy: 30, lead: 10 };
+  var FT_LABEL = { ctr: 'Tayangan → klik (CTR link)', lpv: 'Klik → landing page view', atc: 'Landing page → add to cart', ic: 'Add to cart → checkout', lpvic: 'Landing page → checkout', buy: 'Checkout → pembelian', lead: 'Landing page → lead' };
+  var MIN_DEN = { impr: 1000, clicks: 50, lpv: 50, atc: 10, ic: 10 };
+  var STAGE = {
+    impr: { label: 'Tayangan', icon: 'eye' }, clicks: { label: 'Klik link', icon: 'pointer' }, lpv: { label: 'Landing page view', icon: 'file' },
+    atc: { label: 'Add to cart', icon: 'cart' }, ic: { label: 'Checkout dimulai', icon: 'wallet' }, conv: { label: 'Pembelian', icon: 'check' }
+  };
+  var LEAK = {
+    ctr: { t: 'Iklan kurang narik klik', why: ['Hook atau visual gak bikin berhenti scroll.', 'Pesan iklan gak nyambung sama masalah audience.', 'Audience terlalu luas atau gak relevan.'], act: 'Test 3 hook baru dengan visual berbeda. Pertahankan audience dulu biar hasil test-nya kebaca.' },
+    lpv: { t: 'Banyak klik gak sampai ke halaman', why: ['Landing page lambat kebuka, orang keburu nutup.', 'Link rusak, redirect berlapis, atau halaman error di HP.', 'Klik gak sengaja dari placement tertentu (misalnya Audience Network).'], act: 'Cek kecepatan LP di HP (target kebuka di bawah 3 detik), pastiin link langsung ke halaman final, dan cek breakdown placement.' },
+    atc: { t: 'Pengunjung LP gak lanjut', why: ['Headline LP gak nyambung sama janji di iklan.', 'Harga atau offer gak jelas, atau value-nya belum kerasa.', 'Tombol beli tenggelam, atau bukti dan trust kurang.'], act: 'Samain headline LP dengan hook iklan yang menang, perjelas offer di layar pertama, dan taruh tombol beli lebih awal.' },
+    lpvic: { t: 'Pengunjung LP gak lanjut ke checkout', why: ['Headline LP gak nyambung sama janji di iklan.', 'Harga atau offer gak jelas, atau value-nya belum kerasa.', 'Tombol beli tenggelam, atau bukti dan trust kurang.'], act: 'Samain headline LP dengan hook iklan yang menang, perjelas offer di layar pertama, dan taruh tombol beli lebih awal.' },
+    ic: { t: 'Berhenti di keranjang', why: ['Biaya tambahan (ongkir, admin) baru muncul belakangan.', 'Harus daftar akun atau isi data kebanyakan.', 'Masih ragu dan butuh alasan tambahan.'], act: 'Tampilin harga final sejak awal, kurangi field yang gak wajib, dan tambahin jaminan atau bukti di dekat tombol checkout.' },
+    buy: { t: 'Mulai checkout tapi gak bayar', why: ['Metode bayar terbatas atau proses bayarnya ribet.', 'Transfer manual bikin orang tunda lalu lupa.', 'Gak ada follow up buat yang belum bayar.'], act: 'Aktifin pembayaran otomatis (QRIS, VA, e-wallet) dan follow up WhatsApp buat order yang belum dibayar dalam 1 jam.' },
+    lead: { t: 'Pengunjung LP gak isi form', why: ['Form terlalu panjang atau minta data sensitif.', 'Alasan buat ninggalin kontak kurang kuat.', 'Halaman kebanyakan distraksi sebelum form.'], act: 'Pangkas form ke 2–3 field, perjelas apa yang didapet setelah isi, dan taruh form lebih atas.' }
+  };
+  function ftGet() { return Object.assign({}, FT_DEF, S.ft || {}); }
+  function funnelCols() { return (S.src && S.src.cols) || {}; }
+  function funnelSum(list) {
+    var t = { spend: 0, impr: 0, clicks: 0, lpv: 0, atc: 0, ic: 0, conv: 0, n: 0 };
+    list.forEach(function (c) {
+      var m = c.m || {}, sp = num(c.spend) || 0;
+      if (!(sp > 0) || c.src === 'manual') return;
+      t.n++; t.spend += sp;
+      ['impr', 'clicks', 'lpv', 'atc', 'ic', 'conv'].forEach(function (k) { if (has(m[k])) t[k] += m[k]; });
+    });
+    return t;
+  }
+  function tKey(a, b, lead) {
+    var k = a + '>' + b;
+    return { 'impr>clicks': 'ctr', 'clicks>lpv': 'lpv', 'lpv>atc': 'atc', 'atc>ic': 'ic', 'lpv>ic': 'lpvic', 'ic>conv': 'buy' }[k] || (lead && k === 'lpv>conv' ? 'lead' : null);
+  }
+  function funnelCalc(t, lead) {
+    var cols = funnelCols(), FT = ftGet(), st = [];
+    st.push('impr'); st.push('clicks');
+    if (cols.lpv) st.push('lpv');
+    if (!lead) { if (cols.atc && t.atc > 0) st.push('atc'); if (cols.ic && t.ic > 0) st.push('ic'); }
+    st.push('conv');
+    var stages = st.map(function (k) { return { k: k, label: k === 'conv' && lead ? 'Lead' : STAGE[k].label, icon: k === 'conv' && lead ? 'users' : STAGE[k].icon, v: t[k] }; });
+    var tr = [];
+    for (var i = 1; i < stages.length; i++) {
+      var a = stages[i - 1], b = stages[i], key = tKey(a.k, b.k, lead);
+      var rate = a.v > 0 ? b.v / a.v : null, target = key ? FT[key] / 100 : null;
+      var enough = a.v >= (MIN_DEN[a.k] || 10);
+      var anomaly = has(rate) && rate > 1.05 && a.k !== 'impr';
+      tr.push({ from: a, to: b, key: key, rate: rate, target: target, enough: enough, anomaly: anomaly, lost: has(rate) ? Math.max(0, a.v - b.v) : null, ratio: has(rate) && target ? rate / target : null });
+    }
+    var cand = tr.filter(function (x) { return x.enough && !x.anomaly && has(x.ratio) && x.ratio < .95; });
+    cand.sort(function (a, b) { return a.ratio - b.ratio; });
+    var worst = cand[0] || null;
+    if (worst) worst.worst = true;
+    return { stages: stages, tr: tr, worst: worst, anomalies: tr.filter(function (x) { return x.anomaly; }), thin: tr.filter(function (x) { return !x.enough; }), t: t };
+  }
+
+  /* ===== render: bedah funnel ===== */
+  var fnCamp = '';
+  function fnTone(x) {
+    if (x.anomaly) return 'red';
+    if (!has(x.rate) || !x.target || !x.enough) return 'grey';
+    return x.ratio >= .95 ? 'green' : x.ratio >= .7 ? 'amber' : 'red';
+  }
+  function renderFunnel() {
+    var K = calc(), cols = funnelCols(), imported = S.camps.filter(function (c) { return c.src !== 'manual' && num(c.spend) > 0 && c.m; });
+    var empty = $('fnEmpty'), body = $('fnBody');
+    if (!imported.length) {
+      body.style.display = 'none';
+      empty.innerHTML = '<div class="card">' + emptyBlock('funnel', 'Belum ada data buat dibedah', 'Bedah funnel butuh data import dari Ads Manager. Tambahin kolom landing page views, adds to cart, dan checkouts initiated waktu export biar tiap tahap kebaca.', '<button class="btn" data-go="import" type="button">' + ic('upload') + 'Import data</button>') + '</div>';
+      return;
+    }
+    empty.innerHTML = ''; body.style.display = '';
+    var names = imported.map(function (c) { return c.name; });
+    if (fnCamp && names.indexOf(fnCamp) < 0) fnCamp = '';
+    var want = K.lead ? 'lead' : 'sales';
+    var sameType = imported.filter(function (c) { return c.type === want; });
+    var group0 = sameType.length ? sameType : imported;
+    var bad = group0.filter(function (c) { return funnelCalc(funnelSum([c]), c.type === 'lead').anomalies.length; });
+    var group = group0.length > bad.length ? group0.filter(function (c) { return bad.indexOf(c) < 0; }) : group0;
+    $('fnCamp').innerHTML = '<option value="">Gabungan ' + group.length + ' campaign ' + (group[0].type === 'lead' ? 'lead gen' : 'penjualan') + '</option>' + imported.map(function (c) { return '<option' + (c.name === fnCamp ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('');
+    var sel = fnCamp ? imported.filter(function (c) { return c.name === fnCamp; }) : group;
+    var lead = sel[0].type === 'lead';
+    var t = funnelSum(sel), F = funnelCalc(t, lead);
+    // kolom yang kurang
+    var miss = [];
+    if (!cols.lpv) miss.push('landing page views');
+    if (!lead && !cols.atc) miss.push('adds to cart');
+    if (!lead && !cols.ic) miss.push('checkouts initiated');
+    var notes = '';
+    if (miss.length) notes += '<div class="note blue">' + ic('info') + '<span>File terakhir gak punya kolom <b>' + esc(miss.join(', ')) + '</b>, jadi tahap itu dilewatin. Tambahin lewat Customize columns di Ads Manager sebelum export.</span></div>';
+    F.anomalies.forEach(function (x) {
+      notes += '<div class="note red">' + ic('alert') + '<span><b>' + esc(x.to.label) + ' lebih banyak dari ' + esc(x.from.label.toLowerCase()) + '</b> (' + int(x.to.v) + ' vs ' + int(x.from.v) + '). Biasanya event pixel kepicu dobel atau dipasang di halaman yang salah. Benerin tracking dulu sebelum ambil keputusan dari funnel ini.</span></div>';
+    });
+    if (!fnCamp && bad.length && group !== group0) notes += '<div class="note amber">' + ic('alert') + '<span>' + bad.length + ' campaign gak dihitung di gabungan karena angka funnel-nya gak masuk akal: <b>' + esc(bad.map(function (c) { return c.name; }).join(', ')) + '</b>. Cek tracking pixel-nya.</span></div>';
+    $('fnNotes').innerHTML = notes; $('fnNotes').style.display = notes ? '' : 'none';
+    // verdict
+    var v;
+    if (F.anomalies.length) v = { tone: 'red', icon: 'alert', title: 'Cek tracking dulu', text: 'Ada tahap yang angkanya gak masuk akal. Selama pixel belum bener, titik bocor yang kelihatan bisa salah.' };
+    else if (F.worst) {
+      var L = LEAK[F.worst.key] || { t: 'Bocor di ' + F.worst.from.label + ' → ' + F.worst.to.label, act: '' };
+      v = { tone: F.worst.ratio < .7 ? 'red' : 'amber', icon: 'funnel', title: 'Bocor utama: ' + L.t.charAt(0).toLowerCase() + L.t.slice(1), text: F.worst.from.label + ' → ' + F.worst.to.label + ' cuma ' + dec(F.worst.rate * 100, 1) + '%, patokan lu ' + dec(F.worst.target * 100, 1) + '%. ' + L.act };
+    } else if (F.thin.length === F.tr.length) v = { tone: 'grey', icon: 'clock', title: 'Data belum cukup', text: 'Volume tiap tahap masih terlalu kecil buat nentuin titik bocor. Tunggu sampai minimal 50 klik dan 50 landing page view.' };
+    else {
+      var cpaNow = t.conv > 0 ? t.spend / t.conv : null, over = K.cpaMax > 0 && (!has(cpaNow) || cpaNow > K.cpaMax), cl = lead ? 'CPL' : 'CPA';
+      v = over ? { tone: 'amber', icon: 'alert', title: 'Funnel sesuai patokan, tapi ' + cl + ' masih di atas batas', text: 'Semua tahap udah nyampe patokan lu, tapi itu belum cukup buat nutup CPC sekarang. Naikin patokan konversi (lihat angka minimal di kanan) atau turunin biaya traffic lewat CPM dan CPC.' }
+        : { tone: 'green', icon: 'check', title: 'Semua tahap di atas patokan', text: 'Gak ada tahap yang bocor dibanding patokan lu, dan ' + cl + ' masih di bawah batas.' };
+    }
+    $('fnVerdict').innerHTML = '<div class="verdict ' + v.tone + '" style="border:1px solid var(--line)"><span class="lic ' + v.tone + '">' + ic(v.icon) + '</span><div><b>' + esc(v.title) + '</b><p>' + esc(v.text) + '</p></div></div>';
+    // visual funnel
+    var base = F.stages[1].v || 1, h = '';
+    F.stages.forEach(function (s, i) {
+      if (i > 0) {
+        var x = F.tr[i - 1], tone = fnTone(x);
+        h += '<div class="fn-tr ' + tone + (x.worst ? ' worst' : '') + '"><span class="fn-arrow">' + ic('down') + '</span><div><b>' + (has(x.rate) ? dec(x.rate * 100, x.rate < .1 ? 2 : 1) + '% lanjut' : '–') + '</b>' +
+          '<span>' + (x.target ? 'patokan ' + dec(x.target * 100, 1) + '%' : 'tanpa patokan') + (has(x.lost) && x.lost > 0 ? ' · ' + int(x.lost) + ' hilang' : '') + (!x.enough ? ' · sampel kecil' : '') + '</span></div>' +
+          (x.worst ? '<em>Bocor utama</em>' : x.anomaly ? '<em class="bad">Cek tracking</em>' : '') + '</div>';
+      }
+      var w = i === 0 ? 100 : Math.max(1.5, Math.min(100, s.v / base * 100));
+      h += '<div class="fn-st"><span class="lic blue">' + ic(s.icon) + '</span><div class="fn-l"><span>' + esc(s.label) + '</span><b>' + int(s.v) + '</b></div><div class="fn-bar' + (i === 0 ? ' ctx' : '') + '"><i style="width:' + w + '%"></i></div></div>';
+    });
+    $('fnViz').innerHTML = h;
+    // kebutuhan biar CPA aman
+    var need = '';
+    if (K.cpaMax > 0 && t.clicks > 0) {
+      var cpc = t.spend / t.clicks, reqRate = cpc / K.cpaMax, act = t.conv / t.clicks;
+      var reqN = reqRate > 0 ? Math.max(1, Math.floor(1 / reqRate)) : null, actN = act > 0 ? Math.round(1 / act) : null;
+      var okNeed = act >= reqRate;
+      need += '<div class="need"><div><span>CPC sekarang</span><b>' + rp(cpc) + '</b></div><div><span>Minimal ' + (lead ? 'lead' : 'beli') + ' per klik</span><b>' + dec(reqRate * 100, 2) + '%</b><small>1 dari ' + (reqN ? int(reqN) : '–') + ' klik</small></div><div><span>Sekarang</span><b class="' + (okNeed ? 'g' : 'r') + '">' + dec(act * 100, 2) + '%</b><small>' + (actN ? '1 dari ' + int(actN) + ' klik' : 'belum ada ' + (lead ? 'lead' : 'pembelian')) + '</small></div></div>';
+      need += '<p class="small muted" style="margin-top:10px">Biar ' + (lead ? 'CPL' : 'CPA') + ' gak lewat ' + rp(K.cpaMax) + ' dengan CPC ' + rp(cpc) + ', minimal 1 dari ' + (reqN ? int(reqN) : '–') + ' klik harus jadi ' + (lead ? 'lead' : 'pembeli') + '. ' + (okNeed ? 'Sekarang udah lewat.' : 'Sekarang belum nyampe, jadi ' + (lead ? 'CPL' : 'CPA') + ' lu di atas batas.') + '</p>';
+      if (F.worst && t.conv > 0) {
+        var newConv = t.conv * (F.worst.target / F.worst.rate), newCpa = t.spend / newConv;
+        need += '<div class="note blue" style="margin-top:12px">' + ic('target') + '<span>Kalau tahap <b>' + esc(F.worst.from.label.toLowerCase() + ' → ' + F.worst.to.label.toLowerCase()) + '</b> naik ke patokan ' + dec(F.worst.target * 100, 1) + '%, ' + (lead ? 'lead' : 'pembelian') + ' bisa jadi sekitar ' + int(newConv) + ' dan ' + (lead ? 'CPL' : 'CPA') + ' sekitar ' + rp(newCpa) + ' (sekarang ' + rp(t.spend / t.conv) + '). Hitungan kasar, dengan asumsi tahap lain tetap sama.</span></div>';
+      }
+    } else need = '<p class="muted small">Isi Kalkulator dan pastiin ada data klik buat ngitung ini.</p>';
+    $('fnNeed').innerHTML = need;
+    // penyebab
+    var why = '';
+    if (F.worst && LEAK[F.worst.key]) {
+      var L2 = LEAK[F.worst.key];
+      why = '<ul class="lst">' + L2.why.map(function (w) { return '<li><span class="lic amber">' + ic('info') + '</span><div class="lt"><span style="color:var(--text);font-size:13.5px">' + esc(w) + '</span></div></li>'; }).join('') + '</ul>' +
+        '<div class="note green" style="margin-top:12px">' + ic('check') + '<span><b>Yang dicoba duluan:</b> ' + esc(L2.act) + '</span></div>';
+    } else why = '<p class="muted small">Belum ada tahap yang bocor dibanding patokan.</p>';
+    $('fnWhy').innerHTML = why;
+    // patokan
+    var keys = F.tr.map(function (x) { return x.key; }).filter(Boolean), FT = ftGet();
+    $('fnTargets').innerHTML = '<div class="fg">' + keys.map(function (k) {
+      return '<label class="f"><span>' + esc(FT_LABEL[k]) + '</span><div class="pw suf"><input class="in ft" data-k="' + k + '" inputmode="decimal" value="' + esc(String(FT[k]).replace('.', ',')) + '"><i>%</i></div></label>';
+    }).join('') + '</div><div class="row"><button class="btn ghost sm" id="ftAvg" type="button">' + ic('target') + 'Pakai angka gabungan akun</button><button class="link" id="ftReset" type="button">Reset ke patokan awal</button></div>';
+    // tabel per campaign
+    var rows = imported.map(function (c) { var tt = funnelSum([c]); return { c: c, t: tt, F: funnelCalc(tt, c.type === 'lead') }; }).sort(function (a, b) { return b.t.spend - a.t.spend; });
+    var colsT = [['clicks>lpv', 'Klik → LPV'], ['lpv>atc', 'LPV → ATC'], ['atc>ic', 'ATC → checkout'], ['lpv>ic', 'LPV → checkout'], ['ic>conv', 'Checkout → beli'], ['lpv>conv', 'LPV → lead']];
+    var present = colsT.filter(function (ct) { return rows.some(function (r) { return r.F.tr.some(function (x) { return x.from.k + '>' + x.to.k === ct[0]; }); }); });
+    var th = '<thead><tr><th class="l">Campaign</th><th>Klik</th>' + present.map(function (p) { return '<th>' + p[1] + '</th>'; }).join('') + '<th>' + (K.lead ? 'Lead' : 'Konversi') + '/klik</th><th class="l">Bocor utama</th></tr></thead>';
+    var tb = rows.map(function (r) {
+      return '<tr class="click" data-fn="' + esc(r.c.name) + '"><td class="c-name"><b>' + esc(r.c.name) + '</b><small>' + (r.c.type === 'lead' ? 'Lead gen' : 'Penjualan') + '</small></td><td data-l="Klik">' + int(r.t.clicks) + '</td>' +
+        present.map(function (p) {
+          var x = r.F.tr.filter(function (y) { return y.from.k + '>' + y.to.k === p[0]; })[0];
+          if (!x) return '<td data-l="' + p[1] + '" class="dim">–</td>';
+          return '<td data-l="' + p[1] + '"><span class="st ' + fnTone(x) + '">' + (has(x.rate) ? dec(x.rate * 100, 1) + '%' : '–') + '</span></td>';
+        }).join('') +
+        '<td data-l="Konversi/klik">' + (r.t.clicks > 0 ? dec(r.t.conv / r.t.clicks * 100, 2) + '%' : '–') + '</td>' +
+        '<td data-l="Bocor utama" class="l">' + (r.F.anomalies.length ? '<span class="st red">Cek tracking</span>' : r.F.worst ? esc(r.F.worst.from.label + ' → ' + r.F.worst.to.label) : '<span class="muted">' + (r.F.thin.length === r.F.tr.length ? 'Data kurang' : 'Aman') + '</span>') + '</td></tr>';
+    }).join('');
+    $('fnTable').innerHTML = '<div class="scroll"><table class="dt cards">' + th + '<tbody>' + tb + '</tbody></table></div>';
+  }
+  function dashFunnelCard() {
+    var K = calc(), el = $('dFunnel'); if (!el) return;
+    var imported = S.camps.filter(function (c) { return c.src !== 'manual' && num(c.spend) > 0 && c.m; });
+    if (!imported.length) { el.innerHTML = '<p class="muted small">Muncul setelah lu import data.</p>'; return; }
+    var want = K.lead ? 'lead' : 'sales', g = imported.filter(function (c) { return c.type === want; });
+    if (!g.length) g = imported;
+    var g2 = g.filter(function (c) { return !funnelCalc(funnelSum([c]), c.type === 'lead').anomalies.length; });
+    if (g2.length) g = g2;
+    var F = funnelCalc(funnelSum(g), g[0].type === 'lead');
+    if (F.anomalies.length) el.innerHTML = '<div class="note red">' + ic('alert') + '<span>Ada tahap funnel yang angkanya gak masuk akal. Cek tracking pixel.</span></div>';
+    else if (F.worst) el.innerHTML = '<ul class="lst"><li class="click" data-go="funnel"><span class="lic ' + (F.worst.ratio < .7 ? 'red' : 'amber') + '">' + ic('funnel') + '</span><div class="lt"><b>' + esc((LEAK[F.worst.key] || {}).t || 'Bocor') + '</b><span>' + esc(F.worst.from.label + ' → ' + F.worst.to.label) + ' ' + dec(F.worst.rate * 100, 1) + '%, patokan ' + dec(F.worst.target * 100, 1) + '%</span></div></li></ul>';
+    else el.innerHTML = '<div class="note green">' + ic('check') + '<span>Gak ada tahap yang bocor dibanding patokan.</span></div>';
   }
 
   /* ===== render: kalkulator ===== */
@@ -1299,6 +1534,26 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
         S.camps = S.camps.filter(function (c) { return c.id !== drId; }); save(); closeDrawer(); toast('Campaign dihapus', 'trash');
       }
     });
+    // funnel
+    $('fnCamp').addEventListener('change', function (e) { fnCamp = e.target.value; renderFunnel(); });
+    $('fnTable').addEventListener('click', function (e) { var r = e.target.closest('[data-fn]'); if (r) { fnCamp = r.dataset.fn; renderFunnel(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
+    $('fnTargets').addEventListener('input', function (e) {
+      if (!e.target.classList.contains('ft')) return;
+      var v = num(e.target.value, true); S.ft = S.ft || {};
+      if (has(v) && v > 0) S.ft[e.target.dataset.k] = v; else delete S.ft[e.target.dataset.k];
+      save(); clearTimeout(ftT); ftT = setTimeout(function () { var a = document.activeElement, k = a && a.dataset.k, pos = a && a.selectionStart; renderFunnel(); if (k) { var n = $('fnTargets').querySelector('[data-k="' + k + '"]'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (er) {} } } }, 400);
+    });
+    $('fnTargets').addEventListener('click', function (e) {
+      if (e.target.closest('#ftReset')) { S.ft = {}; save(); renderFunnel(); toast('Patokan dikembalikan ke angka awal'); }
+      if (e.target.closest('#ftAvg')) {
+        var K = calc(), imp = S.camps.filter(function (c) { return c.src !== 'manual' && num(c.spend) > 0 && c.m; });
+        var g = imp.filter(function (c) { return c.type === (K.lead ? 'lead' : 'sales'); }); if (!g.length) g = imp;
+        var g2 = g.filter(function (c) { return !funnelCalc(funnelSum([c]), c.type === 'lead').anomalies.length; }); if (g2.length) g = g2;
+        var F = funnelCalc(funnelSum(g), g[0].type === 'lead'); S.ft = S.ft || {};
+        F.tr.forEach(function (x) { if (x.key && has(x.rate) && x.rate > 0 && !x.anomaly) S.ft[x.key] = Math.round(x.rate * 1000) / 10; });
+        save(); renderFunnel(); toast('Patokan diisi dari angka gabungan akun');
+      }
+    });
     // tren
     $('trendCamp').addEventListener('change', function (e) { trendCamp = e.target.value; renderTrend(); });
     // kalkulator
@@ -1356,6 +1611,9 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
     { k: 'ctr', l: 'CTR', m: [/^ctr.*(link|tautan)/, /^ctr/], x: /unique|unik/ },
     { k: 'spend', l: 'Spend', m: [/amount spent|jumlah (yang )?dibelanjakan|jumlah belanja|biaya yang dihabiskan|^spend|^belanja/], x: /roas|return|per |imbal/ },
     { k: 'impr', l: 'Impresi', m: [/^(impressions|tayangan|impresi)/], x: /cpm|per |cost|biaya/ },
+    { k: 'lpv', l: 'Landing page view', m: [/landing page view|halaman (landas|landing|arahan)/], x: /cost|biaya|per |unique|unik|rate|rasio/ },
+    { k: 'atc', l: 'Add to cart', m: [/^(website )?adds? to cart$|^(penambahan|tambahkan|tambah) ke (keranjang|troli)( di situs web)?$/, /adds? to cart|ke keranjang|ke troli/], x: /cost|biaya|per |value|nilai|unique|unik|rate|rasio/ },
+    { k: 'ic', l: 'Checkout dimulai', m: [/^(website )?checkouts? initiated$|checkout (dimulai|yang dimulai)|memulai checkout|pembayaran (dimulai|yang dimulai)/, /checkouts? initiated|initiate(d)? checkout/], x: /cost|biaya|per |value|nilai|unique|unik|rate|rasio/ },
     { k: 'clicks', l: 'Klik tautan', m: [/^(link clicks|klik tautan|klik link)/], x: /unique|unik|per |cost|biaya|ctr|rate|rasio/ },
     { k: 'results', l: 'Hasil', m: [/^(results|hasil)$/] },
     { k: 'purchases', l: 'Pembelian', m: [/^(purchases|pembelian)$/, /^(website purchases|pembelian (di )?situs( web)?)$/] },
@@ -1543,7 +1801,7 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
     var ro = numc(r, 'roas'); if (ro != null) return ro * sp;
     return (IMP.map.value != null || IMP.map.roas != null) ? 0 : null;
   }
-  function blankAgg() { return { spend: 0, impr: 0, clicks: 0, conv: 0, convN: 0, value: 0, valN: 0, fw: 0, fi: 0, cpmS: 0, cpmN: 0, ctrS: 0, ctrN: 0, cpr: [], kinds: {}, budget: null, obj: '' }; }
+  function blankAgg() { return { spend: 0, impr: 0, clicks: 0, conv: 0, convN: 0, value: 0, valN: 0, fw: 0, fi: 0, cpmS: 0, cpmN: 0, ctrS: 0, ctrN: 0, cpr: [], kinds: {}, budget: null, obj: '', lpv: 0, lpvN: 0, atc: 0, atcN: 0, ic: 0, icN: 0 }; }
   function addRow(a, r) {
     var sp = numc(r, 'spend') || 0, im = numc(r, 'impr'), cl = numc(r, 'clicks'), cv = rowConv(r), va = rowValue(r, sp), fr = numc(r, 'freq');
     a.spend += sp;
@@ -1558,6 +1816,7 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
     x = numc(r, 'cpr'); if (x != null) a.cpr.push(x);
     x = numc(r, 'budget'); if (x != null) a.budget = x;
     x = cell(r, 'objective'); if (x) a.obj = String(x);
+    ['lpv', 'atc', 'ic'].forEach(function (k) { var v = numc(r, k); if (v != null) { a[k] += v; a[k + 'N']++; } });
   }
   function finish(a) {
     var hasClicks = IMP.map.clicks != null;
@@ -1567,7 +1826,8 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
       ctr: a.impr > 0 && hasClicks ? a.clicks / a.impr * 100 : a.ctrN ? a.ctrS / a.ctrN : null,
       cpa: a.conv > 0 ? a.spend / a.conv : (!a.convN && a.cpr.length === 1 ? a.cpr[0] : null),
       roas: a.valN && a.spend > 0 ? a.value / a.spend : null,
-      freq: a.fi ? a.fw / a.fi : null, budget: a.budget, kinds: a.kinds, obj: a.obj
+      freq: a.fi ? a.fw / a.fi : null, budget: a.budget, kinds: a.kinds, obj: a.obj,
+      lpv: IMP.map.lpv != null ? a.lpv : null, atc: IMP.map.atc != null ? a.atc : null, ic: IMP.map.ic != null ? a.ic : null
     };
   }
   function impCampaigns() {
@@ -1635,6 +1895,8 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
     if (IMP.map.roas == null && IMP.map.value == null && C.some(function (c) { return c.type === 'sales'; })) warn.push('Kolom ROAS atau nilai konversi pembelian gak ada. Campaign penjualan bakal tunggu data sampai ROAS diisi manual.');
     var others = C.filter(function (c) { return c.other; });
     if (others.length) warn.push(others.length + ' campaign hasilnya bukan pembelian atau lead (misalnya klik atau jangkauan). CPA-nya dikosongin.');
+    var fmiss = [['lpv', 'landing page views'], ['atc', 'adds to cart'], ['ic', 'checkouts initiated']].filter(function (x) { return IMP.map[x[0]] == null; }).map(function (x) { return x[1]; });
+    if (fmiss.length) warn.push('Kolom ' + fmiss.join(', ') + ' gak ada. Bedah Funnel bakal ngelewatin tahap itu.');
     if (!Dall.total) warn.push('File ini gak ada breakdown harian, jadi Tren Harian bakal kosong. Export pakai Breakdown → By time → Day biar lengkap.');
     if (!(K.cpaMax > 0)) warn.push('Kalkulator belum diisi. Data tetap bisa masuk, tapi status baru keluar setelah Kalkulator diisi.');
     h += '<div style="margin-top:12px">' + warn.map(function (w) { return '<div class="note amber">' + ic('alert') + '<span>' + esc(w) + '</span></div>'; }).join('') + '</div>';
@@ -1673,7 +1935,7 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
         budget: c.budget != null ? rpS(c.budget) : '', spend: rpS(c.spend), cpm: c.cpm != null ? rpS(c.cpm) : '',
         ctr: c.ctr != null ? dS(c.ctr, 2) : '', cpa: c.cpa != null && !c.other ? rpS(c.cpa) : '',
         roas: c.type === 'lead' || c.roas == null ? '' : dS(c.roas, 2),
-        m: { impr: IMP.map.impr != null ? c.impr : null, clicks: IMP.map.clicks != null ? c.clicks : null, conv: c.other ? null : c.conv, value: c.type === 'lead' ? null : c.value } };
+        m: { impr: IMP.map.impr != null ? c.impr : null, clicks: IMP.map.clicks != null ? c.clicks : null, conv: c.other ? null : c.conv, value: c.type === 'lead' ? null : c.value, lpv: c.lpv, atc: c.atc, ic: c.ic } };
     });
     // data harian per campaign
     IMP._sv = startVaries();
@@ -1698,7 +1960,7 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
     if (!start && IMP.map.start != null && IMP.data.length) { start = isoDate(cell(IMP.data[0], 'start')); end = isoDate(cell(IMP.data[0], 'end')) || start; }
     S.camps = made.concat(manual);
     S.daily = daily;
-    S.src = { fname: IMP.fname, at: Date.now(), start: start, end: end };
+    S.src = { fname: IMP.fname, at: Date.now(), start: start, end: end, cols: { lpv: IMP.map.lpv != null, atc: IMP.map.atc != null, ic: IMP.map.ic != null } };
     var t = totals(made);
     S.imports.unshift({ fname: IMP.fname, at: S.src.at, start: start, end: end, camps: made.length, spend: t.spend, roas: t.roas });
     S.imports = S.imports.slice(0, 12);
