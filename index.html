@@ -457,7 +457,7 @@ input[type=date].in{padding:0 10px}
   </div>
   <div class="sb-foot">
     <div class="sb-nav"><button id="lockBtn" type="button"><svg class="i"><use href="#i-lock"/></svg>Kunci aplikasi</button></div>
-    <p>v3.3 &middot; @ejjaarf</p>
+    <p>v3.4 &middot; @ejjaarf</p>
   </div>
 </aside>
 <div class="scrim" id="scrim"></div>
@@ -1530,7 +1530,7 @@ input[type=date].in{padding:0 10px}
     watch: { label: 'Pantau', tone: 'amber', icon: 'eye', ord: 2 }, kill: { label: 'Matikan', tone: 'red', icon: 'stop', ord: 3 }, wait: { label: 'Data kurang', tone: 'grey', icon: 'clock', ord: 4 }
   };
   function labState() {
-    S.lab = Object.assign({ sep: '_', dims: ['konsep', 'angle', 'hook', 'format', 'skip', 'skip'], groupBy: 'konsep', n: 5, cpa: null, daily: 200000, convs: 10 }, S.lab || {});
+    if (!S.lab || typeof S.lab !== 'object') S.lab = {}; var dl = { sep: '_', dims: ['konsep', 'angle', 'hook', 'format', 'skip', 'skip'], groupBy: 'konsep', n: 5, cpa: null, daily: 200000, convs: 10 }; Object.keys(dl).forEach(function (k) { if (S.lab[k] === undefined) S.lab[k] = dl[k]; });
     while (S.lab.dims.length < 6) S.lab.dims.push('skip');
     return S.lab;
   }
@@ -2402,13 +2402,14 @@ input[type=date].in{padding:0 10px}
 
   /* ===== TARIK DARI META (Graph API) ===== */
   var GV = 'v26.0', metaToken = null, impMode = 'file', apiBusy = false;
-  function metaState() { S.meta = Object.assign({ remember: true, accounts: [], account: '', user: '', range: '7', since: '', until: '' }, S.meta || {}); return S.meta; }
+  function metaState() { if (!S.meta || typeof S.meta !== 'object') S.meta = {}; var d = { remember: true, accounts: [], account: '', user: '', range: '7', since: '', until: '' }; Object.keys(d).forEach(function (k) { if (S.meta[k] === undefined || S.meta[k] === null && k !== 'since' && k !== 'until') S.meta[k] = d[k]; }); return S.meta; }
   function isoLocal(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
   function apiRange() {
     var m = metaState(), now = new Date(), y = new Date(now); y.setDate(now.getDate() - 1);
-    if (m.range === 'custom' && m.since && m.until) return { since: m.since, until: m.until };
-    var n = +m.range || 7, s = new Date(now); s.setDate(now.getDate() - n);
-    return { since: isoLocal(s), until: isoLocal(y) };
+    var n = m.range === 'custom' ? 7 : (+m.range || 7), s = new Date(now); s.setDate(now.getDate() - n);
+    var def = { since: isoLocal(s), until: isoLocal(y) };
+    if (m.range === 'custom') return { since: m.since || def.since, until: m.until || def.until };
+    return def;
   }
   function gget(path, params) {
     var u = path.indexOf('https://') === 0 ? path : 'https://graph.facebook.com/' + GV + '/' + path + '?' + new URLSearchParams(Object.assign({ access_token: metaToken }, params || {})).toString();
@@ -2466,9 +2467,9 @@ input[type=date].in{padding:0 10px}
     var r = apiRange(), acc = m.accounts.filter(function (a) { return a.id === m.account; })[0];
     box.innerHTML = '<div class="fileinfo"><span class="lic">' + ic('check') + '</span><div style="flex:1;min-width:0"><b>Tersambung' + (m.user ? ' sebagai ' + esc(m.user) : '') + '</b><span>' + m.accounts.length + ' akun iklan bisa dibaca</span></div><button class="btn ghost sm" id="apiLogout" type="button">Ganti token</button></div>' +
       '<div class="fg" style="margin-top:16px"><label class="f full"><span>Akun iklan</span><select class="in" id="apiAcc">' + m.accounts.map(function (a) { return '<option value="' + esc(a.id) + '"' + (a.id === m.account ? ' selected' : '') + '>' + esc(a.name) + ' (' + esc(a.account_id) + ')' + (a.account_status !== 1 ? ' · nonaktif' : '') + '</option>'; }).join('') + '</select></label>' +
-      '<label class="f full"><span>Rentang tanggal</span><div class="seg" id="apiRange">' + [['7', '7 hari'], ['14', '14 hari'], ['30', '30 hari'], ['custom', 'Pilih tanggal']].map(function (x) { return '<button type="button" data-rg="' + x[0] + '" class="' + (m.range === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div></label>' +
+      '<div class="f full"><span>Rentang tanggal</span><div class="seg" id="apiRange">' + [['7', '7 hari'], ['14', '14 hari'], ['30', '30 hari'], ['custom', 'Pilih tanggal']].map(function (x) { return '<button type="button" data-rg="' + x[0] + '" class="' + (m.range === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div></div>' +
       (m.range === 'custom' ? '<label class="f"><span>Dari</span><input class="in" type="date" id="apiSince" value="' + esc(m.since || r.since) + '"></label><label class="f"><span>Sampai</span><input class="in" type="date" id="apiUntil" value="' + esc(m.until || r.until) + '"></label>' : '') +
-      '</div><p class="small muted" style="margin:-4px 0 14px">Ditarik per iklan per hari, ' + esc(dRange(r.since, r.until)) + '. Hari ini gak ikut karena datanya belum lengkap.</p>' +
+      '</div><p class="small muted" style="margin:-4px 0 14px">Ditarik per iklan per hari, <b>' + esc(dRange(r.since, r.until)) + '</b>. ' + (r.until >= isoLocal(new Date()) ? 'Data hari ini belum lengkap, angkanya masih bisa berubah.' : 'Hari ini gak ikut karena datanya belum lengkap.') + '</p>' +
       (acc && acc.currency && acc.currency !== 'IDR' ? '<div class="note amber" style="margin-bottom:12px">' + ic('alert') + '<span>Akun ini pakai mata uang ' + esc(acc.currency) + '. Angkanya tetap ditampilkan pakai format Rupiah, jadi samain juga mata uang di Kalkulator.</span></div>' : '') +
       '<button class="btn" id="apiPull" type="button"' + (apiBusy ? ' disabled' : '') + '>' + ic('download') + 'Tarik data</button><div id="apiMsg" style="margin-top:12px"></div>';
   }
@@ -2522,13 +2523,13 @@ input[type=date].in{padding:0 10px}
       if (t.closest('#apiConnect')) { var v = ($('apiToken').value || '').trim(); if (!v) { apiMsg('amber', 'alert', 'Tempel token dulu.'); return; } metaState().remember = $('apiRemember').value === '1'; apiConnect(v); return; }
       if (t.closest('#apiLogout')) { metaToken = null; var mm = metaState(); mm.token = null; mm.accounts = []; save(); renderApiBox(); return; }
       if (t.closest('#apiPull')) { apiPull(); return; }
-      var rg = t.closest('[data-rg]'); if (rg) { metaState().range = rg.dataset.rg; save(); renderApiBox(); }
+      var rg = t.closest('[data-rg]'); if (rg) { var ms = metaState(), cur = apiRange(); ms.range = rg.dataset.rg; if (ms.range === 'custom') { ms.since = ms.since || cur.since; ms.until = ms.until || cur.until; } save(); renderApiBox(); }
     });
     box.addEventListener('change', function (e) {
       var t = e.target, mm = metaState();
       if (t.id === 'apiAcc') { mm.account = t.value; save(); renderApiBox(); }
-      else if (t.id === 'apiSince') { mm.since = t.value; save(); }
-      else if (t.id === 'apiUntil') { mm.until = t.value; save(); }
+      else if (t.id === 'apiSince') { mm.since = t.value; save(); renderApiBox(); }
+      else if (t.id === 'apiUntil') { mm.until = t.value; save(); renderApiBox(); }
     });
     box.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'apiToken') { e.preventDefault(); $('apiConnect').click(); } });
   }
