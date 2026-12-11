@@ -264,6 +264,12 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
 #gate h1{font-size:21px;margin-bottom:6px}
 #gate p{color:var(--muted);font-size:14px;margin-bottom:18px}
 #gate .err{color:var(--red);font-size:13px;margin-top:10px;min-height:18px}
+#gate a{color:var(--pri);font-weight:700}
+#gate a.btn{color:#fff}
+.sync{display:none;align-items:center;gap:8px;font-size:12px;color:var(--muted);padding:0 12px 10px}
+.sync.ok,.sync.busy,.sync.err{display:flex}
+.sync svg.i{width:14px;height:14px}
+.sync.ok svg{color:var(--green)}.sync.err{color:var(--red)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 16px;border-radius:11px;font-size:13.5px;z-index:200;opacity:0;transition:opacity .2s;pointer-events:none;display:flex;gap:8px;align-items:center;max-width:calc(100% - 32px)}
 .toast.on{opacity:1}
 .fn-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
@@ -424,14 +430,14 @@ input[type=date].in{padding:0 10px}
 </svg>
 
 <div id="gate">
-  <form class="box" id="gateForm">
+  <div class="box" id="gateBox"><form id="gateForm">
     <div class="logo-mark"><svg class="i"><use href="#i-logo"/></svg></div>
     <h1>Masuk ke Boncos Fix Kit</h1>
     <p>Masukin kode akses yang lu dapet di email setelah pembelian.</p>
     <input class="in" id="gateCode" autocomplete="off" autocapitalize="characters" placeholder="Kode akses">
     <button class="btn" style="width:100%;margin-top:12px" type="submit">Masuk</button>
     <div class="err" id="gateErr"></div>
-  </form>
+  </form></div>
 </div>
 
 <aside class="sb" id="sb">
@@ -456,8 +462,9 @@ input[type=date].in{padding:0 10px}
     <button id="bkReset" type="button"><svg class="i"><use href="#i-trash"/></svg>Hapus semua data</button>
   </div>
   <div class="sb-foot">
-    <div class="sb-nav"><button id="lockBtn" type="button"><svg class="i"><use href="#i-lock"/></svg>Kunci aplikasi</button></div>
-    <p>v3.4 &middot; @ejjaarf</p>
+    <div class="sync" id="syncInfo"></div>
+    <div class="sb-nav"><button id="lockBtn" type="button"><svg class="i"><use href="#i-lock"/></svg><span id="lockLbl">Kunci aplikasi</span></button></div>
+    <p>v4.0 &middot; @ejjaarf</p>
   </div>
 </aside>
 <div class="scrim" id="scrim"></div>
@@ -688,6 +695,12 @@ input[type=date].in{padding:0 10px}
      SHA-256 dari kode akses (huruf besar). Ganti/tambah hash buat kode baru.
      Proteksi ringan: kode bisa dibagiin dan isi file bisa dibaca siapa pun. */
   var ACCESS_HASHES = ['9f00e49408fb353b2d0ddbe2f999ff77b71dde92798c022db13ce91f1c2cf209']; // BFK2026
+  /* ===== LOGIN AKUN (Supabase) =====
+     Isi dua baris ini dari Supabase: Project Settings > API (Project URL dan anon/publishable key).
+     Kalau dikosongin, aplikasi balik pakai kode akses di atas. JANGAN taruh service_role key di sini. */
+  var SUPABASE_URL = 'https://ggjdalczfltnloqioebd.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_3359YHAEaytIpUMFvw2z7g_OBKsm25s';
+  var SUPPORT_WA = '6287785845911';
   var KEY = 'bfk_app_v3', OLD_KEY = 'bfk_app_v2', GATE_KEY = 'bfk_access_v2';
   var MAX_CAMPS = 50, MAX_DAYS = 60;
   var PRI = '#3d6bf0';
@@ -756,6 +769,7 @@ input[type=date].in{padding:0 10px}
   function save() {
     clearTimeout(saveT);
     saveT = setTimeout(function () { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Gagal nyimpen. Memori browser penuh?', 'alert'); } }, 200);
+    if (cloudOn()) cloudSchedule();
   }
 
   /* ===== engine: kalkulator ===== */
@@ -1964,15 +1978,16 @@ input[type=date].in{padding:0 10px}
       f.text().then(function (t) {
         var d = JSON.parse(t); if (!d || typeof d !== 'object' || !d.calc) throw 0;
         if (!confirmBox('Ganti semua data sekarang dengan isi backup?')) return;
-        localStorage.setItem(KEY, JSON.stringify(d)); load(); fillCalc(); renderAll(); toast('Backup dipulihkan'); closeSb();
+        localStorage.setItem(KEY, JSON.stringify(d)); load(); fillCalc(); save(); renderAll(); toast('Backup dipulihkan'); closeSb();
       }).catch(function () { toast('File backup gak valid', 'alert'); }).then(function () { e.target.value = ''; });
     });
     $('bkReset').addEventListener('click', function () {
-      if (!confirmBox('Hapus semua data di browser ini? Gak bisa dibalikin kalau belum backup.')) return;
-      S = JSON.parse(JSON.stringify(DEF)); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+      if (!confirmBox(cloudOn() ? 'Hapus semua data di akun lu? Gak bisa dibalikin kalau belum backup.' : 'Hapus semua data di browser ini? Gak bisa dibalikin kalau belum backup.')) return;
+      S = JSON.parse(JSON.stringify(DEF)); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} save();
       fillCalc(); renderAll(); toast('Semua data dihapus', 'trash'); closeSb();
     });
-    $('lockBtn').addEventListener('click', function () { try { localStorage.removeItem(GATE_KEY); } catch (e) {} location.reload(); });
+    $('lockBtn').addEventListener('click', function () { if (cloudOn()) { cloudLogout(); return; } try { localStorage.removeItem(GATE_KEY); } catch (e) {} location.reload(); });
+    if (cloudOn()) { $('lockLbl').textContent = 'Keluar' + (cloudUser && cloudUser.email ? ' (' + cloudUser.email + ')' : ''); }
     var rt;
     window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (view === 'dash' || view === 'trend') renderView(); }, 150); });
   }
@@ -2538,14 +2553,158 @@ input[type=date].in{padding:0 10px}
   function sha256(s) {
     return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (h) { return Array.prototype.map.call(new Uint8Array(h), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); });
   }
+  /* ===== AKUN & SINKRON (Supabase) ===== */
+  var sb = null, cloudUser = null, cloudPending = false, cloudT = null, cloudAt = null, cloudBusy = false;
+  function cloudOn() { return !!(SUPABASE_URL && SUPABASE_KEY); }
+  function stripState() { var c = JSON.parse(JSON.stringify(S)); if (c.meta) c.meta.token = null; return c; }
+  function hasLocalData(x) { return !!(x && ((x.camps && x.camps.length) || x.src || (x.tests && x.tests.length) || (x.ads && x.ads.list && x.ads.list.length))); }
+  function syncLabel(state, text) {
+    var el = $('syncInfo'); if (!el) return;
+    el.className = 'sync ' + state;
+    el.innerHTML = ic(state === 'err' ? 'alert' : state === 'busy' ? 'clock' : 'check') + '<span>' + esc(text) + '</span>';
+  }
+  function cloudSchedule() {
+    if (!sb || !cloudUser) return;
+    cloudPending = true; syncLabel('busy', 'Menyimpan...');
+    clearTimeout(cloudT); cloudT = setTimeout(cloudPush, 1500);
+  }
+  function cloudPush() {
+    if (!sb || !cloudUser) return;
+    if (cloudBusy) { clearTimeout(cloudT); cloudT = setTimeout(cloudPush, 800); return; }
+    cloudBusy = true; cloudPending = false;
+    var now = new Date().toISOString();
+    sb.from('app_state').upsert({ user_id: cloudUser.id, data: stripState(), updated_at: now }).then(function (r) {
+      cloudBusy = false;
+      if (r.error) { cloudPending = true; syncLabel('err', 'Gagal sinkron, dicoba lagi'); clearTimeout(cloudT); cloudT = setTimeout(cloudPush, 10000); return; }
+      cloudAt = now;
+      if (!cloudPending) syncLabel('ok', 'Tersimpan di akun · ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }));
+    });
+  }
+  function cloudPull(silent) {
+    return sb.from('app_state').select('data,updated_at').eq('user_id', cloudUser.id).maybeSingle().then(function (r) {
+      if (r.error) throw r.error;
+      return r.data;
+    });
+  }
+  function applyRemote(row) {
+    var keepTok = S && S.meta ? S.meta.token : null;
+    var d = row.data || {};
+    if (keepTok) { d.meta = d.meta || {}; d.meta.token = keepTok; }
+    try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
+    cloudAt = row.updated_at;
+  }
+  function gateShow(html) { $('gateBox').innerHTML = html; $('gate').classList.add('on'); }
+  function gateLogin(msg) {
+    gateShow('<div class="logo-mark">' + ic('logo') + '</div><h1>Masuk ke Boncos Fix Kit</h1><p>Pakai email yang lu pakai waktu beli. Kode masuk dikirim ke email itu, tanpa password.</p>' +
+      '<form id="gEmailF"><input class="in" id="gEmail" type="email" autocomplete="email" inputmode="email" placeholder="email@contoh.com"><button class="btn" style="width:100%;margin-top:12px" type="submit">Kirim kode masuk</button></form>' +
+      '<div class="err" id="gateErr">' + (msg || '') + '</div>' +
+      '<p class="small muted" style="margin:14px 0 0">Belum beli atau email-nya gak kebaca? <a href="https://wa.me/' + SUPPORT_WA + '" target="_blank" rel="noopener">Chat WhatsApp</a></p>');
+    var f = $('gEmailF');
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var email = ($('gEmail').value || '').trim().toLowerCase(), btn = f.querySelector('button');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { $('gateErr').textContent = 'Format email-nya belum bener.'; return; }
+      btn.disabled = true; btn.textContent = 'Ngecek email...'; $('gateErr').textContent = '';
+      sb.rpc('check_buyer', { p_email: email }).then(function (r) {
+        if (r.error) throw r.error;
+        if (!r.data) { btn.disabled = false; btn.textContent = 'Kirim kode masuk'; $('gateErr').textContent = 'Email ini belum terdaftar sebagai pembeli. Pastiin sama dengan email waktu checkout.'; return; }
+        btn.textContent = 'Ngirim kode...';
+        return sb.auth.signInWithOtp({ email: email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } }).then(function (o) {
+          if (o.error) throw o.error;
+          gateCode(email);
+        });
+      }).catch(function (err) {
+        btn.disabled = false; btn.textContent = 'Kirim kode masuk';
+        var m = String((err && err.message) || '');
+        $('gateErr').textContent = /seconds|rate|too many/i.test(m) ? 'Terlalu sering minta kode. Tunggu sebentar, lalu coba lagi.' : 'Gagal ngirim kode. Coba lagi sebentar. (' + m + ')';
+      });
+    });
+    setTimeout(function () { var i = $('gEmail'); if (i) i.focus(); }, 50);
+  }
+  function gateCode(email) {
+    gateShow('<div class="logo-mark">' + ic('logo') + '</div><h1>Cek email lu</h1><p>Kode masuk udah dikirim ke <b>' + esc(email) + '</b>. Masukin kodenya di sini, atau klik link di email itu. Gak ada di inbox? Cek folder Spam atau Promosi.</p>' +
+      '<form id="gCodeF"><input class="in" id="gCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Kode dari email" style="letter-spacing:.2em;font-weight:700"><button class="btn" style="width:100%;margin-top:12px" type="submit">Masuk</button></form>' +
+      '<div class="err" id="gateErr"></div><button class="link" id="gBack" type="button" style="margin-top:6px">Ganti email</button>');
+    $('gBack').addEventListener('click', function () { gateLogin(); });
+    var f = $('gCodeF');
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var code = ($('gCode').value || '').replace(/\D/g, ''), btn = f.querySelector('button');
+      if (code.length < 6) { $('gateErr').textContent = 'Kodenya belum lengkap.'; return; }
+      btn.disabled = true; btn.textContent = 'Ngecek kode...';
+      sb.auth.verifyOtp({ email: email, token: code, type: 'email' }).then(function (r) {
+        if (r.error) throw r.error;
+        afterLogin(r.data.session);
+      }).catch(function () { btn.disabled = false; btn.textContent = 'Masuk'; $('gateErr').textContent = 'Kodenya salah atau udah kedaluwarsa. Minta kode baru kalau perlu.'; });
+    });
+    setTimeout(function () { var i = $('gCode'); if (i) i.focus(); }, 50);
+  }
+  function gateBlocked(email) {
+    gateShow('<div class="logo-mark">' + ic('lock') + '</div><h1>Akses belum aktif</h1><p>Akun <b>' + esc(email || '') + '</b> belum terdaftar sebagai pembeli aktif. Kalau lu udah bayar, chat kami dan sertakan bukti pembeliannya.</p>' +
+      '<a class="btn" style="width:100%" href="https://wa.me/' + SUPPORT_WA + '" target="_blank" rel="noopener">Chat WhatsApp</a><button class="btn ghost" id="gOut" type="button" style="width:100%;margin-top:10px">Keluar</button>');
+    $('gOut').addEventListener('click', function () { sb.auth.signOut().then(function () { gateLogin(); }); });
+  }
+  function afterLogin(session) {
+    if (!session || !session.user) { gateLogin(); return; }
+    cloudUser = session.user;
+    gateShow('<div class="logo-mark">' + ic('logo') + '</div><h1>Nyiapin data lu...</h1><p>Sebentar ya.</p>');
+    sb.from('buyers').select('status').eq('email', (cloudUser.email || '').toLowerCase()).maybeSingle().then(function (r) {
+      if (r.error) throw r.error;
+      if (!r.data || r.data.status !== 'active') { gateBlocked(cloudUser.email); return; }
+      return cloudPull().then(function (row) {
+        var prev = null; try { prev = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+        var owner = localStorage.getItem(KEY + '_owner');
+        if (prev && owner && owner !== cloudUser.id) { prev = null; localStorage.removeItem(KEY); }
+        var upload = false;
+        if (row && row.data && hasLocalData(row.data)) applyRemote(row);
+        else if (hasLocalData(prev)) upload = true;
+        localStorage.setItem(KEY + '_owner', cloudUser.id);
+        $('gate').classList.remove('on');
+        start();
+        if (upload) { cloudPush(); toast('Data lama di browser ini dipindah ke akun lu'); }
+        else syncLabel('ok', 'Tersimpan di akun');
+      });
+    }).catch(function (err) {
+      gateShow('<div class="logo-mark">' + ic('alert') + '</div><h1>Gagal nyambung</h1><p>Server lagi gak bisa dihubungi. Cek koneksi internet, lalu coba lagi.</p><div class="err">' + esc((err && err.message) || '') + '</div><button class="btn" style="width:100%" type="button" onclick="location.reload()">Coba lagi</button>');
+    });
+  }
+  function cloudBoot() {
+    gateShow('<div class="logo-mark">' + ic('logo') + '</div><h1>Boncos Fix Kit</h1><p>Lagi nyambung...</p>');
+    var sc = document.createElement('script');
+    sc.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
+    sc.onload = function () {
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+      sb.auth.getSession().then(function (r) { if (r.data && r.data.session) afterLogin(r.data.session); else gateLogin(); });
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState !== 'visible' || !cloudUser || cloudPending || cloudBusy) return;
+        cloudPull().then(function (row) {
+          if (row && row.updated_at && cloudAt && row.updated_at > cloudAt && !cloudPending) {
+            applyRemote(row); load(); fillCalc(); renderAll(); toast('Data diperbarui dari perangkat lain', 'restore');
+          }
+        }).catch(function () {});
+      });
+    };
+    sc.onerror = function () { gateShow('<div class="logo-mark">' + ic('alert') + '</div><h1>Gagal memuat</h1><p>Komponen login gak kebuka. Cek koneksi internet, lalu muat ulang halaman.</p><button class="btn" style="width:100%" type="button" onclick="location.reload()">Muat ulang</button>'); };
+    document.head.appendChild(sc);
+  }
+  function cloudLogout() {
+    if (!confirmBox('Keluar dari akun di perangkat ini? Data lu tetap aman di akun.')) return;
+    var go2 = function () { try { localStorage.removeItem(KEY); localStorage.removeItem(KEY + '_owner'); } catch (e) {} location.hash = ''; location.reload(); };
+    if (cloudPending) { clearTimeout(cloudT); cloudPush(); setTimeout(function () { sb.auth.signOut().then(go2, go2); }, 1200); }
+    else sb.auth.signOut().then(go2, go2);
+  }
+
+  var started = false;
   function start() {
+    if (started) return; started = true;
     load(); fillCalc(); bind(); impBind(); labBind(); apiBind();
     renderShell();
     go((location.hash || '').replace('#', '') || 'dash');
   }
   var ok = false;
   try { ok = ACCESS_HASHES.indexOf(localStorage.getItem(GATE_KEY)) > -1; } catch (e) {}
-  if (ok) start();
+  if (cloudOn()) cloudBoot();
+  else if (ok) start();
   else {
     $('gate').classList.add('on');
     $('gateForm').addEventListener('submit', function (e) {
