@@ -457,7 +457,7 @@ input[type=date].in{padding:0 10px}
   </div>
   <div class="sb-foot">
     <div class="sb-nav"><button id="lockBtn" type="button"><svg class="i"><use href="#i-lock"/></svg>Kunci aplikasi</button></div>
-    <p>v3.2 &middot; @ejjaarf</p>
+    <p>v3.3 &middot; @ejjaarf</p>
   </div>
 </aside>
 <div class="scrim" id="scrim"></div>
@@ -593,6 +593,8 @@ input[type=date].in{padding:0 10px}
         <div class="stack">
           <div class="card">
             <div id="impS1">
+              <div class="seg" id="impMode" style="margin-bottom:16px;display:inline-flex"><button type="button" data-im="file" class="on"><svg class="i"><use href="#i-file"/></svg>Upload file</button><button type="button" data-im="api"><svg class="i"><use href="#i-shield"/></svg>Tarik dari Meta</button></div>
+              <div id="impFileBox">
               <label class="drop" id="dropZone">
                 <input type="file" id="impFile" accept=".csv,.xlsx,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
                 <div class="eic"><svg class="i"><use href="#i-upload"/></svg></div>
@@ -600,6 +602,8 @@ input[type=date].in{padding:0 10px}
                 <span>CSV atau XLSX hasil Export dari Ads Manager</span>
               </label>
               <div id="impErr" style="margin-top:12px"></div>
+              </div>
+              <div id="impApiBox" hidden></div>
             </div>
             <div id="impS2" hidden></div>
           </div>
@@ -611,7 +615,7 @@ input[type=date].in{padding:0 10px}
               <li><b>Pilih level dan tanggal</b><span>Paling lengkap di tab Ad: datanya kebaca per campaign sekaligus per creative. Atur rentang tanggal, misalnya 7 atau 14 hari terakhir.</span></li>
               <li><b>Cek kolomnya</b><span>Amount spent, impressions, link clicks, CPM, CTR, results, cost per result, frequency. Buat jualan tambahin purchase ROAS atau nilai konversi pembelian. Buat Bedah Funnel tambahin landing page views, adds to cart, dan checkouts initiated. Buat Lab Creative tambahin 3-second video plays dan ThruPlays.</span></li>
               <li><b>Pasang breakdown harian</b><span>Breakdown &rarr; By time &rarr; Day. Satu file ini ngisi semua halaman sekaligus.</span></li>
-              <li><b>Export tabel</b><span>Pilih format CSV atau Excel, terus upload di sini.</span></li>
+              <li><b>Export tabel</b><span>Pilih format CSV atau Excel, terus upload di sini. Atau pakai tab Tarik dari Meta kalau lu punya token API.</span></li>
             </ol>
           </div>
           <div class="card"><div class="card-h"><h3>Riwayat import</h3></div><div id="impHist"></div></div>
@@ -645,6 +649,12 @@ input[type=date].in{padding:0 10px}
           <li>Tahap dengan volume kecil (di bawah 50 klik atau 50 landing page view) gak dipakai buat nentuin titik bocor.</li>
           <li>Kalau tahap berikutnya lebih banyak dari tahap sebelumnya, misalnya pembelian lebih banyak dari checkout, itu tanda pixel bermasalah.</li>
           <li>Bagian &ldquo;Biar CPA tetap aman&rdquo; ngitung berapa persen klik yang harus jadi pembeli, dari CPC sekarang dan CPA maksimal di Kalkulator.</li></ul></div>
+        <div class="card" id="tokenGuide"><h3>Cara bikin token Meta</h3><ol>
+          <li><b>Buat coba-coba (kedaluwarsa sekitar 1 jam):</b> buka Graph API Explorer, pilih app lu, klik Generate Access Token, centang izin <b>ads_read</b>, lalu salin tokennya.</li>
+          <li><b>Biar tahan sekitar 60 hari:</b> tempel token tadi ke Access Token Debugger, lalu klik Extend Access Token.</li>
+          <li><b>Paling awet (disarankan):</b> di Business Settings, sambungin app lu ke bisnis. Bikin System User, kasih akses ke akun iklan (cukup lihat performa), lalu Generate new token. Pilih app lu, pilih masa berlaku <b>Never</b>, centang <b>ads_read</b>.</li>
+          <li>Jangan kasih token ke orang lain. Kalau bocor, cabut lewat Business Settings atau ganti password Facebook.</li>
+          <li>Nama menu di Meta bisa sedikit beda dari panduan ini, karena tampilannya sering berubah.</li></ol></div>
         <div class="card"><h3>Lab Creative</h3><ul>
           <li><b>Papan peringkat:</b> tiap creative dapat status menang, lanjut, pantau, matikan, atau data kurang, dari batas CPA di Kalkulator.</li>
           <li><b>Hook rate</b> = putar video 3 detik dibagi tayangan. <b>Hold rate</b> = ThruPlay dibagi putar 3 detik. Hook rate rendah artinya pembukanya lemah, hold rate rendah artinya isinya gak nahan.</li>
@@ -1943,7 +1953,7 @@ input[type=date].in{padding:0 10px}
     });
     // data
     $('bkExport').addEventListener('click', function () {
-      var blob = new Blob([JSON.stringify(S)], { type: 'application/json' });
+      var bk = JSON.parse(JSON.stringify(S)); if (bk.meta) { bk.meta.token = null; } var blob = new Blob([JSON.stringify(bk)], { type: 'application/json' });
       var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
       a.download = 'boncos-fix-kit-backup-' + new Date().toISOString().slice(0, 10) + '.json';
       document.body.appendChild(a); a.click(); a.remove(); toast('File backup diunduh', 'download'); closeSb();
@@ -2267,7 +2277,7 @@ input[type=date].in{padding:0 10px}
     var manual = S.camps.filter(function (c) { return c.src === 'manual'; }).length, room = Math.max(0, MAX_CAMPS - manual);
     var levels = [['campaign', 'Campaign'], ['adset', 'Ad set'], ['ad', 'Iklan']].filter(function (l) { return IMP.map[l[0]] != null; });
     var h = '<div class="fileinfo"><span class="lic">' + ic('file') + '</span><div style="flex:1;min-width:0"><b>' + esc(IMP.fname) + '</b><span>' + IMP.data.length + ' baris data' +
-      (Dall.total ? (function () { var AD = impAllDates(); return ' &middot; ' + AD.length + ' hari (' + esc(dRange(AD[0], AD[AD.length - 1])) + ')'; })() : '') + '</span></div><button class="btn ghost sm" id="impBack" type="button">Ganti file</button></div>';
+      (Dall.total ? (function () { var AD = impAllDates(); return ' &middot; ' + AD.length + ' hari (' + esc(dRange(AD[0], AD[AD.length - 1])) + ')'; })() : '') + '</span></div><button class="btn ghost sm" id="impBack" type="button">Kembali</button></div>';
     var warn = [];
     if (IMP.map.impr == null && IMP.map.cpm == null) warn.push('Kolom impressions dan CPM gak ada. Skor CPM gak bisa dihitung.');
     if (IMP.map.clicks == null && IMP.map.ctr == null) warn.push('Kolom link clicks dan CTR gak ada. Status campaign bakal tunggu data.');
@@ -2390,12 +2400,145 @@ input[type=date].in{padding:0 10px}
     });
   }
 
+  /* ===== TARIK DARI META (Graph API) ===== */
+  var GV = 'v26.0', metaToken = null, impMode = 'file', apiBusy = false;
+  function metaState() { S.meta = Object.assign({ remember: true, accounts: [], account: '', user: '', range: '7', since: '', until: '' }, S.meta || {}); return S.meta; }
+  function isoLocal(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function apiRange() {
+    var m = metaState(), now = new Date(), y = new Date(now); y.setDate(now.getDate() - 1);
+    if (m.range === 'custom' && m.since && m.until) return { since: m.since, until: m.until };
+    var n = +m.range || 7, s = new Date(now); s.setDate(now.getDate() - n);
+    return { since: isoLocal(s), until: isoLocal(y) };
+  }
+  function gget(path, params) {
+    var u = path.indexOf('https://') === 0 ? path : 'https://graph.facebook.com/' + GV + '/' + path + '?' + new URLSearchParams(Object.assign({ access_token: metaToken }, params || {})).toString();
+    return fetch(u).then(function (r) { return r.json(); }, function () { throw { network: true }; }).then(function (j) { if (j && j.error) throw j.error; return j; });
+  }
+  function apiErr(e) {
+    if (!e) return 'Gagal nyambung ke Meta.';
+    if (e.network) return 'Gak bisa nyambung ke Meta. Cek koneksi internet lu, atau coba lagi sebentar.';
+    var c = e.code, msg = String(e.message || '');
+    if (c === 190) return 'Token kedaluwarsa atau gak valid. Bikin token baru, lalu sambungin lagi.';
+    if (c === 10 || c === 200 || /permission/i.test(msg)) return 'Token ini gak punya izin baca akun iklan (ads_read), atau akun iklannya gak di-assign ke token ini.';
+    if (c === 4 || c === 17 || c === 613 || (c >= 80000 && c <= 80014)) return 'Kena batas request dari Meta. Tunggu beberapa menit, lalu coba lagi.';
+    if (/reduce the amount of data/i.test(msg)) return 'Datanya kebanyakan buat sekali tarik. Perpendek rentang tanggalnya.';
+    return 'Meta nolak request: ' + msg;
+  }
+  function pickAct(arr, types) {
+    if (!Array.isArray(arr)) return null;
+    for (var i = 0; i < types.length; i++) for (var j = 0; j < arr.length; j++) if (arr[j].action_type === types[i]) return parseFloat(arr[j].value) || 0;
+    return null;
+  }
+  var A_BUY = ['omni_purchase', 'purchase', 'offsite_conversion.fb_pixel_purchase', 'onsite_web_purchase'];
+  var A_LEAD = ['lead', 'onsite_conversion.lead_grouped', 'offsite_conversion.fb_pixel_lead'];
+  function apiToTable(rows) {
+    var out = rows.map(function (r) {
+      var acts = r.actions, isLead = /LEAD/i.test(r.objective || '');
+      return {
+        c: r.campaign_name || '', s: r.adset_name || '', a: r.ad_name || '', d: r.date_start || '', o: r.objective || '',
+        ind: isLead ? 'lead' : 'purchase', res: isLead ? pickAct(acts, A_LEAD) : pickAct(acts, A_BUY),
+        sp: r.spend, im: r.impressions, fr: r.frequency, cl: r.inline_link_clicks,
+        lpv: pickAct(acts, ['landing_page_view', 'omni_landing_page_view']),
+        atc: pickAct(acts, ['omni_add_to_cart', 'add_to_cart', 'offsite_conversion.fb_pixel_add_to_cart']),
+        ic: pickAct(acts, ['omni_initiated_checkout', 'initiate_checkout', 'offsite_conversion.fb_pixel_initiate_checkout']),
+        val: isLead ? null : pickAct(r.action_values, A_BUY),
+        v3: pickAct(acts, ['video_view']), th: pickAct(r.video_thruplay_watched_actions, ['video_view'])
+      };
+    });
+    var cols = [['c', 'Campaign name'], ['s', 'Ad set name'], ['a', 'Ad name'], ['d', 'Day'], ['o', 'Objective'], ['ind', 'Result indicator'], ['res', 'Results'], ['sp', 'Amount spent'], ['im', 'Impressions'], ['fr', 'Frequency'], ['cl', 'Link clicks'],
+      ['lpv', 'Landing page views'], ['atc', 'Adds to cart'], ['ic', 'Checkouts initiated'], ['val', 'Purchases conversion value'], ['v3', '3-second video plays'], ['th', 'ThruPlays']];
+    var optional = { lpv: 1, atc: 1, ic: 1, val: 1, v3: 1, th: 1 };
+    cols = cols.filter(function (c) { return !optional[c[0]] || out.some(function (x) { return x[c[0]] != null; }); });
+    var table = [cols.map(function (c) { return c[1]; })];
+    out.forEach(function (x) { table.push(cols.map(function (c) { var v = x[c[0]]; return v == null ? (c[0] === 'res' ? '0' : '') : String(v); })); });
+    return { rows: table, commaDec: false };
+  }
+  function renderApiBox() {
+    var box = $('impApiBox'), m = metaState();
+    if (!metaToken) {
+      box.innerHTML = '<label class="f"><span>Token akses Meta<small>Token dengan izin <b>ads_read</b>. Belum punya? Lihat <button class="link" data-go="guide" type="button">cara bikin token</button>.</small></span><input class="in" id="apiToken" type="password" autocomplete="off" placeholder="EAAB..."></label>' +
+        '<label class="f"><span>Simpan token</span><select class="in" id="apiRemember"><option value="1"' + (m.remember ? ' selected' : '') + '>Simpan di browser ini</option><option value="0"' + (!m.remember ? ' selected' : '') + '>Cuma buat sesi ini</option></select></label>' +
+        '<button class="btn" id="apiConnect" type="button">' + ic('shield') + 'Sambungkan</button>' +
+        '<div id="apiMsg" style="margin-top:12px"></div>' +
+        '<div class="note grey" style="margin-top:12px">' + ic('lock') + '<span>Token cuma disimpan di browser lu dan cuma dikirim ke Meta, gak ke server lain. Pakai token yang izinnya cuma ads_read, jadi aplikasi ini cuma bisa baca data, gak bisa ngubah iklan.</span></div>';
+      return;
+    }
+    var r = apiRange(), acc = m.accounts.filter(function (a) { return a.id === m.account; })[0];
+    box.innerHTML = '<div class="fileinfo"><span class="lic">' + ic('check') + '</span><div style="flex:1;min-width:0"><b>Tersambung' + (m.user ? ' sebagai ' + esc(m.user) : '') + '</b><span>' + m.accounts.length + ' akun iklan bisa dibaca</span></div><button class="btn ghost sm" id="apiLogout" type="button">Ganti token</button></div>' +
+      '<div class="fg" style="margin-top:16px"><label class="f full"><span>Akun iklan</span><select class="in" id="apiAcc">' + m.accounts.map(function (a) { return '<option value="' + esc(a.id) + '"' + (a.id === m.account ? ' selected' : '') + '>' + esc(a.name) + ' (' + esc(a.account_id) + ')' + (a.account_status !== 1 ? ' · nonaktif' : '') + '</option>'; }).join('') + '</select></label>' +
+      '<label class="f full"><span>Rentang tanggal</span><div class="seg" id="apiRange">' + [['7', '7 hari'], ['14', '14 hari'], ['30', '30 hari'], ['custom', 'Pilih tanggal']].map(function (x) { return '<button type="button" data-rg="' + x[0] + '" class="' + (m.range === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div></label>' +
+      (m.range === 'custom' ? '<label class="f"><span>Dari</span><input class="in" type="date" id="apiSince" value="' + esc(m.since || r.since) + '"></label><label class="f"><span>Sampai</span><input class="in" type="date" id="apiUntil" value="' + esc(m.until || r.until) + '"></label>' : '') +
+      '</div><p class="small muted" style="margin:-4px 0 14px">Ditarik per iklan per hari, ' + esc(dRange(r.since, r.until)) + '. Hari ini gak ikut karena datanya belum lengkap.</p>' +
+      (acc && acc.currency && acc.currency !== 'IDR' ? '<div class="note amber" style="margin-bottom:12px">' + ic('alert') + '<span>Akun ini pakai mata uang ' + esc(acc.currency) + '. Angkanya tetap ditampilkan pakai format Rupiah, jadi samain juga mata uang di Kalkulator.</span></div>' : '') +
+      '<button class="btn" id="apiPull" type="button"' + (apiBusy ? ' disabled' : '') + '>' + ic('download') + 'Tarik data</button><div id="apiMsg" style="margin-top:12px"></div>';
+  }
+  function apiMsg(tone, icon, text) { var el = $('apiMsg'); if (el) el.innerHTML = '<div class="note ' + tone + '">' + ic(icon) + '<span>' + text + '</span></div>'; }
+  function apiConnect(tok) {
+    metaToken = tok; apiMsg('grey', 'clock', 'Ngecek token...');
+    gget('me', { fields: 'id,name' }).then(function (me) {
+      return gget('me/adaccounts', { fields: 'name,account_id,currency,account_status', limit: 200 }).then(function (ac) {
+        var m = metaState(); m.user = me.name || ''; m.accounts = (ac.data || []).map(function (a) { return { id: a.id, name: a.name, account_id: a.account_id, currency: a.currency, account_status: a.account_status }; });
+        if (!m.accounts.length) { metaToken = null; apiMsg('amber', 'alert', 'Token valid, tapi gak ada akun iklan yang bisa dibaca. Pastiin akun iklannya di-assign ke token ini.'); return; }
+        if (!m.accounts.some(function (a) { return a.id === m.account; })) m.account = (m.accounts.filter(function (a) { return a.account_status === 1; })[0] || m.accounts[0]).id;
+        m.token = m.remember ? tok : null; save(); renderApiBox();
+      });
+    }).catch(function (e) { metaToken = null; apiMsg('red', 'alert', esc(apiErr(e))); });
+  }
+  function apiPull() {
+    var m = metaState(), r = apiRange();
+    if (r.since > r.until) { apiMsg('amber', 'alert', 'Tanggal mulai harus sebelum tanggal akhir.'); return; }
+    var acc = m.accounts.filter(function (a) { return a.id === m.account; })[0]; if (!acc) return;
+    apiBusy = true; renderApiBox(); apiMsg('grey', 'clock', 'Narik data dari Meta...');
+    var all = [], pages = 0;
+    function step(url) {
+      return gget(url, url.indexOf('https://') === 0 ? null : {
+        level: 'ad', time_increment: 1, limit: 500, time_range: JSON.stringify({ since: r.since, until: r.until }),
+        fields: 'campaign_name,adset_name,ad_name,objective,date_start,spend,impressions,frequency,inline_link_clicks,actions,action_values,video_thruplay_watched_actions'
+      }).then(function (j) {
+        all = all.concat(j.data || []); pages++;
+        apiMsg('grey', 'clock', 'Narik data dari Meta... ' + int(all.length) + ' baris');
+        if (j.paging && j.paging.next && pages < 40) return step(j.paging.next);
+      });
+    }
+    step(acc.id + '/insights').then(function () {
+      apiBusy = false;
+      if (!all.length) { renderApiBox(); apiMsg('amber', 'info', 'Gak ada data iklan di rentang tanggal ini.'); return; }
+      impLoad(apiToTable(all), 'Meta API · ' + acc.name + ' · ' + dRange(r.since, r.until));
+      $('impErr').innerHTML = ''; impRender();
+    }).catch(function (e) { apiBusy = false; renderApiBox(); apiMsg('red', 'alert', esc(apiErr(e))); });
+  }
+  function setImpMode(mo) {
+    impMode = mo;
+    Array.prototype.forEach.call(document.querySelectorAll('#impMode [data-im]'), function (b) { b.classList.toggle('on', b.dataset.im === mo); });
+    $('impFileBox').hidden = mo !== 'file'; $('impApiBox').hidden = mo !== 'api';
+    if (mo === 'api') renderApiBox();
+  }
+  function apiBind() {
+    var m = metaState(); if (m.token) metaToken = m.token;
+    $('impMode').addEventListener('click', function (e) { var b = e.target.closest('[data-im]'); if (b) setImpMode(b.dataset.im); });
+    var box = $('impApiBox');
+    box.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t.closest('#apiConnect')) { var v = ($('apiToken').value || '').trim(); if (!v) { apiMsg('amber', 'alert', 'Tempel token dulu.'); return; } metaState().remember = $('apiRemember').value === '1'; apiConnect(v); return; }
+      if (t.closest('#apiLogout')) { metaToken = null; var mm = metaState(); mm.token = null; mm.accounts = []; save(); renderApiBox(); return; }
+      if (t.closest('#apiPull')) { apiPull(); return; }
+      var rg = t.closest('[data-rg]'); if (rg) { metaState().range = rg.dataset.rg; save(); renderApiBox(); }
+    });
+    box.addEventListener('change', function (e) {
+      var t = e.target, mm = metaState();
+      if (t.id === 'apiAcc') { mm.account = t.value; save(); renderApiBox(); }
+      else if (t.id === 'apiSince') { mm.since = t.value; save(); }
+      else if (t.id === 'apiUntil') { mm.until = t.value; save(); }
+    });
+    box.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'apiToken') { e.preventDefault(); $('apiConnect').click(); } });
+  }
+
   /* ===== gate ===== */
   function sha256(s) {
     return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (h) { return Array.prototype.map.call(new Uint8Array(h), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); });
   }
   function start() {
-    load(); fillCalc(); bind(); impBind(); labBind();
+    load(); fillCalc(); bind(); impBind(); labBind(); apiBind();
     renderShell();
     go((location.hash || '').replace('#', '') || 'dash');
   }
