@@ -1380,7 +1380,7 @@ input[type=date].in{padding:0 10px}
         not_configured: 'Fitur AI lagi belum aktif. Coba lagi nanti.',
         not_buyer: 'Akun ini belum terdaftar sebagai pembeli aktif.',
         auth: 'Sesi login lu udah habis. Keluar lalu masuk lagi.'
-      }[code] || 'Gagal minta penjelasan. Coba lagi sebentar.';
+      }[code] || ('Gagal minta penjelasan. Coba lagi sebentar.' + (extra && (extra.type || extra.status) ? ' (kode: ' + (extra.type || extra.status) + ')' : ''));
       done({ err: msg, sig: sig });
     }
     sb.functions.invoke('ai-explain', { body: { data: data } }).then(function (res) {
