@@ -266,6 +266,10 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
 #gate .err{color:var(--red);font-size:13px;margin-top:10px;min-height:18px}
 #gate a{color:var(--pri);font-weight:700}
 #gate a.btn{color:#fff}
+#gate .gnote{background:#fff8e6;border:1px solid #f3dca0;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.5;color:#5c4a12;margin:0 0 16px;text-align:left}
+#gate .gnote b{color:#3d3108}
+#gate .resend{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px}
+#gate .link:disabled{color:var(--muted);cursor:default;text-decoration:none}
 .sync{display:none;align-items:center;gap:8px;font-size:12px;color:var(--muted);padding:0 12px 10px}
 .sync.ok,.sync.busy,.sync.err{display:flex}
 .sync svg.i{width:14px;height:14px}
@@ -2622,10 +2626,34 @@ input[type=date].in{padding:0 10px}
     setTimeout(function () { var i = $('gEmail'); if (i) i.focus(); }, 50);
   }
   function gateCode(email) {
-    gateShow('<div class="logo-mark">' + ic('logo') + '</div><h1>Cek email lu</h1><p>Kode masuk udah dikirim ke <b>' + esc(email) + '</b>. Masukin kodenya di sini, atau klik link di email itu. Gak ada di inbox? Cek folder Spam atau Promosi.</p>' +
+    gateShow('<div class="logo-mark">' + ic('logo') + '</div><h1>Cek email lu</h1><p>Kode masuk udah dikirim ke <b>' + esc(email) + '</b>. Masukin kodenya di sini, atau klik link di email itu.</p>' +
+      '<div class="gnote"><b>Belum masuk dalam 1–2 menit?</b> Cek folder <b>Spam</b> atau <b>Promosi</b>. Emailnya dari <b>ejjaarf.com</b>. Kalau ketemu di Spam, tandai "Bukan spam" biar kode berikutnya langsung masuk inbox.</div>' +
       '<form id="gCodeF"><input class="in" id="gCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Kode dari email" style="letter-spacing:.2em;font-weight:700"><button class="btn" style="width:100%;margin-top:12px" type="submit">Masuk</button></form>' +
-      '<div class="err" id="gateErr"></div><button class="link" id="gBack" type="button" style="margin-top:6px">Ganti email</button>');
+      '<div class="err" id="gateErr"></div><div class="resend"><button class="link" id="gBack" type="button">Ganti email</button><button class="link" id="gResend" type="button" disabled>Kirim ulang kode</button></div>' +
+      '<p class="small muted" style="margin:14px 0 0">Udah cek Spam tapi tetap gak ada? <a href="https://wa.me/' + SUPPORT_WA + '" target="_blank" rel="noopener">Chat WhatsApp</a></p>');
     $('gBack').addEventListener('click', function () { gateLogin(); });
+    var rs = $('gResend'), left = 60, tick;
+    function countdown() {
+      clearInterval(tick); left = 60; rs.disabled = true; rs.textContent = 'Kirim ulang (60)';
+      tick = setInterval(function () {
+        if (!document.body.contains(rs)) return clearInterval(tick);
+        left--; if (left <= 0) { clearInterval(tick); rs.disabled = false; rs.textContent = 'Kirim ulang kode'; }
+        else rs.textContent = 'Kirim ulang (' + left + ')';
+      }, 1000);
+    }
+    countdown();
+    rs.addEventListener('click', function () {
+      rs.disabled = true; rs.textContent = 'Ngirim...'; $('gateErr').textContent = '';
+      sb.auth.signInWithOtp({ email: email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } }).then(function (o) {
+        if (o.error) throw o.error;
+        $('gateErr').style.color = 'var(--green,#1a8f5a)'; $('gateErr').textContent = 'Kode baru udah dikirim. Pakai kode yang paling baru.';
+        countdown();
+      }).catch(function (err) {
+        var m = String((err && err.message) || '');
+        $('gateErr').style.color = ''; $('gateErr').textContent = /seconds|rate|too many/i.test(m) ? 'Terlalu sering minta kode. Tunggu sebentar, lalu coba lagi.' : 'Gagal ngirim ulang. Coba lagi sebentar.';
+        countdown();
+      });
+    });
     var f = $('gCodeF');
     f.addEventListener('submit', function (e) {
       e.preventDefault();
