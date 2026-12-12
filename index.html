@@ -720,6 +720,8 @@ input[type=date].in{padding:0 10px}
   var SUPABASE_URL = 'https://ggjdalczfltnloqioebd.supabase.co';
   var SUPABASE_KEY = 'sb_publishable_3359YHAEaytIpUMFvw2z7g_OBKsm25s';
   var SUPPORT_WA = '6287785845911';
+  /* Fitur AI "Jelasin ke gue". Ganti ke true kalau saldo API Claude udah diisi. */
+  var AI_ENABLED = false;
   var KEY = 'bfk_app_v3', OLD_KEY = 'bfk_app_v2', GATE_KEY = 'bfk_access_v2';
   var MAX_CAMPS = 50, MAX_DAYS = 60;
   var PRI = '#3d6bf0';
@@ -1303,7 +1305,7 @@ input[type=date].in{padding:0 10px}
   }
   /* ===== AI: jelasin ke gue ===== */
   var aiRes = {}, aiLeft = null;
-  function aiOk() { return cloudOn() && !!sb && !!cloudUser; }
+  function aiOk() { return AI_ENABLED && cloudOn() && !!sb && !!cloudUser; }
   function aiData(c) {
     var K = calc(), a = audit(c, K), s = ST[a.status] || ST['TUNGGU DATA'], lead = c.type === 'lead', m = c.m || {};
     var o = {}, put = function (obj, k, v) { if (v !== null && v !== undefined && v !== '–' && v !== '') obj[k] = v; };
