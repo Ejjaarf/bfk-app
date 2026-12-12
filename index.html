@@ -474,6 +474,10 @@ input[type=date].in{padding:0 10px}
     <button data-v="import" type="button"><svg class="i"><use href="#i-upload"/></svg>Import Data</button>
     <button data-v="guide" type="button"><svg class="i"><use href="#i-book"/></svg>Panduan</button>
   </nav>
+  <div class="sb-group" id="bonusGrp" style="display:none">Bonus</div>
+  <div class="sb-nav" id="bonusNav" style="display:none">
+    <button id="bonusBtn" type="button"><svg class="i"><use href="#i-book"/></svg>Framework Testing</button>
+  </div>
   <div class="sb-group">Data lu</div>
   <div class="sb-nav">
     <button id="bkExport" type="button"><svg class="i"><use href="#i-download"/></svg>Backup data</button>
@@ -483,7 +487,7 @@ input[type=date].in{padding:0 10px}
   <div class="sb-foot">
     <div class="sync" id="syncInfo"></div>
     <div class="sb-nav"><button id="lockBtn" type="button"><svg class="i"><use href="#i-lock"/></svg><span id="lockLbl">Kunci aplikasi</span></button></div>
-    <p>v4.1 &middot; @ejjaarf</p>
+    <p>v4.2 &middot; @ejjaarf</p>
   </div>
 </aside>
 <div class="scrim" id="scrim"></div>
@@ -2082,6 +2086,7 @@ input[type=date].in{padding:0 10px}
       });
     });
     // data
+    $('bonusBtn').addEventListener('click', function () { bonusDownload(); });
     $('bkExport').addEventListener('click', function () {
       var bk = JSON.parse(JSON.stringify(S)); if (bk.meta) { bk.meta.token = null; } var blob = new Blob([JSON.stringify(bk)], { type: 'application/json' });
       var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
@@ -2784,6 +2789,24 @@ input[type=date].in{padding:0 10px}
       '<a class="btn" style="width:100%" href="https://wa.me/' + SUPPORT_WA + '" target="_blank" rel="noopener">Chat WhatsApp</a><button class="btn ghost" id="gOut" type="button" style="width:100%;margin-top:10px">Keluar</button>');
     $('gOut').addEventListener('click', function () { sb.auth.signOut().then(function () { gateLogin(); }); });
   }
+  /* ===== bonus (cuma buat pembeli yang dapat kuota) ===== */
+  function bonusCheck() {
+    if (!sb || !cloudUser) return;
+    sb.functions.invoke('bonus', { body: { mode: 'check' } }).then(function (r) {
+      var on = !!(r && r.data && r.data.eligible);
+      $('bonusGrp').style.display = on ? '' : 'none';
+      $('bonusNav').style.display = on ? '' : 'none';
+    }).catch(function () {});
+  }
+  function bonusDownload() {
+    if (!sb || !cloudUser) return;
+    var b = $('bonusBtn'); b.disabled = true;
+    sb.functions.invoke('bonus', { body: { mode: 'download' } }).then(function (r) {
+      b.disabled = false;
+      if (r && r.data && r.data.url) { location.href = r.data.url; toast('Download bonus dimulai', 'download'); }
+      else toast('Bonus belum bisa diunduh. Coba lagi nanti atau chat kami.', 'alert');
+    }).catch(function () { b.disabled = false; toast('Gagal nyambung. Coba lagi sebentar.', 'alert'); });
+  }
   function afterLogin(session) {
     if (!session || !session.user) { gateLogin(); return; }
     cloudUser = session.user;
@@ -2801,6 +2824,7 @@ input[type=date].in{padding:0 10px}
         localStorage.setItem(KEY + '_owner', cloudUser.id);
         $('gate').classList.remove('on');
         start();
+        bonusCheck();
         if (upload) { cloudPush(); toast('Data lama di browser ini dipindah ke akun lu'); }
         else syncLabel('ok', 'Tersimpan di akun');
       });
