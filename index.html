@@ -47,6 +47,14 @@ svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .top{position:sticky;top:0;z-index:30;background:rgba(244,246,251,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;gap:14px;padding:18px 32px}
 .top h1{font-size:21px}
 .top p{color:var(--muted);font-size:13.5px;margin-top:1px}
+.top .ttl{display:flex;align-items:center;gap:8px;min-width:0}
+.top .ttl h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.name-btn{border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer;padding:4px 6px;border-radius:8px;white-space:nowrap}
+.name-btn:hover{color:var(--pri);background:var(--pri-50)}
+.name-f{display:flex;gap:8px;align-items:center}
+.name-f .in{height:36px;width:200px;max-width:46vw}
+.name-f .btn{height:36px;padding:0 14px}
+@media (max-width:640px){.top .ttl{flex:1}.name-f{flex:1;min-width:0;gap:6px}.name-f .in{flex:1;min-width:0;width:auto}.top .name-f .btn{width:auto;padding:0 10px;flex:none}.name-f .name-btn{padding:4px 2px}}
 .top-r{margin-left:auto;display:flex;align-items:center;gap:10px}
 .src{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 14px 6px 7px;max-width:330px;cursor:pointer}
 .src .ic{width:32px;height:32px;border-radius:9px;background:var(--green-50);color:var(--green);display:grid;place-items:center;flex:none}
@@ -489,7 +497,7 @@ input[type=date].in{padding:0 10px}
   <div class="sb-foot">
     <div class="sync" id="syncInfo"></div>
     <div class="sb-nav"><button id="lockBtn" type="button"><svg class="i"><use href="#i-lock"/></svg><span id="lockLbl">Kunci aplikasi</span></button></div>
-    <p><span id="appVer">v4.5</span> &middot; @ejjaarf</p>
+    <p><span id="appVer">v4.6</span> &middot; @ejjaarf</p>
   </div>
 </aside>
 <div class="scrim" id="scrim"></div>
@@ -498,7 +506,7 @@ input[type=date].in{padding:0 10px}
 <div class="main">
   <header class="top">
     <button class="icon-btn mob" id="menuBtn" type="button" aria-label="Menu"><svg class="i"><use href="#i-menu"/></svg></button>
-    <div><h1 id="pageTitle">Dashboard</h1><p id="pageSub"></p></div>
+    <div style="min-width:0;flex:1"><div class="ttl" id="pageTtl"><h1 id="pageTitle">Dashboard</h1><button class="name-btn" id="nameBtn" type="button" hidden></button></div><p id="pageSub"></p></div>
     <div class="top-r">
       <div class="src" id="srcBadge" data-go="import"></div>
       <button class="btn" data-go="import" type="button"><svg class="i"><use href="#i-upload"/></svg><span class="lbl">Import data</span></button>
@@ -735,6 +743,39 @@ input[type=date].in{padding:0 10px}
     var v = (document.getElementById('appVer') || {}).textContent || '';
     var t = 'Halo Ejja, saya pengguna Boncos Fix Kit (' + v + ').\n\nFitur: ' + fitur + (err ? '\nPesan error: ' + err : '') + '\nYang saya lakukan: \n\n(screenshot saya lampirkan)';
     return 'https://wa.me/' + SUPPORT_WA + '?text=' + encodeURIComponent(t);
+  }
+  // nama panggilan: yang diatur sendiri di aplikasi, kalau gak ada pakai nama dari order Scalev (kata pertama)
+  var cloudName = '';
+  var HONOR = { bpk: 1, bapak: 1, pak: 1, ibu: 1, bu: 1, kak: 1, mas: 1, mbak: 1, mba: 1, sdr: 1, sdri: 1, mr: 1, mrs: 1, ms: 1, dr: 1, drg: 1, h: 1, hj: 1 };
+  function nickName() {
+    var own = S && S.profile && S.profile.name;
+    if (own) return String(own).trim().slice(0, 30);
+    var w = String(cloudName || '').replace(/[^\p{L}\p{N}\s'.-]/gu, ' ').split(/\s+/).filter(Boolean);
+    while (w.length > 1 && HONOR[w[0].toLowerCase().replace(/\.$/, '')]) w.shift();
+    if (!w.length) return '';
+    var n = w[0].replace(/\.$/, '');
+    return (n.charAt(0).toUpperCase() + n.slice(1).toLowerCase()).slice(0, 30);
+  }
+  function dashTitle() {
+    var b = $('nameBtn'); if (!b) return;
+    if (view !== 'dash') { b.hidden = true; return; }
+    var n = nickName();
+    $('pageTitle').textContent = n ? 'Halo, ' + n : 'Dashboard';
+    b.hidden = false; b.textContent = n ? 'Ganti panggilan' : 'Atur nama panggilan';
+  }
+  function nameEdit() {
+    var box = $('pageTtl'), cur = nickName();
+    box.innerHTML = '<form class="name-f" id="nameF"><input class="in" id="nameIn" maxlength="30" placeholder="Mau dipanggil apa?" value="' + esc(cur) + '"><button class="btn" type="submit">Simpan</button><button class="name-btn" id="nameX" type="button">Batal</button></form>';
+    var i = $('nameIn'); i.focus(); i.select();
+    function done() { box.innerHTML = '<h1 id="pageTitle"></h1><button class="name-btn" id="nameBtn" type="button" hidden></button>'; dashTitle(); }
+    $('nameF').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = i.value.replace(/\s+/g, ' ').trim().slice(0, 30);
+      S.profile = S.profile || {};
+      if (v) S.profile.name = v; else delete S.profile.name;
+      save(); done(); toast(v ? 'Oke, ' + v + '.' : 'Pakai nama dari pembelian lagi');
+    });
+    $('nameX').addEventListener('click', done);
   }
   function waNote(fitur, err) { return ' <a class="wa-link" href="' + esc(waHelp(fitur, err)) + '" target="_blank" rel="noopener">Masih gagal? Chat WhatsApp</a>'; }
   /* Fitur AI "Jelasin ke gue". Ganti ke true kalau saldo API Claude udah diisi. */
@@ -1124,6 +1165,7 @@ input[type=date].in{padding:0 10px}
     Array.prototype.forEach.call(document.querySelectorAll('#nav button'), function (b) { b.classList.toggle('on', b.dataset.v === v); });
     Array.prototype.forEach.call(document.querySelectorAll('.view'), function (s) { s.classList.toggle('on', s.id === 'v-' + v); });
     $('pageTitle').textContent = VIEWS[v][0]; $('pageSub').textContent = VIEWS[v][1];
+    dashTitle();
     closeSb();
     try { history.replaceState(null, '', '#' + v); } catch (e) {}
     renderView();
@@ -2099,6 +2141,7 @@ input[type=date].in{padding:0 10px}
     });
     // funnel
     var gw = $('guideWa'); if (gw) gw.href = waHelp('(tulis fitur yang bikin bingung)');
+    $('pageTtl').parentNode.addEventListener('click', function (e) { if (e.target.closest('#nameBtn')) nameEdit(); });
     $('fnCamp').addEventListener('change', function (e) { fnCamp = e.target.value; renderFunnel(); });
     $('fnTable').addEventListener('click', function (e) { var r = e.target.closest('[data-fn]'); if (r) { fnCamp = r.dataset.fn; renderFunnel(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
     $('fnTargets').addEventListener('input', function (e) {
@@ -2856,9 +2899,10 @@ input[type=date].in{padding:0 10px}
     if (!session || !session.user) { gateLogin(); return; }
     cloudUser = session.user;
     gateShow('<div class="logo-mark">' + ic('logo') + '</div><h1>Nyiapin data lu...</h1><p>Sebentar ya.</p>');
-    sb.from('buyers').select('status').eq('email', (cloudUser.email || '').toLowerCase()).maybeSingle().then(function (r) {
+    sb.from('buyers').select('status,name').eq('email', (cloudUser.email || '').toLowerCase()).maybeSingle().then(function (r) {
       if (r.error) throw r.error;
       if (!r.data || r.data.status !== 'active') { gateBlocked(cloudUser.email); return; }
+      cloudName = r.data.name || '';
       return cloudPull().then(function (row) {
         var prev = null; try { prev = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
         var owner = localStorage.getItem(KEY + '_owner');
