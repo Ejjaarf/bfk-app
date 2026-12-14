@@ -306,6 +306,14 @@ details.more summary{cursor:pointer;font-weight:700;font-size:13.5px}
 .sync.ok,.sync.busy,.sync.err{display:flex}
 .sync svg.i{width:14px;height:14px}
 .sync.ok svg{color:var(--green)}.sync.err{color:var(--red)}
+.demo-bar{position:fixed;right:20px;bottom:20px;z-index:150;display:flex;align-items:center;gap:16px;max-width:560px;background:var(--navy);color:#fff;border-radius:16px;padding:14px 14px 14px 18px;box-shadow:0 14px 40px rgba(12,21,56,.35)}
+.demo-bar b{display:block;font-size:14px}
+.demo-bar span{display:block;font-size:12.5px;color:#b8c2e6;line-height:1.4;margin-top:2px}
+.demo-bar .btn{flex:none;white-space:nowrap}
+body.demo [data-v="import"],body.demo [data-go="import"],body.demo .sb-group,body.demo #bkExport,body.demo #bkImport,body.demo #bkReset,body.demo #lockBtn,body.demo #nameBtn,body.demo .top-r [data-go="import"]{display:none!important}
+body.demo .toast{bottom:104px}
+body.demo .main{padding-bottom:110px}
+@media(max-width:760px){.demo-bar{left:10px;right:10px;bottom:10px;padding:12px;gap:10px}.demo-bar span{display:none}.demo-bar .btn{padding:0 12px;font-size:13px}body.demo .toast{bottom:84px}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 16px;border-radius:11px;font-size:13.5px;z-index:200;opacity:0;transition:opacity .2s;pointer-events:none;display:flex;gap:8px;align-items:center;max-width:calc(100% - 32px)}
 .toast.on{opacity:1}
 .fn-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
@@ -505,7 +513,7 @@ input[type=date].in{padding:0 10px}
   <div class="sb-foot">
     <div class="sync" id="syncInfo"></div>
     <div class="sb-nav"><button id="lockBtn" type="button"><svg class="i"><use href="#i-lock"/></svg><span id="lockLbl">Kunci aplikasi</span></button></div>
-    <p><span id="appVer">v4.7</span> &middot; @ejjaarf</p>
+    <p><span id="appVer">v4.8</span> &middot; @ejjaarf</p>
   </div>
 </aside>
 <div class="scrim" id="scrim"></div>
@@ -790,6 +798,10 @@ input[type=date].in{padding:0 10px}
   /* Fitur AI "Jelasin ke gue". Ganti ke true kalau saldo API Claude udah diisi. */
   var AI_ENABLED = false;
   var KEY = 'bfk_app_v3', OLD_KEY = 'bfk_app_v2', GATE_KEY = 'bfk_access_v2';
+  /* Mode demo: app.ejjaarf.com/?demo. Tanpa login, data contoh, gak disimpan, import dan sinkron dimatiin. */
+  var DEMO = /[?&]demo(=|&|$)/.test(location.search);
+  var DEMO_LP = 'https://www.ejjaarf.com/bfk-v4';
+  var DEMO_STATE = {"calc":{"mode":"sales","harga":150000,"var":0,"ops":0,"profit":60},"camps":[{"id":"imxnxfk9s","src":"import","name":"Video Demo Produk","objective":"Sales","type":"sales","budget":"","spend":"945.501","cpm":"29.000","ctr":"1,84","cpa":"52.528","roas":"2,86","m":{"impr":32604,"clicks":600,"conv":18,"value":2700000,"lpv":467,"atc":46,"ic":28}},{"id":"imxnxfk9t","src":"import","name":"Konten Testimoni","objective":"Sales","type":"sales","budget":"","spend":"672.001","cpm":"31.997","ctr":"1,90","cpa":"48.000","roas":"3,12","m":{"impr":21002,"clicks":398,"conv":14,"value":2100000,"lpv":312,"atc":37,"ic":23}},{"id":"imxnxfk9u","src":"import","name":"Konten Edukasi","objective":"Sales","type":"sales","budget":"","spend":"380.000","cpm":"29.921","ctr":"2,10","cpa":"190.000","roas":"0,79","m":{"impr":12700,"clicks":267,"conv":2,"value":300000,"lpv":214,"atc":62,"ic":40}},{"id":"imxnxfk9v","src":"import","name":"Promo Akhir Tahun","objective":"Sales","type":"sales","budget":"","spend":"152.000","cpm":"33.997","ctr":"0,87","cpa":"","roas":"0,00","m":{"impr":4471,"clicks":39,"conv":0,"value":0,"lpv":32,"atc":4,"ic":0}},{"id":"imxnxfk9w","src":"import","name":"Retarget Keranjang","objective":"Sales","type":"sales","budget":"","spend":"45.000","cpm":"41.021","ctr":"1,64","cpa":"","roas":"0,00","m":{"impr":1097,"clicks":18,"conv":0,"value":0,"lpv":14,"atc":0,"ic":0}}],"daily":{"dates":["2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12"],"total":[{"spend":333619,"impr":11281,"clicks":195,"conv":7,"value":1050000,"freq":1.4},{"spend":306792,"impr":9881,"clicks":190,"conv":1,"value":150000,"freq":1.55},{"spend":299652,"impr":9437,"clicks":174,"conv":8,"value":1200000,"freq":1.32},{"spend":307132,"impr":9682,"clicks":179,"conv":1,"value":150000,"freq":1.54},{"spend":327059,"impr":10681,"clicks":202,"conv":7,"value":1050000,"freq":1.29},{"spend":342519,"impr":11439,"clicks":199,"conv":7,"value":1050000,"freq":1.48},{"spend":277729,"impr":9473,"clicks":183,"conv":3,"value":450000,"freq":1.39}],"by":{"Promo Akhir Tahun":[{"spend":20666,"impr":608,"clicks":6,"conv":0,"value":0,"freq":1.23},{"spend":23494,"impr":691,"clicks":6,"conv":0,"value":0,"freq":1.6},{"spend":21885,"impr":644,"clicks":5,"conv":0,"value":0,"freq":1.52},{"spend":24045,"impr":707,"clicks":6,"conv":0,"value":0,"freq":1.42},{"spend":24247,"impr":713,"clicks":6,"conv":0,"value":0,"freq":1.42},{"spend":19074,"impr":561,"clicks":5,"conv":0,"value":0,"freq":1.36},{"spend":18589,"impr":547,"clicks":5,"conv":0,"value":0,"freq":1.44}],"Retarget Keranjang":[{"spend":5437,"impr":133,"clicks":2,"conv":0,"value":0,"freq":1.54},{"spend":7265,"impr":177,"clicks":3,"conv":0,"value":0,"freq":1.56},{"spend":6825,"impr":166,"clicks":3,"conv":0,"value":0,"freq":1.5},{"spend":6062,"impr":148,"clicks":2,"conv":0,"value":0,"freq":1.57},{"spend":5350,"impr":130,"clicks":2,"conv":0,"value":0,"freq":1.15},{"spend":7548,"impr":184,"clicks":3,"conv":0,"value":0,"freq":1.21},{"spend":6513,"impr":159,"clicks":3,"conv":0,"value":0,"freq":1.32}],"Konten Testimoni":[{"spend":101787,"impr":3181,"clicks":56,"conv":2,"value":300000,"freq":1.53},{"spend":89170,"impr":2787,"clicks":57,"conv":0,"value":0,"freq":1.55},{"spend":97160,"impr":3037,"clicks":59,"conv":3,"value":450000,"freq":1.46},{"spend":92458,"impr":2890,"clicks":52,"conv":0,"value":0,"freq":1.52},{"spend":91102,"impr":2846,"clicks":54,"conv":2,"value":300000,"freq":1.24},{"spend":100178,"impr":3131,"clicks":54,"conv":5,"value":750000,"freq":1.53},{"spend":100146,"impr":3130,"clicks":66,"conv":2,"value":300000,"freq":1.14}],"Video Demo Produk":[{"spend":152695,"impr":5265,"clicks":91,"conv":5,"value":750000,"freq":1.37},{"spend":131425,"impr":4532,"clicks":93,"conv":1,"value":150000,"freq":1.59},{"spend":117265,"impr":4044,"clicks":73,"conv":4,"value":600000,"freq":1.23},{"spend":125068,"impr":4312,"clicks":84,"conv":1,"value":150000,"freq":1.59},{"spend":150961,"impr":5205,"clicks":94,"conv":5,"value":750000,"freq":1.28},{"spend":156631,"impr":5402,"clicks":94,"conv":1,"value":150000,"freq":1.53},{"spend":111456,"impr":3844,"clicks":71,"conv":1,"value":150000,"freq":1.53}],"Konten Edukasi":[{"spend":53034,"impr":2094,"clicks":40,"conv":0,"value":0,"freq":1.32},{"spend":55438,"impr":1694,"clicks":31,"conv":0,"value":0,"freq":1.44},{"spend":56517,"impr":1546,"clicks":34,"conv":1,"value":150000,"freq":1.2},{"spend":59499,"impr":1625,"clicks":35,"conv":0,"value":0,"freq":1.47},{"spend":55399,"impr":1787,"clicks":46,"conv":0,"value":0,"freq":1.34},{"spend":59088,"impr":2161,"clicks":43,"conv":1,"value":150000,"freq":1.32},{"spend":41025,"impr":1793,"clicks":38,"conv":0,"value":0,"freq":1.53}]}},"src":{"fname":"contoh-data-ads-manager.csv","at":1797292302690,"start":"2026-12-06","end":"2026-12-12","cols":{"lpv":true,"atc":true,"ic":true}},"imports":[{"fname":"contoh-data-ads-manager.csv","at":1797292302690,"start":"2026-12-06","end":"2026-12-12","camps":5,"spend":2194502,"roas":2.3239896796630855}],"meta":{"remember":true,"accounts":[],"account":"","user":"","range":"7","since":"","until":""},"ads":{"fname":"contoh-data-ads-manager.csv","at":1797292302690,"list":[{"id":"a3","name":"Video_V1","camp":"Video Demo Produk","spend":610000,"impr":21035,"clicks":434,"conv":15,"value":2250000,"v3s":8997,"thru":3266,"type":"sales"},{"id":"a2","name":"Konten_V1","camp":"Konten Testimoni","spend":420000,"impr":13126,"clicks":236,"conv":8,"value":1200000,"v3s":4557,"thru":1391,"type":"sales"},{"id":"a4","name":"Edukasi_V5","camp":"Konten Edukasi","spend":380000,"impr":12700,"clicks":267,"conv":2,"value":300000,"v3s":3621,"thru":869,"type":"sales"},{"id":"a5","name":"Video_V2","camp":"Video Demo Produk","spend":335501,"impr":11569,"clicks":166,"conv":3,"value":450000,"v3s":2654,"thru":378,"type":"sales"},{"id":"a6","name":"Konten_V2","camp":"Konten Testimoni","spend":252001,"impr":7876,"clicks":162,"conv":6,"value":900000,"v3s":3100,"thru":1190,"type":"sales"},{"id":"a0","name":"Promo_V1","camp":"Promo Akhir Tahun","spend":152000,"impr":4471,"clicks":39,"conv":0,"value":0,"v3s":860,"thru":200,"type":"sales"},{"id":"a1","name":"Retarget_V1","camp":"Retarget Keranjang","spend":45000,"impr":1097,"clicks":18,"conv":0,"value":0,"v3s":288,"thru":84,"type":"sales"}],"cols":{"v3s":true,"thru":true}}};
   var MAX_CAMPS = 50, MAX_DAYS = 60;
   var PRI = '#3d6bf0';
 
@@ -840,7 +852,8 @@ input[type=date].in{padding:0 10px}
   var DEF = { calc: { mode: 'sales', harga: 97000, var: 5000, ops: 3500, profit: 50 }, camps: [], daily: null, src: null, imports: [] };
   var S;
   function load() {
-    try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
+    if (DEMO) S = JSON.parse(JSON.stringify(DEMO_STATE));
+    else try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
     if (!S || typeof S !== 'object') {
       var old = null;
       try { old = JSON.parse(localStorage.getItem(OLD_KEY)); } catch (e) {}
@@ -855,6 +868,7 @@ input[type=date].in{padding:0 10px}
   }
   var saveT;
   function save() {
+    if (DEMO) return;
     clearTimeout(saveT);
     saveT = setTimeout(function () { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Gagal nyimpen. Memori browser penuh?', 'alert'); } }, 200);
     if (cloudOn()) cloudSchedule();
@@ -1170,6 +1184,7 @@ input[type=date].in{padding:0 10px}
   var view = 'dash';
   function go(v) {
     if (!VIEWS[v]) v = 'dash';
+    if (DEMO && v === 'import') { toast('Import dimatiin di mode demo. Ambil aksesnya buat baca data lu sendiri.', 'info'); if (view) return; v = 'dash'; }
     view = v;
     Array.prototype.forEach.call(document.querySelectorAll('#nav button'), function (b) { b.classList.toggle('on', b.dataset.v === v); });
     Array.prototype.forEach.call(document.querySelectorAll('.view'), function (s) { s.classList.toggle('on', s.id === 'v-' + v); });
@@ -1655,7 +1670,7 @@ input[type=date].in{padding:0 10px}
   }
 
   /* ===== render: bedah funnel ===== */
-  var fnCamp = '';
+  var fnCamp = DEMO ? 'Konten Edukasi' : '';
   function fnTone(x) {
     if (x.anomaly) return 'red';
     if (!has(x.rate) || !x.target || !x.enough) return 'grey';
@@ -2838,7 +2853,7 @@ input[type=date].in{padding:0 10px}
   }
   /* ===== AKUN & SINKRON (Supabase) ===== */
   var sb = null, cloudUser = null, cloudPending = false, cloudT = null, cloudAt = null, cloudBusy = false;
-  function cloudOn() { return !!(SUPABASE_URL && SUPABASE_KEY); }
+  function cloudOn() { return !DEMO && !!(SUPABASE_URL && SUPABASE_KEY); }
   function stripState() { var c = JSON.parse(JSON.stringify(S)); if (c.meta) c.meta.token = null; return c; }
   function hasLocalData(x) { return !!(x && ((x.camps && x.camps.length) || x.src || (x.tests && x.tests.length) || (x.ads && x.ads.list && x.ads.list.length))); }
   function syncLabel(state, text) {
@@ -3021,16 +3036,25 @@ input[type=date].in{padding:0 10px}
     else sb.auth.signOut().then(go2, go2);
   }
 
+  function demoUi() {
+    document.body.classList.add('demo');
+    var bar = document.createElement('div');
+    bar.className = 'demo-bar';
+    bar.innerHTML = '<div><b>Mode demo</b><span>Semua angka di sini data contoh. Perubahan gak disimpan.</span></div><a class="btn" href="' + DEMO_LP + '" target="_top">Pakai data lu sendiri' + ic('right') + '</a>';
+    document.body.appendChild(bar);
+  }
   var started = false;
   function start() {
     if (started) return; started = true;
+    if (DEMO) demoUi();
     load(); fillCalc(); bind(); impBind(); labBind(); apiBind();
     renderShell();
     go((location.hash || '').replace('#', '') || 'dash');
   }
   var ok = false;
   try { ok = ACCESS_HASHES.indexOf(localStorage.getItem(GATE_KEY)) > -1; } catch (e) {}
-  if (cloudOn()) cloudBoot();
+  if (DEMO) start();
+  else if (cloudOn()) cloudBoot();
   else if (ok) start();
   else {
     $('gate').classList.add('on');
