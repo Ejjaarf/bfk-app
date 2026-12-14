@@ -487,7 +487,7 @@ input[type=date].in{padding:0 10px}
   <div class="sb-foot">
     <div class="sync" id="syncInfo"></div>
     <div class="sb-nav"><button id="lockBtn" type="button"><svg class="i"><use href="#i-lock"/></svg><span id="lockLbl">Kunci aplikasi</span></button></div>
-    <p>v4.3 &middot; @ejjaarf</p>
+    <p>v4.4 &middot; @ejjaarf</p>
   </div>
 </aside>
 <div class="scrim" id="scrim"></div>
@@ -569,9 +569,9 @@ input[type=date].in{padding:0 10px}
         <div id="fnNotes"></div>
         <div id="fnVerdict"></div>
         <div class="fn-grid">
-          <div class="card"><div class="card-h"><div><h3>Perjalanan pembeli</h3><p>Berapa orang yang lanjut di tiap tahap</p></div></div><div class="fn" id="fnViz"></div></div>
+          <div class="card"><div class="card-h"><div><h3 id="fnVizH">Perjalanan pembeli</h3><p>Berapa orang yang lanjut di tiap tahap</p></div></div><div class="fn" id="fnViz"></div></div>
           <div class="stack">
-            <div class="card"><div class="card-h"><div><h3>Biar CPA tetap aman</h3><p>Dihitung dari CPC dan batas di Kalkulator</p></div></div><div id="fnNeed"></div></div>
+            <div class="card"><div class="card-h"><div><h3 id="fnNeedH">Biar CPA tetap aman</h3><p>Dihitung dari CPC dan batas di Kalkulator</p></div></div><div id="fnNeed"></div></div>
             <div class="card"><div class="card-h"><div><h3>Kemungkinan penyebab</h3><p>Di tahap yang paling bocor</p></div></div><div id="fnWhy"></div></div>
           </div>
         </div>
@@ -1338,7 +1338,7 @@ input[type=date].in{padding:0 10px}
     o.hasil_mesin = hm;
     if (c.m && c.src !== 'manual') {
       try {
-        var F = funnelCalc(funnelSum([c]), lead);
+        var F = funnelCalc(funnelSum([c]), fnMode(c));
         if (F.worst && F.worst.key) o.titik_bocor_funnel = { tahap: FT_LABEL[F.worst.key], rate: pct(F.worst.rate), target: pct(F.worst.target) };
       } catch (e) { /* abaikan */ }
     }
@@ -1478,7 +1478,7 @@ input[type=date].in{padding:0 10px}
 
   /* ===== engine: bedah funnel ===== */
   var FT_DEF = { ctr: 1, lpv: 70, atc: 10, ic: 50, lpvic: 5, buy: 30, lead: 10 };
-  var FT_LABEL = { ctr: 'Tayangan → klik (CTR link)', lpv: 'Klik → landing page view', atc: 'Landing page → add to cart', ic: 'Add to cart → checkout', lpvic: 'Landing page → checkout', buy: 'Checkout → pembelian', lead: 'Landing page → lead' };
+  var FT_LABEL = { ctr: 'Tayangan → klik (CTR link)', lpv: 'Klik → landing page view', atc: 'Landing page → add to cart', ic: 'Add to cart → checkout', lpvic: 'Landing page → checkout', buy: 'Checkout → pembelian', lead: 'Landing page → lead', form: 'Klik → isi Instant Form' };
   var MIN_DEN = { impr: 1000, clicks: 50, lpv: 50, atc: 10, ic: 10 };
   var STAGE = {
     impr: { label: 'Tayangan', icon: 'eye' }, clicks: { label: 'Klik link', icon: 'pointer' }, lpv: { label: 'Landing page view', icon: 'file' },
@@ -1491,6 +1491,7 @@ input[type=date].in{padding:0 10px}
     lpvic: { t: 'Pengunjung LP gak lanjut ke checkout', why: ['Headline LP gak nyambung sama janji di iklan.', 'Harga atau offer gak jelas, atau value-nya belum kerasa.', 'Tombol beli tenggelam, atau bukti dan trust kurang.'], act: 'Samain headline LP dengan hook iklan yang menang, perjelas offer di layar pertama, dan taruh tombol beli lebih awal.' },
     ic: { t: 'Berhenti di keranjang', why: ['Biaya tambahan (ongkir, admin) baru muncul belakangan.', 'Harus daftar akun atau isi data kebanyakan.', 'Masih ragu dan butuh alasan tambahan.'], act: 'Tampilin harga final sejak awal, kurangi field yang gak wajib, dan tambahin jaminan atau bukti di dekat tombol checkout.' },
     buy: { t: 'Mulai checkout tapi gak bayar', why: ['Metode bayar terbatas atau proses bayarnya ribet.', 'Transfer manual bikin orang tunda lalu lupa.', 'Gak ada follow up buat yang belum bayar.'], act: 'Aktifin pembayaran otomatis (QRIS, VA, e-wallet) dan follow up WhatsApp buat order yang belum dibayar dalam 1 jam.' },
+    form: { t: 'Yang buka form gak ngirim', why: ['Pertanyaan di form kebanyakan atau ada yang bikin ragu.', 'Intro form gak jelas ngasih tau apa yang didapet setelah isi.', 'Klik gak sengaja dari placement tertentu, jadi orangnya memang gak niat isi.'], act: 'Kurangi pertanyaan ke yang wajib aja, tulis di intro form apa yang didapet dan kapan dihubungi, lalu cek breakdown placement.' },
     lead: { t: 'Pengunjung LP gak isi form', why: ['Form terlalu panjang atau minta data sensitif.', 'Alasan buat ninggalin kontak kurang kuat.', 'Halaman kebanyakan distraksi sebelum form.'], act: 'Pangkas form ke 2–3 field, perjelas apa yang didapet setelah isi, dan taruh form lebih atas.' }
   };
   function ftGet() { return Object.assign({}, FT_DEF, S.ft || {}); }
@@ -1505,21 +1506,29 @@ input[type=date].in{padding:0 10px}
     });
     return t;
   }
-  function tKey(a, b, lead) {
+  function tKey(a, b, lead, form) {
     var k = a + '>' + b;
-    return { 'impr>clicks': 'ctr', 'clicks>lpv': 'lpv', 'lpv>atc': 'atc', 'atc>ic': 'ic', 'lpv>ic': 'lpvic', 'ic>conv': 'buy' }[k] || (lead && k === 'lpv>conv' ? 'lead' : null);
+    return { 'impr>clicks': 'ctr', 'clicks>lpv': 'lpv', 'lpv>atc': 'atc', 'atc>ic': 'ic', 'lpv>ic': 'lpvic', 'ic>conv': 'buy' }[k] || (lead && k === 'lpv>conv' ? 'lead' : form && k === 'clicks>conv' ? 'form' : null);
   }
-  function funnelCalc(t, lead) {
+  // mode funnel per campaign: 'sales', 'lead' (form di landing page) atau 'form' (Instant Form Meta, gak lewat landing page)
+  function fnMode(c, t) {
+    if (c.type !== 'lead') return 'sales';
+    t = t || funnelSum([c]);
+    return funnelCols().lpv && t.conv > 0 && t.lpv * 2 < t.conv ? 'form' : 'lead';
+  }
+  var FN_GROUP = { sales: 'penjualan', lead: 'lead (form di landing page)', form: 'lead (Instant Form)' };
+  function funnelCalc(t, mode) {
+    var lead = mode === true || mode === 'lead' || mode === 'form', form = mode === 'form';
     var cols = funnelCols(), FT = ftGet(), st = [];
     st.push('impr'); st.push('clicks');
-    if (cols.lpv) st.push('lpv');
+    if (cols.lpv && !form) st.push('lpv');
     if (!lead) { if (cols.atc && t.atc > 0) st.push('atc'); if (cols.ic && t.ic > 0) st.push('ic'); }
     st.push('conv');
     var stages = st.map(function (k) { return { k: k, label: k === 'conv' && lead ? 'Lead' : STAGE[k].label, icon: k === 'conv' && lead ? 'users' : STAGE[k].icon, v: t[k] }; });
     var tr = [];
     for (var i = 1; i < stages.length; i++) {
-      var a = stages[i - 1], b = stages[i], key = tKey(a.k, b.k, lead);
-      var rate = a.v > 0 ? b.v / a.v : null, target = key ? FT[key] / 100 : null;
+      var a = stages[i - 1], b = stages[i], key = tKey(a.k, b.k, lead, form);
+      var rate = a.v > 0 ? b.v / a.v : null, target = key && has(FT[key]) && FT[key] > 0 ? FT[key] / 100 : null;
       var enough = a.v >= (MIN_DEN[a.k] || 10);
       var anomaly = has(rate) && rate > 1.05 && a.k !== 'impr';
       tr.push({ from: a, to: b, key: key, rate: rate, target: target, enough: enough, anomaly: anomaly, lost: has(rate) ? Math.max(0, a.v - b.v) : null, ratio: has(rate) && target ? rate / target : null });
@@ -1528,7 +1537,7 @@ input[type=date].in{padding:0 10px}
     cand.sort(function (a, b) { return a.ratio - b.ratio; });
     var worst = cand[0] || null;
     if (worst) worst.worst = true;
-    return { stages: stages, tr: tr, worst: worst, anomalies: tr.filter(function (x) { return x.anomaly; }), thin: tr.filter(function (x) { return !x.enough; }), t: t };
+    return { mode: form ? 'form' : lead ? 'lead' : 'sales', stages: stages, tr: tr, worst: worst, anomalies: tr.filter(function (x) { return x.anomaly; }), thin: tr.filter(function (x) { return !x.enough; }), t: t };
   }
 
   /* ===== render: bedah funnel ===== */
@@ -1548,27 +1557,37 @@ input[type=date].in{padding:0 10px}
     }
     empty.innerHTML = ''; body.style.display = '';
     var names = imported.map(function (c) { return c.name; });
-    if (fnCamp && names.indexOf(fnCamp) < 0) fnCamp = '';
-    var want = K.lead ? 'lead' : 'sales';
-    var sameType = imported.filter(function (c) { return c.type === want; });
-    var group0 = sameType.length ? sameType : imported;
-    var bad = group0.filter(function (c) { return funnelCalc(funnelSum([c]), c.type === 'lead').anomalies.length; });
+    var gm = { sales: [], lead: [], form: [] };
+    imported.forEach(function (c) { gm[fnMode(c)].push(c); });
+    var gKeys = ['sales', 'lead', 'form'].filter(function (k) { return gm[k].length; });
+    if (fnCamp && (fnCamp.indexOf('__g:') === 0 ? gKeys.indexOf(fnCamp.slice(4)) < 0 : names.indexOf(fnCamp) < 0)) fnCamp = '';
+    var want = K.lead ? (gm.lead.length ? 'lead' : 'form') : 'sales';
+    if (!gm[want].length) want = gKeys[0];
+    var gSel = fnCamp.indexOf('__g:') === 0 ? fnCamp.slice(4) : want;
+    var group0 = gm[gSel];
+    var bad = group0.filter(function (c) { return funnelCalc(funnelSum([c]), gSel).anomalies.length; });
     var group = group0.length > bad.length ? group0.filter(function (c) { return bad.indexOf(c) < 0; }) : group0;
-    $('fnCamp').innerHTML = '<option value="">Gabungan ' + group.length + ' campaign ' + (group[0].type === 'lead' ? 'lead gen' : 'penjualan') + '</option>' + imported.map(function (c) { return '<option' + (c.name === fnCamp ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('');
-    var sel = fnCamp ? imported.filter(function (c) { return c.name === fnCamp; }) : group;
-    var lead = sel[0].type === 'lead';
-    var t = funnelSum(sel), F = funnelCalc(t, lead);
+    var gOpt = gKeys.map(function (k) { return '<option value="__g:' + k + '"' + ((fnCamp === '__g:' + k || (!fnCamp && k === want)) ? ' selected' : '') + '>Gabungan ' + gm[k].length + ' campaign ' + FN_GROUP[k] + '</option>'; }).join('');
+    $('fnCamp').innerHTML = gOpt + imported.map(function (c) { return '<option' + (c.name === fnCamp ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('');
+    var isGroup = !fnCamp || fnCamp.indexOf('__g:') === 0;
+    var sel = isGroup ? group : imported.filter(function (c) { return c.name === fnCamp; });
+    var mode = isGroup ? gSel : fnMode(sel[0]), lead = mode !== 'sales';
+    var t = funnelSum(sel), F = funnelCalc(t, mode);
     // kolom yang kurang
     var miss = [];
-    if (!cols.lpv) miss.push('landing page views');
+    if (!cols.lpv && mode !== 'form') miss.push('landing page views');
     if (!lead && !cols.atc) miss.push('adds to cart');
     if (!lead && !cols.ic) miss.push('checkouts initiated');
     var notes = '';
+    if (mode === 'form') {
+      var ftF = ftGet().form;
+      notes += '<div class="note blue">' + ic('info') + '<span>' + (isGroup ? 'Campaign di gabungan ini' : 'Campaign ini') + ' kebaca pakai <b>Instant Form</b> Meta: lead masuk tapi landing page view hampir nol, jadi tahap landing page dilewatin. ' + (has(ftF) && ftF > 0 ? 'Patokan klik → isi form pakai angka lu: ' + dec(ftF, 1) + '%.' : 'Belum ada patokan klik → isi form. Isi di bagian Patokan kalau lu punya angka dari akun sendiri. Sampai itu diisi, tahap ini gak dinilai bocor atau aman.') + '</span></div>';
+    }
     if (miss.length) notes += '<div class="note blue">' + ic('info') + '<span>File terakhir gak punya kolom <b>' + esc(miss.join(', ')) + '</b>, jadi tahap itu dilewatin. Tambahin lewat Customize columns di Ads Manager sebelum export.</span></div>';
     F.anomalies.forEach(function (x) {
       notes += '<div class="note red">' + ic('alert') + '<span><b>' + esc(x.to.label) + ' lebih banyak dari ' + esc(x.from.label.toLowerCase()) + '</b> (' + int(x.to.v) + ' vs ' + int(x.from.v) + '). Biasanya event pixel kepicu dobel atau dipasang di halaman yang salah. Benerin tracking dulu sebelum ambil keputusan dari funnel ini.</span></div>';
     });
-    if (!fnCamp && bad.length && group !== group0) notes += '<div class="note amber">' + ic('alert') + '<span>' + bad.length + ' campaign gak dihitung di gabungan karena angka funnel-nya gak masuk akal: <b>' + esc(bad.map(function (c) { return c.name; }).join(', ')) + '</b>. Cek tracking pixel-nya.</span></div>';
+    if (isGroup && bad.length && group !== group0) notes += '<div class="note amber">' + ic('alert') + '<span>' + bad.length + ' campaign gak dihitung di gabungan karena angka funnel-nya gak masuk akal: <b>' + esc(bad.map(function (c) { return c.name; }).join(', ')) + '</b>. Cek tracking pixel-nya.</span></div>';
     $('fnNotes').innerHTML = notes; $('fnNotes').style.display = notes ? '' : 'none';
     // verdict
     var v;
@@ -1578,8 +1597,12 @@ input[type=date].in{padding:0 10px}
       v = { tone: F.worst.ratio < .7 ? 'red' : 'amber', icon: 'funnel', title: 'Bocor utama: ' + L.t.charAt(0).toLowerCase() + L.t.slice(1), text: F.worst.from.label + ' → ' + F.worst.to.label + ' cuma ' + dec(F.worst.rate * 100, 1) + '%, patokan lu ' + dec(F.worst.target * 100, 1) + '%. ' + L.act };
     } else if (F.thin.length === F.tr.length) v = { tone: 'grey', icon: 'clock', title: 'Data belum cukup', text: 'Volume tiap tahap masih terlalu kecil buat nentuin titik bocor. Tunggu sampai minimal 50 klik dan 50 landing page view.' };
     else {
-      var cpaNow = t.conv > 0 ? t.spend / t.conv : null, over = K.cpaMax > 0 && (!has(cpaNow) || cpaNow > K.cpaMax), cl = lead ? 'CPL' : 'CPA';
-      v = over ? { tone: 'amber', icon: 'alert', title: 'Funnel sesuai patokan, tapi ' + cl + ' masih di atas batas', text: 'Semua tahap udah nyampe patokan lu, tapi itu belum cukup buat nutup CPC sekarang. Naikin patokan konversi (lihat angka minimal di kanan) atau turunin biaya traffic lewat CPM dan CPC.' }
+      var cpaNow = t.conv > 0 ? t.spend / t.conv : null, cl = lead ? 'CPL' : 'CPA', sameK = !!K.lead === lead;
+      var over = sameK && K.cpaMax > 0 && (!has(cpaNow) || cpaNow > K.cpaMax);
+      var unjudged = F.tr.filter(function (x) { return x.key && !x.target; });
+      if (unjudged.length && !over) v = { tone: 'grey', icon: 'info', title: 'Belum bisa dinilai penuh', text: 'Tahap ' + unjudged.map(function (x) { return x.from.label.toLowerCase() + ' → ' + x.to.label.toLowerCase(); }).join(', ') + ' belum punya patokan, jadi belum ketahuan bocor atau aman. Tahap lain udah di atas patokan.' + (sameK && K.cpaMax > 0 && has(cpaNow) ? ' ' + cl + ' sekarang ' + rp(cpaNow) + ', masih di bawah batas ' + rp(K.cpaMax) + '.' : '') };
+      else if (!sameK) v = { tone: 'green', icon: 'check', title: 'Semua tahap di atas patokan', text: 'Gak ada tahap yang bocor dibanding patokan lu. Kalkulator lagi diset buat campaign ' + (K.lead ? 'lead' : 'penjualan') + ', jadi ' + cl + ' di sini gak dibandingin sama batasnya.' };
+      else v = over ? { tone: 'amber', icon: 'alert', title: 'Funnel sesuai patokan, tapi ' + cl + ' masih di atas batas', text: 'Semua tahap udah nyampe patokan lu, tapi itu belum cukup buat nutup CPC sekarang. Naikin patokan konversi (lihat angka minimal di kanan) atau turunin biaya traffic lewat CPM dan CPC.' }
         : { tone: 'green', icon: 'check', title: 'Semua tahap di atas patokan', text: 'Gak ada tahap yang bocor dibanding patokan lu, dan ' + cl + ' masih di bawah batas.' };
     }
     $('fnVerdict').innerHTML = '<div class="verdict ' + v.tone + '" style="border:1px solid var(--line)"><span class="lic ' + v.tone + '">' + ic(v.icon) + '</span><div><b>' + esc(v.title) + '</b><p>' + esc(v.text) + '</p></div></div>';
@@ -1598,7 +1621,7 @@ input[type=date].in{padding:0 10px}
     $('fnViz').innerHTML = h;
     // kebutuhan biar CPA aman
     var need = '';
-    if (K.cpaMax > 0 && t.clicks > 0) {
+    if (K.cpaMax > 0 && t.clicks > 0 && !!K.lead === lead) {
       var cpc = t.spend / t.clicks, reqRate = cpc / K.cpaMax, act = t.conv / t.clicks;
       var reqN = reqRate > 0 ? Math.max(1, Math.floor(1 / reqRate)) : null, actN = act > 0 ? Math.round(1 / act) : null;
       var okNeed = act >= reqRate;
@@ -1608,8 +1631,11 @@ input[type=date].in{padding:0 10px}
         var newConv = t.conv * (F.worst.target / F.worst.rate), newCpa = t.spend / newConv;
         need += '<div class="note blue" style="margin-top:12px">' + ic('target') + '<span>Kalau tahap <b>' + esc(F.worst.from.label.toLowerCase() + ' → ' + F.worst.to.label.toLowerCase()) + '</b> naik ke patokan ' + dec(F.worst.target * 100, 1) + '%, ' + (lead ? 'lead' : 'pembelian') + ' bisa jadi sekitar ' + int(newConv) + ' dan ' + (lead ? 'CPL' : 'CPA') + ' sekitar ' + rp(newCpa) + ' (sekarang ' + rp(t.spend / t.conv) + '). Hitungan kasar, dengan asumsi tahap lain tetap sama.</span></div>';
       }
-    } else need = '<p class="muted small">Isi Kalkulator dan pastiin ada data klik buat ngitung ini.</p>';
+    } else if (K.cpaMax > 0 && t.clicks > 0) need = '<p class="muted small">Kalkulator lagi diset buat campaign ' + (K.lead ? 'lead' : 'penjualan') + '. Ganti mode Kalkulator ke ' + (lead ? 'lead gen' : 'penjualan') + ' buat ngitung batas ' + (lead ? 'CPL' : 'CPA') + ' campaign ini.</p>';
+    else need = '<p class="muted small">Isi Kalkulator dan pastiin ada data klik buat ngitung ini.</p>';
     $('fnNeed').innerHTML = need;
+    $('fnVizH').textContent = lead ? 'Perjalanan calon lead' : 'Perjalanan pembeli';
+    $('fnNeedH').textContent = lead ? 'Biar CPL tetap aman' : 'Biar CPA tetap aman';
     // penyebab
     var why = '';
     if (F.worst && LEAK[F.worst.key]) {
@@ -1621,15 +1647,15 @@ input[type=date].in{padding:0 10px}
     // patokan
     var keys = F.tr.map(function (x) { return x.key; }).filter(Boolean), FT = ftGet();
     $('fnTargets').innerHTML = '<div class="fg">' + keys.map(function (k) {
-      return '<label class="f"><span>' + esc(FT_LABEL[k]) + '</span><div class="pw suf"><input class="in ft" data-k="' + k + '" inputmode="decimal" value="' + esc(String(FT[k]).replace('.', ',')) + '"><i>%</i></div></label>';
+      return '<label class="f"><span>' + esc(FT_LABEL[k]) + '</span><div class="pw suf"><input class="in ft" data-k="' + k + '" inputmode="decimal" value="' + (has(FT[k]) ? esc(String(FT[k]).replace('.', ',')) : '') + '" placeholder="isi sendiri"><i>%</i></div></label>';
     }).join('') + '</div><div class="row"><button class="btn ghost sm" id="ftAvg" type="button">' + ic('target') + 'Pakai angka gabungan akun</button><button class="link" id="ftReset" type="button">Reset ke patokan awal</button></div>';
     // tabel per campaign
-    var rows = imported.map(function (c) { var tt = funnelSum([c]); return { c: c, t: tt, F: funnelCalc(tt, c.type === 'lead') }; }).sort(function (a, b) { return b.t.spend - a.t.spend; });
-    var colsT = [['clicks>lpv', 'Klik → LPV'], ['lpv>atc', 'LPV → ATC'], ['atc>ic', 'ATC → checkout'], ['lpv>ic', 'LPV → checkout'], ['ic>conv', 'Checkout → beli'], ['lpv>conv', 'LPV → lead']];
+    var rows = imported.map(function (c) { var tt = funnelSum([c]), md = fnMode(c, tt); return { c: c, t: tt, md: md, F: funnelCalc(tt, md) }; }).sort(function (a, b) { return b.t.spend - a.t.spend; });
+    var colsT = [['clicks>lpv', 'Klik → LPV'], ['lpv>atc', 'LPV → ATC'], ['atc>ic', 'ATC → checkout'], ['lpv>ic', 'LPV → checkout'], ['ic>conv', 'Checkout → beli'], ['lpv>conv', 'LPV → lead'], ['clicks>conv', 'Klik → lead']];
     var present = colsT.filter(function (ct) { return rows.some(function (r) { return r.F.tr.some(function (x) { return x.from.k + '>' + x.to.k === ct[0]; }); }); });
     var th = '<thead><tr><th class="l">Campaign</th><th>Klik</th>' + present.map(function (p) { return '<th>' + p[1] + '</th>'; }).join('') + '<th>' + (K.lead ? 'Lead' : 'Konversi') + '/klik</th><th class="l">Bocor utama</th></tr></thead>';
     var tb = rows.map(function (r) {
-      return '<tr class="click" data-fn="' + esc(r.c.name) + '"><td class="c-name"><b>' + esc(r.c.name) + '</b><small>' + (r.c.type === 'lead' ? 'Lead gen' : 'Penjualan') + '</small></td><td data-l="Klik">' + int(r.t.clicks) + '</td>' +
+      return '<tr class="click" data-fn="' + esc(r.c.name) + '"><td class="c-name"><b>' + esc(r.c.name) + '</b><small>' + (r.md === 'form' ? 'Lead · Instant Form' : r.md === 'lead' ? 'Lead gen' : 'Penjualan') + '</small></td><td data-l="Klik">' + int(r.t.clicks) + '</td>' +
         present.map(function (p) {
           var x = r.F.tr.filter(function (y) { return y.from.k + '>' + y.to.k === p[0]; })[0];
           if (!x) return '<td data-l="' + p[1] + '" class="dim">–</td>';
@@ -1644,11 +1670,14 @@ input[type=date].in{padding:0 10px}
     var K = calc(), el = $('dFunnel'); if (!el) return;
     var imported = S.camps.filter(function (c) { return c.src !== 'manual' && num(c.spend) > 0 && c.m; });
     if (!imported.length) { el.innerHTML = '<p class="muted small">Muncul setelah lu import data.</p>'; return; }
-    var want = K.lead ? 'lead' : 'sales', g = imported.filter(function (c) { return c.type === want; });
-    if (!g.length) g = imported;
-    var g2 = g.filter(function (c) { return !funnelCalc(funnelSum([c]), c.type === 'lead').anomalies.length; });
+    var gm = { sales: [], lead: [], form: [] };
+    imported.forEach(function (c) { gm[fnMode(c)].push(c); });
+    var want = K.lead ? (gm.lead.length ? 'lead' : 'form') : 'sales';
+    if (!gm[want].length) want = gm.sales.length ? 'sales' : gm.lead.length ? 'lead' : 'form';
+    var g = gm[want];
+    var g2 = g.filter(function (c) { return !funnelCalc(funnelSum([c]), want).anomalies.length; });
     if (g2.length) g = g2;
-    var F = funnelCalc(funnelSum(g), g[0].type === 'lead');
+    var F = funnelCalc(funnelSum(g), want);
     if (F.anomalies.length) el.innerHTML = '<div class="note red">' + ic('alert') + '<span>Ada tahap funnel yang angkanya gak masuk akal. Cek tracking pixel.</span></div>';
     else if (F.worst) el.innerHTML = '<ul class="lst"><li class="click" data-go="funnel"><span class="lic ' + (F.worst.ratio < .7 ? 'red' : 'amber') + '">' + ic('funnel') + '</span><div class="lt"><b>' + esc((LEAK[F.worst.key] || {}).t || 'Bocor') + '</b><span>' + esc(F.worst.from.label + ' → ' + F.worst.to.label) + ' ' + dec(F.worst.rate * 100, 1) + '%, patokan ' + dec(F.worst.target * 100, 1) + '%</span></div></li></ul>';
     else el.innerHTML = '<div class="note green">' + ic('check') + '<span>Gak ada tahap yang bocor dibanding patokan.</span></div>';
@@ -2068,9 +2097,11 @@ input[type=date].in{padding:0 10px}
       if (e.target.closest('#ftReset')) { S.ft = {}; save(); renderFunnel(); toast('Patokan dikembalikan ke angka awal'); }
       if (e.target.closest('#ftAvg')) {
         var K = calc(), imp = S.camps.filter(function (c) { return c.src !== 'manual' && num(c.spend) > 0 && c.m; });
-        var g = imp.filter(function (c) { return c.type === (K.lead ? 'lead' : 'sales'); }); if (!g.length) g = imp;
-        var g2 = g.filter(function (c) { return !funnelCalc(funnelSum([c]), c.type === 'lead').anomalies.length; }); if (g2.length) g = g2;
-        var F = funnelCalc(funnelSum(g), g[0].type === 'lead'); S.ft = S.ft || {};
+        var gm = { sales: [], lead: [], form: [] }; imp.forEach(function (c) { gm[fnMode(c)].push(c); });
+        var md = fnCamp.indexOf('__g:') === 0 ? fnCamp.slice(4) : fnCamp ? fnMode(imp.filter(function (c) { return c.name === fnCamp; })[0] || imp[0]) : (K.lead ? (gm.lead.length ? 'lead' : 'form') : 'sales');
+        var g = gm[md]; if (!g || !g.length) { md = gm.sales.length ? 'sales' : gm.lead.length ? 'lead' : 'form'; g = gm[md]; }
+        var g2 = g.filter(function (c) { return !funnelCalc(funnelSum([c]), md).anomalies.length; }); if (g2.length) g = g2;
+        var F = funnelCalc(funnelSum(g), md); S.ft = S.ft || {};
         F.tr.forEach(function (x) { if (x.key && has(x.rate) && x.rate > 0 && !x.anomaly) S.ft[x.key] = Math.round(x.rate * 1000) / 10; });
         save(); renderFunnel(); toast('Patokan diisi dari angka gabungan akun');
       }
