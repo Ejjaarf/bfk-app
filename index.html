@@ -141,6 +141,14 @@ select.in{padding:0 8px;cursor:pointer}
 .dist{display:flex;height:10px;border-radius:6px;overflow:hidden;gap:2px;background:var(--line2);margin:4px 0 14px}
 .dist i{display:block;height:100%}
 .lst{list-style:none}
+.fx{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.fx-i{border:1px solid var(--line2);border-radius:14px;padding:14px 16px;background:var(--card)}
+.fx-i b{display:block;font-size:14px;margin-bottom:4px;color:var(--text)}
+.fx-i p{margin:0;font-size:13.5px;line-height:1.55;color:var(--muted)}
+.fx-ex{margin-top:10px;border-left:3px solid var(--pri);background:var(--pri-50);border-radius:0 10px 10px 0;padding:10px 12px;font-size:13.5px;line-height:1.55;color:var(--text)}
+.fx-ex small{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+.fx-ex button{border:0;background:none;color:var(--pri);font:inherit;font-size:12px;cursor:pointer;text-transform:none;letter-spacing:0;padding:0}
+.fx-warn{margin-top:8px;font-size:12.5px;line-height:1.5;color:#6b4300;background:var(--amber-50);border-radius:8px;padding:7px 10px}
 .lst li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line2)}
 .lst li:last-child{border-bottom:0;padding-bottom:0}
 .lst li:first-child{padding-top:0}
@@ -497,7 +505,7 @@ input[type=date].in{padding:0 10px}
   <div class="sb-foot">
     <div class="sync" id="syncInfo"></div>
     <div class="sb-nav"><button id="lockBtn" type="button"><svg class="i"><use href="#i-lock"/></svg><span id="lockLbl">Kunci aplikasi</span></button></div>
-    <p><span id="appVer">v4.6</span> &middot; @ejjaarf</p>
+    <p><span id="appVer">v4.7</span> &middot; @ejjaarf</p>
   </div>
 </aside>
 <div class="scrim" id="scrim"></div>
@@ -585,6 +593,7 @@ input[type=date].in{padding:0 10px}
             <div class="card"><div class="card-h"><div><h3>Kemungkinan penyebab</h3><p>Di tahap yang paling bocor</p></div></div><div id="fnWhy"></div></div>
           </div>
         </div>
+        <div class="card" id="fnFixC"><div class="card-h"><div><h3>Ide perbaikan buat tahap ini</h3><p>Pilih 1–2 yang paling gampang dijalanin, terapin, lalu bandingin angka tahap ini minggu depan.</p></div></div><div id="fnFix"></div></div>
         <div class="card flush tbl-wrap"><div class="card-h"><div><h3>Funnel per campaign</h3><p>Klik baris buat bedah satu campaign.</p></div></div><div id="fnTable"></div></div>
         <div class="card"><div class="card-h"><div><h3>Patokan tiap tahap</h3><p>Angka awal ini cuma titik mulai, bukan benchmark industri. Paling akurat pakai hasil terbaik atau rata-rata akun lu sendiri.</p></div></div><div id="fnTargets"></div></div>
       </div>
@@ -1549,6 +1558,56 @@ input[type=date].in{padding:0 10px}
     form: { t: 'Yang buka form gak ngirim', why: ['Pertanyaan di form kebanyakan atau ada yang bikin ragu.', 'Intro form gak jelas ngasih tau apa yang didapet setelah isi.', 'Klik gak sengaja dari placement tertentu, jadi orangnya memang gak niat isi.'], act: 'Kurangi pertanyaan ke yang wajib aja, tulis di intro form apa yang didapet dan kapan dihubungi, lalu cek breakdown placement.' },
     lead: { t: 'Pengunjung LP gak isi form', why: ['Form terlalu panjang atau minta data sensitif.', 'Alasan buat ninggalin kontak kurang kuat.', 'Halaman kebanyakan distraksi sebelum form.'], act: 'Pangkas form ke 2–3 field, perjelas apa yang didapet setelah isi, dan taruh form lebih atas.' }
   };
+  // ide perbaikan konkret per tahap bocor: t = judul, d = penjelasan, ex = contoh kalimat (opsional), w = catatan kejujuran (opsional)
+  var LP_FIX = [
+    { t: 'Samain headline sama janji di iklan', d: 'Orang yang klik iklan nyari hal yang dijanjiin iklan itu. Kalau layar pertama LP ngomongin hal lain, mereka langsung balik.', ex: 'Iklan: "Iklan jalan tapi yang beli bisa diitung jari?" → Headline LP: "Cari tau iklan lu bocor di mana sebelum nambah budget."' },
+    { t: 'Tombol beli di layar pertama', d: 'Taruh tombol di layar pertama, lalu ulang tiap 2–3 bagian. Jangan bikin orang scroll sampai bawah dulu buat nemu cara beli.' },
+    { t: 'Harga dan isi paket kelihatan jelas', d: 'Sebut harga dan apa aja yang didapet sebelum orang scroll jauh. Orang yang bingung harganya berapa biasanya pergi, bukan nanya.' },
+    { t: 'Kasih bukti yang asli', d: 'Screenshot hasil, chat pembeli, atau demo produk. Pakai yang beneran ada.', w: 'Jangan pakai testimoni karangan. Sekali ketahuan, kepercayaan ke semua isi halaman ikut hilang.' },
+    { t: 'Jawab keberatan di FAQ', d: 'Tulis 4–6 pertanyaan yang paling sering ditanyain di DM: cara akses, cocok buat siapa, garansi, metode bayar.' }
+  ];
+  var fnFixList = [];
+  var FIX = {
+    ctr: [
+      { t: 'Hook nyebut masalah spesifik', d: 'Kalimat pertama atau 3 detik pertama langsung nyebut masalah yang dirasain audience, bukan nama brand.', ex: 'Udah keluar duit iklan, tapi yang beli bisa diitung jari?' },
+      { t: 'Test 3 format sekaligus', d: 'Video ngomong langsung ke kamera, carousel, dan gambar tunggal dengan satu angka besar. Biarin data yang milih, jangan feeling.' },
+      { t: 'Produk atau hasil muncul di awal', d: 'Tunjukin produk, hasil, atau suasana pakainya di frame pertama. Logo di awal bikin orang langsung scroll.' },
+      { t: 'Teks di gambar satu kalimat aja', d: 'Kalau gambarnya penuh tulisan, orang gak sempat baca dan lewat. Satu kalimat pendek yang nyentil jauh lebih kebaca.' }
+    ],
+    lpv: [
+      { t: 'Cek kecepatan LP di HP', d: 'Buka PageSpeed Insights versi mobile. Kompres gambar, hapus script dan pop-up yang gak perlu. Targetnya kebuka di bawah 3 detik.' },
+      { t: 'Link langsung ke halaman final', d: 'Jangan pakai shortlink atau redirect berlapis. Tiap lompatan nambah waktu buka dan nambah orang yang keburu nutup.' },
+      { t: 'Cek breakdown placement', d: 'Kalau klik banyak dari Audience Network tapi landing page view-nya kecil, matikan placement itu.' },
+      { t: 'Pastiin pixel kepasang di LP', d: 'Kalau halaman kebuka normal tapi landing page view tetap nol, kemungkinan pixel PageView belum kepasang di halaman itu. Cek di Events Manager.' }
+    ],
+    atc: LP_FIX, lpvic: LP_FIX,
+    ic: [
+      { t: 'Harga final dari awal', d: 'Ongkir, biaya admin, atau biaya lain ditulis dari awal. Biaya yang muncul tiba-tiba di akhir paling sering bikin orang batal.' },
+      { t: 'Kurangi isian form', d: 'Minta yang wajib aja, misalnya nama dan WhatsApp atau email. Tiap kolom tambahan nambah alasan buat berhenti.' },
+      { t: 'Jaminan di dekat tombol', d: 'Tulis jaminan atau garansi tepat di bawah tombol checkout, bukan cuma di FAQ.', ex: 'Garansi 7 hari. Kalau gak cocok, uang lu balik.', w: 'Tulis cuma kalau garansinya beneran lu jalanin.' },
+      { t: 'Retarget yang udah masuk keranjang', d: 'Bikin custom audience Add to Cart 7 hari terakhir, kasih iklan yang ngejawab keraguan mereka.' }
+    ],
+    buy: [
+      { t: 'Kalimat pengingat di halaman checkout', d: 'Taruh di dekat form atau tombol bayar. Ingetin kenapa mereka ke sini, plus ajakan buat nyelesaiin sekarang.', ex: 'Tinggal selangkah lagi buat [hasil yang lu janjiin]. Selesaiin pembayarannya sekarang biar [produk] bisa langsung lu pakai hari ini.' },
+      { t: 'Bonus buat yang bayar hari ini', d: 'Kasih bonus kecil yang beneran bernilai buat pembeli yang selesaiin pembayaran di hari yang sama dia checkout.', ex: 'Bayar hari ini, dapet bonus [nama bonus] langsung di email lu.', w: 'Bonus harus beneran dikasih dan batas waktunya beneran berlaku. Batas palsu bakal ketahuan dan bikin orang gak percaya lagi.' },
+      { t: 'Pembayaran otomatis', d: 'Aktifin QRIS, Virtual Account, dan e-wallet, terus tampilin logonya. Transfer manual bikin orang nunda, lalu lupa.' },
+      { t: 'Follow up yang belum bayar', d: 'Kirim WhatsApp 1 jam setelah checkout, dan sekali lagi besoknya. Nada ngingetin, bukan maksa.', ex: 'Halo kak, pesanan [produk] kakak udah kami siapin, tinggal selesaiin pembayarannya. Kalau ada kendala bayar, balas chat ini aja ya.' },
+      { t: 'Jelasin yang terjadi setelah bayar', d: 'Tulis langkahnya: akses dikirim ke email berapa menit setelah bayar, dan harus ngapain kalau belum masuk. Orang ragu bayar kalau gak tau habis itu dapet apa.' }
+    ],
+    form: [
+      { t: 'Maksimal 3 pertanyaan', d: 'Nama, nomor WhatsApp, dan satu pertanyaan penyaring cukup. Sisanya bisa ditanya waktu follow up.' },
+      { t: 'Intro form yang jelas', d: 'Tulis apa yang didapet setelah isi form dan kapan bakal dihubungi.', ex: 'Isi form 30 detik ini, tim kami hubungi lewat WhatsApp hari ini juga buat kirim [yang dijanjiin].' },
+      { t: 'Pilih tipe form sesuai masalah', d: 'Kalau lead banyak tapi asal isi, pakai tipe Higher intent. Kalau yang buka form banyak tapi jarang ngirim, tetap pakai More volume dan pendekin form-nya dulu.' },
+      { t: 'Halaman selesai yang ngasih langkah berikutnya', d: 'Di layar terakhir form, kasih tombol buat langsung chat WhatsApp atau buka halaman yang dijanjiin.' }
+    ],
+    lead: [
+      { t: 'Form 2–3 kolom', d: 'Nama dan WhatsApp biasanya cukup. Data lain ditanya pas follow up.' },
+      { t: 'Alasan isi form tepat di atas form', d: 'Satu kalimat yang ngejelasin apa yang didapet dan kapan.', ex: 'Tinggalin nomor WhatsApp lu, materinya gue kirim hari ini juga.' },
+      { t: 'Form di layar pertama', d: 'Taruh form di layar pertama, atau kasih tombol yang langsung turun ke form.' },
+      { t: 'Kurangi jalan keluar', d: 'Hapus menu dan link ke halaman lain di LP. Fokusnya cuma satu: isi form.' },
+      { t: 'Kalau ke WhatsApp, pesannya udah terisi', d: 'Tombol WhatsApp langsung buka chat dengan pesan yang udah keisi, jadi orang tinggal kirim.' }
+    ]
+  };
   function ftGet() { return Object.assign({}, FT_DEF, S.ft || {}); }
   function funnelCols() { return (S.src && S.src.cols) || {}; }
   function funnelSum(list) {
@@ -1699,6 +1758,14 @@ input[type=date].in{padding:0 10px}
         '<div class="note green" style="margin-top:12px">' + ic('check') + '<span><b>Yang dicoba duluan:</b> ' + esc(L2.act) + '</span></div>';
     } else why = '<p class="muted small">Belum ada tahap yang bocor dibanding patokan.</p>';
     $('fnWhy').innerHTML = why;
+    var fx = F.worst && FIX[F.worst.key];
+    $('fnFixC').hidden = !fx;
+    if (fx) $('fnFix').innerHTML = '<div class="fx">' + fx.map(function (f, i) {
+      return '<div class="fx-i"><b>' + esc(f.t) + '</b><p>' + esc(f.d) + '</p>' +
+        (f.ex ? '<div class="fx-ex"><small>Contoh kalimat<button type="button" data-fxcopy="' + i + '">Salin</button></small>' + esc(f.ex) + '</div>' : '') +
+        (f.w ? '<div class="fx-warn">' + esc(f.w) + '</div>' : '') + '</div>';
+    }).join('') + '</div>';
+    fnFixList = fx || [];
     // patokan
     var keys = F.tr.map(function (x) { return x.key; }).filter(Boolean), FT = ftGet();
     $('fnTargets').innerHTML = '<div class="fg">' + keys.map(function (k) {
@@ -2143,6 +2210,13 @@ input[type=date].in{padding:0 10px}
     var gw = $('guideWa'); if (gw) gw.href = waHelp('(tulis fitur yang bikin bingung)');
     $('pageTtl').parentNode.addEventListener('click', function (e) { if (e.target.closest('#nameBtn')) nameEdit(); });
     $('fnCamp').addEventListener('change', function (e) { fnCamp = e.target.value; renderFunnel(); });
+    $('fnFix').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-fxcopy]'); if (!b) return;
+      var f = fnFixList[+b.getAttribute('data-fxcopy')]; if (!f || !f.ex) return;
+      var ok = function () { toast('Contoh kalimat disalin'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(f.ex).then(ok, function () { toast('Gagal nyalin, blok teksnya manual ya', 'alert'); });
+      else toast('Gagal nyalin, blok teksnya manual ya', 'alert');
+    });
     $('fnTable').addEventListener('click', function (e) { var r = e.target.closest('[data-fn]'); if (r) { fnCamp = r.dataset.fn; renderFunnel(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
     $('fnTargets').addEventListener('input', function (e) {
       if (!e.target.classList.contains('ft')) return;
