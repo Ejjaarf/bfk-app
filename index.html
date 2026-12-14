@@ -96,6 +96,8 @@ svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .note.grey{background:var(--grey-50);color:var(--muted)}
 .note.blue{background:var(--pri-50);color:#1f3d99}
 .note+.note{margin-top:8px}
+.note .wa-link{color:inherit;font-weight:600;text-decoration:underline;white-space:nowrap}
+.support-card p{margin:0 0 12px;color:var(--muted);font-size:13.5px;line-height:1.55}
 
 /* ---------- forms ---------- */
 .f{display:block;margin-bottom:14px}
@@ -487,7 +489,7 @@ input[type=date].in{padding:0 10px}
   <div class="sb-foot">
     <div class="sync" id="syncInfo"></div>
     <div class="sb-nav"><button id="lockBtn" type="button"><svg class="i"><use href="#i-lock"/></svg><span id="lockLbl">Kunci aplikasi</span></button></div>
-    <p>v4.4 &middot; @ejjaarf</p>
+    <p><span id="appVer">v4.5</span> &middot; @ejjaarf</p>
   </div>
 </aside>
 <div class="scrim" id="scrim"></div>
@@ -697,6 +699,10 @@ input[type=date].in{padding:0 10px}
           <li>Ganti HP, ganti browser, atau hapus data browser, datanya ikut hilang.</li>
           <li>Pakai <b>Backup data</b> di menu samping buat simpan file cadangan, terus <b>Pulihkan backup</b> di perangkat lain.</li>
           <li>Import file baru bakal ganti campaign hasil import sebelumnya. Campaign yang lu tambah manual tetap ada.</li></ul></div>
+        <div class="card support-card"><h3>Masih mentok?</h3>
+          <p>Udah baca panduan di atas tapi masih bingung, atau nemu angka yang beda sama Ads Manager? Chat gue. Pesannya udah keisi, tinggal lengkapi langkah yang lu lakuin dan lampirin screenshot.</p>
+          <p class="small">Bantuan soal cara pakai aplikasi, bukan audit atau konsultasi iklan.</p>
+          <a class="btn" id="guideWa" href="https://wa.me/6287785845911" target="_blank" rel="noopener">Chat WhatsApp</a></div>
       </div>
     </section>
   </div>
@@ -724,6 +730,13 @@ input[type=date].in{padding:0 10px}
   var SUPABASE_URL = 'https://ggjdalczfltnloqioebd.supabase.co';
   var SUPABASE_KEY = 'sb_publishable_3359YHAEaytIpUMFvw2z7g_OBKsm25s';
   var SUPPORT_WA = '6287785845911';
+  // link WA dengan pesan terisi: versi, fitur, dan pesan error (kalau ada), biar gak perlu nanya bolak-balik
+  function waHelp(fitur, err) {
+    var v = (document.getElementById('appVer') || {}).textContent || '';
+    var t = 'Halo Ejja, saya pengguna Boncos Fix Kit (' + v + ').\n\nFitur: ' + fitur + (err ? '\nPesan error: ' + err : '') + '\nYang saya lakukan: \n\n(screenshot saya lampirkan)';
+    return 'https://wa.me/' + SUPPORT_WA + '?text=' + encodeURIComponent(t);
+  }
+  function waNote(fitur, err) { return ' <a class="wa-link" href="' + esc(waHelp(fitur, err)) + '" target="_blank" rel="noopener">Masih gagal? Chat WhatsApp</a>'; }
   /* Fitur AI "Jelasin ke gue". Ganti ke true kalau saldo API Claude udah diisi. */
   var AI_ENABLED = false;
   var KEY = 'bfk_app_v3', OLD_KEY = 'bfk_app_v2', GATE_KEY = 'bfk_access_v2';
@@ -2085,6 +2098,7 @@ input[type=date].in{padding:0 10px}
       }
     });
     // funnel
+    var gw = $('guideWa'); if (gw) gw.href = waHelp('(tulis fitur yang bikin bingung)');
     $('fnCamp').addEventListener('change', function (e) { fnCamp = e.target.value; renderFunnel(); });
     $('fnTable').addEventListener('click', function (e) { var r = e.target.closest('[data-fn]'); if (r) { fnCamp = r.dataset.fn; renderFunnel(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
     $('fnTargets').addEventListener('input', function (e) {
@@ -2437,7 +2451,7 @@ input[type=date].in{padding:0 10px}
     if (!f) return;
     $('impErr').innerHTML = '<div class="note grey">' + ic('clock') + '<span>Lagi baca file...</span></div>';
     readFile(f).then(function (p) { impLoad(p, f.name); $('impErr').innerHTML = ''; impRender(); })
-      .catch(function (err) { $('impErr').innerHTML = '<div class="note red">' + ic('alert') + '<span>' + esc(err && err.message ? err.message : 'File gak kebaca.') + '</span></div>'; $('impFile').value = ''; });
+      .catch(function (err) { var em = err && err.message ? err.message : 'File gak kebaca.'; $('impErr').innerHTML = '<div class="note red">' + ic('alert') + '<span>' + esc(em) + waNote('Import file (' + f.name + ')', em) + '</span></div>'; $('impFile').value = ''; });
   }
   function impRender() {
     var C = impCampaigns(), K = calc(), Dall = impDays('');
@@ -2650,7 +2664,7 @@ input[type=date].in{padding:0 10px}
         if (!m.accounts.some(function (a) { return a.id === m.account; })) m.account = (m.accounts.filter(function (a) { return a.account_status === 1; })[0] || m.accounts[0]).id;
         m.token = m.remember ? tok : null; save(); renderApiBox();
       });
-    }).catch(function (e) { metaToken = null; apiMsg('red', 'alert', esc(apiErr(e))); });
+    }).catch(function (e) { metaToken = null; var em = apiErr(e); apiMsg('red', 'alert', esc(em) + waNote('Tarik dari Meta (sambungin token)', em)); });
   }
   function apiPull() {
     var m = metaState(), r = apiRange();
@@ -2673,7 +2687,7 @@ input[type=date].in{padding:0 10px}
       if (!all.length) { renderApiBox(); apiMsg('amber', 'info', 'Gak ada data iklan di rentang tanggal ini.'); return; }
       impLoad(apiToTable(all), 'Meta API · ' + acc.name + ' · ' + dRange(r.since, r.until));
       $('impErr').innerHTML = ''; impRender();
-    }).catch(function (e) { apiBusy = false; renderApiBox(); apiMsg('red', 'alert', esc(apiErr(e))); });
+    }).catch(function (e) { apiBusy = false; renderApiBox(); var em = apiErr(e); apiMsg('red', 'alert', esc(em) + waNote('Tarik dari Meta (tarik data)', em)); });
   }
   function setImpMode(mo) {
     impMode = mo;
@@ -2750,7 +2764,7 @@ input[type=date].in{padding:0 10px}
     gateShow('<div class="logo-mark">' + ic('logo') + '</div><h1>Masuk ke Boncos Fix Kit</h1><p>Pakai email yang lu pakai waktu beli. Kode masuk dikirim ke email itu, tanpa password.</p>' +
       '<form id="gEmailF"><input class="in" id="gEmail" type="email" autocomplete="email" inputmode="email" placeholder="email@contoh.com"><button class="btn" style="width:100%;margin-top:12px" type="submit">Kirim kode masuk</button></form>' +
       '<div class="err" id="gateErr">' + (msg || '') + '</div>' +
-      '<p class="small muted" style="margin:14px 0 0">Belum beli atau email-nya gak kebaca? <a href="https://wa.me/' + SUPPORT_WA + '" target="_blank" rel="noopener">Chat WhatsApp</a></p>');
+      '<p class="small muted" style="margin:14px 0 0">Belum beli atau email-nya gak kebaca? <a href="' + esc(waHelp('Login, belum bisa masuk')) + '" target="_blank" rel="noopener">Chat WhatsApp</a></p>');
     var f = $('gEmailF');
     f.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -2778,7 +2792,7 @@ input[type=date].in{padding:0 10px}
       '<div class="gnote"><b>Belum masuk dalam 1–2 menit?</b> Cek folder <b>Spam</b> atau <b>Promosi</b>. Emailnya dari <b>ejjaarf.com</b>. Kalau ketemu di Spam, tandai "Bukan spam" biar kode berikutnya langsung masuk inbox.</div>' +
       '<form id="gCodeF"><input class="in" id="gCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Kode dari email" style="letter-spacing:.2em;font-weight:700"><button class="btn" style="width:100%;margin-top:12px" type="submit">Masuk</button></form>' +
       '<div class="err" id="gateErr"></div><div class="resend"><button class="link" id="gBack" type="button">Ganti email</button><button class="link" id="gResend" type="button" disabled>Kirim ulang kode</button></div>' +
-      '<p class="small muted" style="margin:14px 0 0">Udah cek Spam tapi tetap gak ada? <a href="https://wa.me/' + SUPPORT_WA + '" target="_blank" rel="noopener">Chat WhatsApp</a></p>');
+      '<p class="small muted" style="margin:14px 0 0">Udah cek Spam tapi tetap gak ada? <a href="' + esc(waHelp('Login, kode akses gak masuk ke email')) + '" target="_blank" rel="noopener">Chat WhatsApp</a></p>');
     $('gBack').addEventListener('click', function () { gateLogin(); });
     var rs = $('gResend'), left = 60, tick;
     function countdown() {
@@ -2817,7 +2831,7 @@ input[type=date].in{padding:0 10px}
   }
   function gateBlocked(email) {
     gateShow('<div class="logo-mark">' + ic('lock') + '</div><h1>Akses belum aktif</h1><p>Akun <b>' + esc(email || '') + '</b> belum terdaftar sebagai pembeli aktif. Kalau lu udah bayar, chat kami dan sertakan bukti pembeliannya.</p>' +
-      '<a class="btn" style="width:100%" href="https://wa.me/' + SUPPORT_WA + '" target="_blank" rel="noopener">Chat WhatsApp</a><button class="btn ghost" id="gOut" type="button" style="width:100%;margin-top:10px">Keluar</button>');
+      '<a class="btn" style="width:100%" href="' + esc(waHelp('Akses belum aktif (email: ' + (email || '-') + ')', 'Akses belum aktif')) + '" target="_blank" rel="noopener">Chat WhatsApp</a><button class="btn ghost" id="gOut" type="button" style="width:100%;margin-top:10px">Keluar</button>');
     $('gOut').addEventListener('click', function () { sb.auth.signOut().then(function () { gateLogin(); }); });
   }
   /* ===== bonus (cuma buat pembeli yang dapat kuota) ===== */
