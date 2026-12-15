@@ -559,7 +559,7 @@ input[type=date].in{padding:0 10px}
   <div class="sb-foot">
     <div class="sync" id="syncInfo"></div>
     <div class="sb-nav"><button id="lockBtn" type="button"><svg class="i"><use href="#i-lock"/></svg><span id="lockLbl">Kunci aplikasi</span></button></div>
-    <p><span id="appVer">v5.0</span> &middot; @ejjaarf</p>
+    <p><span id="appVer">v5.0.1</span> &middot; @ejjaarf</p>
   </div>
 </aside>
 <div class="scrim" id="scrim"></div>
@@ -926,14 +926,33 @@ input[type=date].in{padding:0 10px}
   /* ===== lingkup: campaign / grup produk ===== */
   function scopeCur() { return (S.scope && S.scope.cur) || ''; }
   function scopeGroup() { var sc = scopeCur(); if (sc.indexOf('g:') !== 0) return null; return (S.groups || []).filter(function (g) { return 'g:' + g.id === sc; })[0] || null; }
+  // nama campaign asli dari tiap baris (kalau import dihitung per ad set / iklan, induknya disimpan di c.parent)
+  function campKeys(c) { return c.parent && c.parent.length ? c.parent.concat([c.name]) : [c.name]; }
+  function entOf(n) { for (var i = 0; i < S.camps.length; i++) if (S.camps[i].name === n) return S.camps[i]; return null; }
+  function keysOf(n) { var e = entOf(n); return e ? campKeys(e) : [n]; }
+  function campList() {
+    var m = {}, out = [];
+    S.camps.forEach(function (c) {
+      var ks = c.parent && c.parent.length ? c.parent : [c.name], sp = (num(c.spend) || 0) / ks.length;
+      ks.forEach(function (k) { if (!k) return; if (!m[k]) { m[k] = { name: k, spend: 0, type: c.type }; out.push(m[k]); } m[k].spend += sp; });
+    });
+    return out.sort(function (a, b) { return b.spend - a.spend; });
+  }
+  function campExists(n) { return S.camps.some(function (c) { return campKeys(c).indexOf(n) > -1; }); }
   function scopeNames() {
     var sc = scopeCur(); if (!sc) return null;
-    if (sc.indexOf('c:') === 0) { var n = sc.slice(2); return S.camps.some(function (c) { return c.name === n; }) ? [n] : null; }
+    if (sc.indexOf('c:') === 0) { var n = sc.slice(2); return campExists(n) ? [n] : null; }
     var g = scopeGroup(); return g ? g.camps.slice() : null;
   }
-  function inScope(n) { var s = scopeNames(); return !s || s.indexOf(n) > -1; }
-  function SC() { var s = scopeNames(); return s ? S.camps.filter(function (c) { return s.indexOf(c.name) > -1; }) : S.camps; }
-  function grpOf(n) { var sg = scopeGroup(); if (sg && sg.camps.indexOf(n) > -1) return sg; return (S.groups || []).filter(function (g) { return g.camps.indexOf(n) > -1; })[0] || null; }
+  function hit(keys, s) { for (var i = 0; i < keys.length; i++) if (s.indexOf(keys[i]) > -1) return true; return false; }
+  function inScope(n) { var s = scopeNames(); return !s || hit(keysOf(n), s); }
+  function SC() { var s = scopeNames(); return s ? S.camps.filter(function (c) { return hit(campKeys(c), s); }) : S.camps; }
+  function adKeys(a) { var k = (a.camps && a.camps.length ? a.camps : (a.camp ? [a.camp].concat(a.camp.split(', ')) : [])).slice(); return k.concat(a.sets || [], [a.name]); }
+  function grpOf(n) {
+    var ks = keysOf(n), sg = scopeGroup();
+    if (sg && hit(ks, sg.camps)) return sg;
+    return (S.groups || []).filter(function (g) { return hit(ks, g.camps); })[0] || null;
+  }
   function calcSrc() {
     var g = scopeGroup(); if (g) return g.calc;
     var sc = scopeCur(); if (sc.indexOf('c:') === 0) { var gg = grpOf(sc.slice(2)); if (gg) return gg.calc; }
@@ -946,7 +965,7 @@ input[type=date].in{padding:0 10px}
     if (sc.indexOf('c:') === 0 && scopeNames()) return sc.slice(2);
     return 'Semua campaign';
   }
-  function mixedCalc() { return !scopeNames() && (S.groups || []).some(function (g) { return g.camps.some(function (n) { return S.camps.some(function (c) { return c.name === n; }); }); }); }
+  function mixedCalc() { return !scopeNames() && (S.groups || []).some(function (g) { return g.camps.some(campExists); }); }
   function setScope(v) {
     S.scope = { cur: v || '' }; save(); fillCalc(); renderAll();
   }
@@ -1974,7 +1993,7 @@ input[type=date].in{padding:0 10px}
   }
   function adsList() {
     var l = (S.ads && S.ads.list) || [], s = scopeNames();
-    return s ? l.filter(function (a) { return (a.camp || '').split(', ').some(function (n) { return s.indexOf(n) > -1; }); }) : l;
+    return s ? l.filter(function (a) { return hit(adKeys(a), s); }) : l;
   }
   function adsCols() { return (S.ads && S.ads.cols) || {}; }
   function adDerive(a) {
@@ -2009,7 +2028,7 @@ input[type=date].in{padding:0 10px}
   function labRows() {
     var K = calc(), list = adsList(), D = list.map(adDerive);
     var med = { ctr: median(list.map(function (a, i) { return a.impr >= 1000 ? D[i].ctr : null; })), hook: median(list.map(function (a, i) { return a.impr >= 1000 ? D[i].hook : null; })) };
-    return list.map(function (a, i) { var n = (a.camp || '').split(', ')[0]; return { a: a, d: D[i], j: adJudge(a, D[i], n && grpOf(n) ? calcFor(n) : K, med) }; });
+    return list.map(function (a, i) { var n = (a.camps && a.camps[0]) || a.camp || ''; return { a: a, d: D[i], j: adJudge(a, D[i], n && grpOf(n) ? calcFor(n) : K, med) }; });
   }
   function labEmpty() {
     return '<div class="card">' + emptyBlock('flask', 'Belum ada data per creative', 'Fitur ini butuh export di level <b>Ad</b> (ada kolom Ad name). Buat creative video, tambahin kolom 3-second video plays dan ThruPlays biar hook rate dan hold rate kehitung.', '<button class="btn" data-go="import" type="button">' + ic('upload') + 'Import data</button>') + '</div>';
@@ -2044,7 +2063,7 @@ input[type=date].in{padding:0 10px}
     var rows = labRows(), K = calc(), cols = adsCols();
     if (!rows.length) { body.innerHTML = labEmpty(); return; }
     var cnt = { all: rows.length, win: 0, go: 0, watch: 0, kill: 0, wait: 0 }, killSpend = 0, camps = {};
-    rows.forEach(function (r) { cnt[r.j.s]++; if (r.j.s === 'kill') killSpend += r.a.spend; (r.a.camp || '').split(', ').forEach(function (c) { if (c) camps[c] = 1; }); });
+    rows.forEach(function (r) { cnt[r.j.s]++; if (r.j.s === 'kill') killSpend += r.a.spend; (r.a.camps && r.a.camps.length ? r.a.camps : [r.a.camp]).forEach(function (c) { if (c) camps[c] = 1; }); });
     var lead = K.lead, cl = lead ? 'CPL' : 'CPA';
     var h = '<div class="kpis k4">' +
       kpiCard('megaphone', 'Creative dites', int(rows.length), Object.keys(camps).length ? 'Dari ' + Object.keys(camps).length + ' campaign' : '&nbsp;') +
@@ -2683,17 +2702,19 @@ input[type=date].in{padding:0 10px}
     };
   }
   function impCampaigns() {
-    var K = calc(), g = {}, order = [];
+    var K = calc(), g = {}, order = [], P = {};
+    var wantP = IMP.level && IMP.level !== 'campaign' && IMP.map.campaign != null;
     IMP._sv = startVaries();
     IMP.data.forEach(function (r) {
       if (skipRow(r)) return;
       var n = rowName(r) || 'Semua campaign';
       if (!g[n]) { g[n] = blankAgg(); order.push(n); }
       addRow(g[n], r);
+      if (wantP) { var pc = String(cell(r, 'campaign') || '').trim().slice(0, 140); if (pc) { if (!P[n]) P[n] = {}; P[n][pc] = 1; } }
     });
     return order.map(function (n) {
       var f = finish(g[n]), k = f.kinds;
-      f.name = n;
+      f.name = n; f.parent = P[n] ? Object.keys(P[n]).slice(0, 10) : null;
       f.type = k.lead ? 'lead' : k.sales ? 'sales' : /lead|prospek/i.test(f.obj) ? 'lead' : (K.lead ? 'lead' : 'sales');
       f.other = k.other && !k.lead && !k.sales;
       return f;
@@ -2789,7 +2810,8 @@ input[type=date].in{padding:0 10px}
         budget: c.budget != null ? rpS(c.budget) : '', spend: rpS(c.spend), cpm: c.cpm != null ? rpS(c.cpm) : '',
         ctr: c.ctr != null ? dS(c.ctr, 2) : '', cpa: c.cpa != null && !c.other ? rpS(c.cpa) : '',
         roas: c.type === 'lead' || c.roas == null ? '' : dS(c.roas, 2),
-        m: { impr: IMP.map.impr != null ? c.impr : null, clicks: IMP.map.clicks != null ? c.clicks : null, conv: c.other ? null : c.conv, value: c.type === 'lead' ? null : c.value, lpv: c.lpv, atc: c.atc, ic: c.ic } };
+        m: { impr: IMP.map.impr != null ? c.impr : null, clicks: IMP.map.clicks != null ? c.clicks : null, conv: c.other ? null : c.conv, value: c.type === 'lead' ? null : c.value, lpv: c.lpv, atc: c.atc, ic: c.ic },
+        parent: c.parent && c.parent.length ? c.parent : undefined, lvl: IMP.level || 'campaign' };
     });
     // data harian per campaign
     IMP._sv = startVaries();
@@ -2819,19 +2841,21 @@ input[type=date].in{padding:0 10px}
       IMP.data.forEach(function (r) {
         if (skipRow(r)) return;
         var an = String(cell(r, 'ad') || '').trim(); if (!an || /^(total|hasil dari|results from)/i.test(an)) return;
-        if (!ga[an]) { ga[an] = { agg: blankAgg(), camps: {} }; ordA.push(an); }
+        if (!ga[an]) { ga[an] = { agg: blankAgg(), camps: {}, sets: {} }; ordA.push(an); }
         addRow(ga[an].agg, r);
-        var cn = String(cell(r, 'campaign') || cell(r, 'adset') || '').trim(); if (cn) ga[an].camps[cn] = 1;
+        var cn = String(cell(r, 'campaign') || cell(r, 'adset') || '').trim().slice(0, 140); if (cn) ga[an].camps[cn] = 1;
+        var sn = IMP.map.adset != null ? String(cell(r, 'adset') || '').trim().slice(0, 140) : ''; if (sn) ga[an].sets[sn] = 1;
       });
       var alist = ordA.map(function (an, i) {
         var f = finish(ga[an].agg), k = f.kinds, other = k.other && !k.lead && !k.sales;
-        return { id: 'a' + i, name: an.slice(0, 160), camp: Object.keys(ga[an].camps).slice(0, 3).join(', '), spend: f.spend,
+        var cl = Object.keys(ga[an].camps);
+        return { id: 'a' + i, name: an.slice(0, 160), camp: cl.slice(0, 3).join(', '), camps: cl.slice(0, 10), sets: Object.keys(ga[an].sets).slice(0, 10), spend: f.spend,
           impr: IMP.map.impr != null ? f.impr : null, clicks: IMP.map.clicks != null ? f.clicks : null, conv: other ? null : f.conv,
           value: f.value, v3s: f.v3s, thru: f.thru, type: k.lead ? 'lead' : k.sales ? 'sales' : (K.lead ? 'lead' : 'sales') };
       }).filter(function (a) { return a.spend > 0; }).sort(function (a, b) { return b.spend - a.spend; }).slice(0, 300);
       S.ads = { fname: IMP.fname, at: Date.now(), list: alist, cols: { v3s: IMP.map.v3s != null, thru: IMP.map.thru != null } };
     }
-    S.src = { fname: IMP.fname, at: Date.now(), start: start, end: end, cols: { lpv: IMP.map.lpv != null, atc: IMP.map.atc != null, ic: IMP.map.ic != null } };
+    S.src = { fname: IMP.fname, at: Date.now(), start: start, end: end, level: IMP.level || 'campaign', cols: { lpv: IMP.map.lpv != null, atc: IMP.map.atc != null, ic: IMP.map.ic != null } };
     var t = totals(made);
     S.imports.unshift({ fname: IMP.fname, at: S.src.at, start: start, end: end, camps: made.length, spend: t.spend, roas: t.roas });
     S.imports = S.imports.slice(0, 12);
@@ -3254,18 +3278,18 @@ input[type=date].in{padding:0 10px}
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pop.classList.contains('on')) scopeClose(); });
   }
-  function scVisible() { return S.camps.map(function (c) { return c.name; }).filter(function (n, i, a) { return n && a.indexOf(n) === i && (!scQ || n.toLowerCase().indexOf(scQ) > -1); }); }
+  function scVisible() { return campList().map(function (c) { return c.name; }).filter(function (n) { return !scQ || n.toLowerCase().indexOf(scQ) > -1; }); }
   function scopeOpen() { scEdit = null; scopeDraw(); $('scopePop').classList.add('on'); var f = $('scopeCard').querySelector('.sc-opt.on') || $('scopeCard').querySelector('.sc-opt'); if (f) f.focus(); }
   function scopeClose() { $('scopePop').classList.remove('on'); scEdit = null; try { $('scopeBtn').focus(); } catch (e) {} }
   function scopeDraw(listOnly) {
     var card = $('scopeCard'), cur = scopeCur();
     if (scEdit) {
       var chk = scVisible().map(function (n) {
-        var c = S.camps.filter(function (x) { return x.name === n; })[0] || {};
-        return '<label><input type="checkbox" data-scc="' + esc(n) + '"' + (scEdit.camps.indexOf(n) > -1 ? ' checked' : '') + '><span>' + esc(n) + '</span><small>' + (num(c.spend) > 0 ? rpShort(num(c.spend)) : '') + '</small></label>';
+        var c = campList().filter(function (x) { return x.name === n; })[0] || {};
+        return '<label><input type="checkbox" data-scc="' + esc(n) + '"' + (scEdit.camps.indexOf(n) > -1 ? ' checked' : '') + '><span>' + esc(n) + '</span><small>' + (c.spend > 0 ? rpShort(c.spend) : '') + '</small></label>';
       }).join('') || '<p class="muted small" style="padding:12px">Gak ada campaign yang namanya mengandung kata itu.</p>';
       if (listOnly && $('scChk')) { $('scChk').innerHTML = chk; $('scCnt').textContent = scEdit.camps.length + ' dipilih'; return; }
-      var gone = scEdit.camps.filter(function (n) { return !S.camps.some(function (c) { return c.name === n; }); });
+      var gone = scEdit.camps.filter(function (n) { return !campExists(n); });
       card.innerHTML = '<h3 id="scopeT">' + (scEdit.id ? 'Ubah grup produk' : 'Grup produk baru') + '</h3>' +
         '<p>Gabungin campaign yang jual produk yang sama. Grup ini punya Kalkulator sendiri, jadi batas CPA tiap produk gak kecampur.</p>' +
         '<div class="sc-body"><label class="f"><span>Nama produk</span><input class="in" id="scName" maxlength="40" placeholder="Contoh: Ebook Diet" value="' + esc(scEdit.name) + '"></label>' +
@@ -3280,17 +3304,20 @@ input[type=date].in{padding:0 10px}
     }
     function opt(v, title, sub) { return '<button class="sc-opt' + (cur === v ? ' on' : '') + '" type="button" data-sc="' + esc(v) + '"><i></i><span><b>' + esc(title) + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span></button>'; }
     var h = '<h3 id="scopeT">Lingkup data</h3><p>Pilih produk atau campaign yang mau dibedah. Dashboard, Campaign, Tren, Funnel, dan Lab Creative ikut nyaring.</p><div class="sc-body">';
-    h += opt('', 'Semua campaign', S.camps.length + ' campaign');
+    var CL = campList();
+    h += opt('', 'Semua campaign', CL.length + ' campaign');
     h += '<div class="sc-h"><span>Produk</span>' + (DEMO ? '' : '<button class="link" type="button" data-scnew="1">' + ic('plus') + 'Buat grup produk</button>') + '</div>';
     if (S.groups.length) h += S.groups.map(function (g) {
-      var have = g.camps.filter(function (n) { return S.camps.some(function (c) { return c.name === n; }); }).length, K = calcOf(g.calc);
+      var have = g.camps.filter(campExists).length, K = calcOf(g.calc);
       return '<div class="sc-row">' + opt('g:' + g.id, g.name, have + ' campaign' + (have < g.camps.length ? ' (dari ' + g.camps.length + ')' : '') + (K.cpaMax > 0 ? ' · ' + (K.lead ? 'CPL' : 'CPA') + ' maks ' + rpShort(K.cpaMax) : '')) + '<button class="link" type="button" data-scedit="' + esc(g.id) + '">Ubah</button></div>';
     }).join('');
     else h += '<p class="muted small" style="margin:2px 2px 4px">' + (DEMO ? 'Grup produk bisa dibuat setelah lu pakai data sendiri.' : 'Belum ada. Kalau satu akun iklan dipakai buat beberapa produk, gabungin campaign per produk biar dibedah terpisah dan punya batas CPA sendiri.') + '</p>';
     h += '<div class="sc-h"><span>Campaign</span></div>';
-    h += S.camps.filter(function (c) { return c.name; }).slice().sort(function (a, b) { return (num(b.spend) || 0) - (num(a.spend) || 0); }).map(function (c) {
-      return opt('c:' + c.name, c.name, (c.type === 'lead' ? 'Lead gen' : 'Penjualan') + (num(c.spend) > 0 ? ' · spend ' + rpShort(num(c.spend)) : '') + (grpOf(c.name) && !scopeGroup() ? ' · ' + esc(grpOf(c.name).name) : ''));
+    h += CL.filter(function (c) { return c.name; }).map(function (c) {
+      var gg = (S.groups || []).filter(function (g) { return g.camps.indexOf(c.name) > -1; })[0];
+      return opt('c:' + c.name, c.name, (c.type === 'lead' ? 'Lead gen' : 'Penjualan') + (c.spend > 0 ? ' · spend ' + rpShort(c.spend) : '') + (gg && !scopeGroup() ? ' · ' + esc(gg.name) : ''));
     }).join('');
+    if (S.src && S.src.level && S.src.level !== 'campaign' && !S.camps.some(function (c) { return c.parent && c.parent.length; })) h += '<p class="small muted" style="margin:10px 2px 0">Data terakhir dihitung per ' + (S.src.level === 'ad' ? 'iklan' : 'ad set') + ' dan diimport sebelum v5.0.1, jadi nama campaign-nya belum kebaca. Import ulang sekali biar lingkup bisa nyaring per campaign.</p>';
     card.innerHTML = h + '</div>';
   }
   var started = false;
