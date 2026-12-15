@@ -559,7 +559,7 @@ input[type=date].in{padding:0 10px}
   <div class="sb-foot">
     <div class="sync" id="syncInfo"></div>
     <div class="sb-nav"><button id="lockBtn" type="button"><svg class="i"><use href="#i-lock"/></svg><span id="lockLbl">Kunci aplikasi</span></button></div>
-    <p><span id="appVer">v5.0.1</span> &middot; @ejjaarf</p>
+    <p><span id="appVer">v5.1</span> &middot; @ejjaarf</p>
   </div>
 </aside>
 <div class="scrim" id="scrim"></div>
@@ -604,6 +604,7 @@ input[type=date].in{padding:0 10px}
     <!-- CAMPAIGN -->
     <section class="view" id="v-camps">
       <div class="toolbar">
+        <div id="campLv"></div>
         <div class="seg" id="campSeg"></div>
         <div class="tb-r">
           <label class="search"><svg class="i"><use href="#i-search"/></svg><input id="campQ" placeholder="Cari campaign" autocomplete="off"></label>
@@ -638,7 +639,7 @@ input[type=date].in{padding:0 10px}
     <section class="view" id="v-funnel">
       <div id="fnEmpty"></div>
       <div class="stack" id="fnBody">
-        <div class="toolbar" style="margin:0"><label class="selbox"><span>Campaign</span><select id="fnCamp"></select></label></div>
+        <div class="toolbar" style="margin:0"><label class="selbox"><span id="fnCampL">Campaign</span><select id="fnCamp"></select></label><div id="fnLv"></div></div>
         <div id="fnNotes"></div>
         <div id="fnVerdict"></div>
         <div class="fn-grid">
@@ -649,7 +650,7 @@ input[type=date].in{padding:0 10px}
           </div>
         </div>
         <div class="card" id="fnFixC"><div class="card-h"><div><h3>Ide perbaikan buat tahap ini</h3><p>Pilih 1–2 yang paling gampang dijalanin, terapin, lalu bandingin angka tahap ini minggu depan.</p></div></div><div id="fnFix"></div></div>
-        <div class="card flush tbl-wrap"><div class="card-h"><div><h3>Funnel per campaign</h3><p>Klik baris buat bedah satu campaign.</p></div></div><div id="fnTable"></div></div>
+        <div class="card flush tbl-wrap"><div class="card-h"><div><h3 id="fnTblH">Funnel per campaign</h3><p id="fnTblS">Klik baris buat bedah satu campaign.</p></div></div><div id="fnTable"></div></div>
         <div class="card"><div class="card-h"><div><h3>Patokan tiap tahap</h3><p>Angka awal ini cuma titik mulai, bukan benchmark industri. Paling akurat pakai hasil terbaik atau rata-rata akun lu sendiri.</p></div></div><div id="fnTargets"></div></div>
       </div>
     </section>
@@ -948,6 +949,29 @@ input[type=date].in{padding:0 10px}
   function inScope(n) { var s = scopeNames(); return !s || hit(keysOf(n), s); }
   function SC() { var s = scopeNames(); return s ? S.camps.filter(function (c) { return hit(campKeys(c), s); }) : S.camps; }
   function adKeys(a) { var k = (a.camps && a.camps.length ? a.camps : (a.camp ? [a.camp].concat(a.camp.split(', ')) : [])).slice(); return k.concat(a.sets || [], [a.name]); }
+  function calcForE(c) {
+    var ks = campKeys(c), sg = scopeGroup();
+    var g = sg && hit(ks, sg.camps) ? sg : (S.groups || []).filter(function (x) { return hit(ks, x.camps); })[0];
+    return calcOf(g ? g.calc : S.calc);
+  }
+  /* ===== level: campaign / ad set / iklan ===== */
+  var lvView = '', LV_LABEL = { campaign: 'Campaign', adset: 'Ad set', ad: 'Iklan' };
+  function baseLv() { return (S.src && S.src.level) || 'campaign'; }
+  function lvAvail() { var b = baseLv(), out = []; ['campaign', 'adset', 'ad'].forEach(function (L) { if (L === b || (S.lv && S.lv[L] && S.lv[L].length)) out.push(L); }); return out; }
+  function curLv() { var a = lvAvail(); if (a.indexOf(lvView) < 0) lvView = a.indexOf(baseLv()) > -1 ? baseLv() : a[0]; return lvView; }
+  function ENT() { var L = curLv(), list = L === baseLv() ? S.camps : S.lv[L], s = scopeNames(); return s ? list.filter(function (c) { return hit(campKeys(c), s); }) : list; }
+  function findEnt(id) {
+    var c = S.camps.find(function (x) { return x.id === id; }); if (c) return c;
+    var lv = S.lv || {}, ks = Object.keys(lv);
+    for (var i = 0; i < ks.length; i++) { var f = (lv[ks[i]] || []).find(function (x) { return x.id === id; }); if (f) return f; }
+    return null;
+  }
+  function lvSeg() {
+    var a = lvAvail(), L = curLv();
+    if (a.length < 2) return S.src && S.lv === undefined && S.camps.some(function (c) { return c.src !== 'manual'; }) ? '<span class="small muted">Mau lihat per ad set atau iklan? Import ulang sekali.</span>' : '';
+    return '<div class="seg lv-seg">' + a.map(function (x) { return '<button type="button" data-lv="' + x + '" class="' + (L === x ? 'on' : '') + '">' + LV_LABEL[x] + '</button>'; }).join('') + '</div>';
+  }
+  function lvWord(n) { var L = curLv(); return L === 'ad' ? 'iklan' : L === 'adset' ? 'ad set' : 'campaign'; }
   function grpOf(n) {
     var ks = keysOf(n), sg = scopeGroup();
     if (sg && hit(ks, sg.camps)) return sg;
@@ -1089,9 +1113,9 @@ input[type=date].in{padding:0 10px}
     var t = h >= 80 ? 'green' : h >= 60 ? 'amber' : 'red';
     return '<span class="hb ' + t + '"><i><b style="width:' + h + '%"></b></i>' + h + '</span>';
   }
-  function campsAudited() {
+  function campsAudited(byLv) {
     var K = calc();
-    return SC().map(function (c) { return { c: c, a: audit(c, grpOf(c.name) ? calcFor(c.name) : K) }; });
+    return (byLv ? ENT() : SC()).map(function (c) { return { c: c, a: audit(c, calcForE(c)) }; });
   }
 
   /* ===== engine: total & tren ===== */
@@ -1366,7 +1390,7 @@ input[type=date].in{padding:0 10px}
   function campTable(rows, opts) {
     var K = calc(), lead = K.lead;
     var compact = opts && opts.compact;
-    var cols = [['name', 'Campaign', 'l'], ['spend', 'Spend'], ['ctr', 'CTR'], ['cpm', 'CPM'], ['cpa', lead ? 'CPL' : 'CPA'], ['roas', 'ROAS'], ['health', 'Health'], ['status', 'Status', 'l']];
+    var cols = [['name', opts && opts.lvl ? LV_LABEL[opts.lvl] : 'Campaign', 'l'], ['spend', 'Spend'], ['ctr', 'CTR'], ['cpm', 'CPM'], ['cpa', lead ? 'CPL' : 'CPA'], ['roas', 'ROAS'], ['health', 'Health'], ['status', 'Status', 'l']];
     if (compact) cols = cols.filter(function (c) { return c[0] !== 'cpm' && c[0] !== 'health'; });
     var showCol = {}; cols.forEach(function (c) { showCol[c[0]] = 1; });
     var h = '<div class="scroll"><table class="dt cards"><thead><tr>' + cols.map(function (c) {
@@ -1376,7 +1400,7 @@ input[type=date].in{padding:0 10px}
     h += rows.map(function (x) {
       var c = x.c, a = x.a;
       return '<tr class="click" data-id="' + esc(c.id) + '">' +
-        '<td class="c-name"><b>' + esc(c.name || 'Tanpa nama') + '</b><small>' + (c.type === 'lead' ? 'Lead gen' : 'Penjualan') + (c.src === 'manual' ? ' · manual' : '') + '</small></td>' +
+        '<td class="c-name"><b>' + esc(c.name || 'Tanpa nama') + '</b><small>' + (c.type === 'lead' ? 'Lead gen' : 'Penjualan') + (c.src === 'manual' ? ' · manual' : '') + (c.lvx && c.parent && c.parent.length ? ' · ' + esc(c.parent[0]) : '') + '</small></td>' +
         '<td data-l="Spend">' + rp(num(c.spend)) + '</td>' +
         '<td data-l="CTR">' + (has(num(c.ctr, true)) ? dec(num(c.ctr, true), 2) + '%' : '–') + '</td>' +
         (showCol.cpm ? '<td data-l="CPM">' + rp(num(c.cpm)) + '</td>' : '') +
@@ -1490,8 +1514,11 @@ input[type=date].in{padding:0 10px}
     return num(c[k]) || 0;
   }
   function renderCamps() {
-    var AC = campsAudited(), cnt = { all: AC.length, scale: 0, watch: 0, stop: 0, wait: 0 };
+    var AC = campsAudited(true), cnt = { all: AC.length, scale: 0, watch: 0, stop: 0, wait: 0 }, L = curLv();
     AC.forEach(function (x) { cnt[(ST[x.a.status] || ST['TUNGGU DATA']).g]++; });
+    $('campLv').innerHTML = lvSeg(); $('campLv').style.display = $('campLv').innerHTML ? '' : 'none';
+    $('campQ').placeholder = 'Cari ' + lvWord();
+    $('addCamp').style.display = L !== baseLv() ? 'none' : '';
     $('campSeg').innerHTML = GROUPS.map(function (g) { return '<button type="button" data-f="' + g[0] + '" class="' + (campFilter === g[0] ? 'on' : '') + '">' + g[1] + '<span>' + cnt[g[0]] + '</span></button>'; }).join('');
     var rows = AC.filter(function (x) { return campFilter === 'all' || (ST[x.a.status] || ST['TUNGGU DATA']).g === campFilter; })
       .filter(function (x) { return !campQ || (x.c.name || '').toLowerCase().indexOf(campQ) > -1; });
@@ -1499,13 +1526,13 @@ input[type=date].in{padding:0 10px}
     var card = $('campCard');
     if (!AC.length) card.innerHTML = emptyBlock('megaphone', 'Belum ada campaign', 'Import hasil export Ads Manager, atau tambah campaign manual kalau cuma mau cek satu-dua campaign.', '<button class="btn" data-go="import" type="button">' + ic('upload') + 'Import data</button><button class="btn ghost" data-add="1" type="button">' + ic('plus') + 'Tambah manual</button>');
     else if (!rows.length) card.innerHTML = emptyBlock('search', 'Gak ada yang cocok', 'Gak ada campaign dengan filter atau kata kunci ini.', '<button class="btn ghost sm" data-f="all" type="button">Tampilkan semua</button>');
-    else card.innerHTML = campTable(rows, { sortable: true, sort: campSort, dir: campDir });
+    else card.innerHTML = (L !== baseLv() ? '<div class="note blue" style="margin:14px 16px 0">' + ic('info') + '<span>Status ' + lvWord() + ' dinilai pakai aturan yang sama dengan campaign. Kalau campaign-nya pakai CBO, budget diatur Meta di level campaign, jadi ' + lvWord() + ' yang statusnya jelek belum tentu perlu dimatiin. Bandingin dulu sama ' + lvWord() + ' lain di campaign yang sama.</span></div>' : '') + campTable(rows, { sortable: true, sort: campSort, dir: campDir, lvl: L });
   }
 
   /* ===== drawer ===== */
   var drId = null;
   function openDrawer(id) {
-    var c = S.camps.find(function (x) { return x.id === id; }); if (!c) return;
+    var c = findEnt(id); if (!c) return;
     drId = id; renderDrawer(true);
     $('drawer').classList.add('on');
   }
@@ -1516,7 +1543,7 @@ input[type=date].in{padding:0 10px}
       '<input class="in df" data-k="' + k + '" inputmode="' + mode + '" value="' + esc(val) + '">' + (suf ? '<i>' + suf + '</i>' : '') + '</div></label>';
   }
   function drawerResult(c) {
-    var a = audit(c, calcFor(c.name)), s = ST[a.status] || ST['TUNGGU DATA'], sc = a.scores, lead = c.type === 'lead';
+    var a = audit(c, calcForE(c)), s = ST[a.status] || ST['TUNGGU DATA'], sc = a.scores, lead = c.type === 'lead';
     function bar(lbl, v) {
       var t = !has(v) ? 'grey' : v >= 80 ? 'green' : v >= 60 ? 'amber' : 'red';
       return '<div class="' + t + '"><span>' + lbl + '</span><i><b style="width:' + (has(v) ? v : 0) + '%"></b></i><em>' + (has(v) ? v : '–') + '</em></div>';
@@ -1577,7 +1604,7 @@ input[type=date].in{padding:0 10px}
   }
   function aiBox(c) {
     if (!aiOk()) return '';
-    var a = audit(c, calcFor(c.name));
+    var a = audit(c, calcForE(c));
     var head = '<div class="ai-h">' + ic('spark') + 'Jelasin ke gue</div>';
     if (a.status === 'TUNGGU DATA' || a.status === 'ISI KALKULATOR')
       return '<div class="aibox">' + head + '<p class="ai-sub" style="margin:0">Lengkapi data campaign' + (a.status === 'ISI KALKULATOR' ? ' dan isi Kalkulator' : '') + ' dulu. Setelah statusnya keluar, AI bisa jelasin kenapa dan apa yang perlu dilakuin.</p></div>';
@@ -1620,11 +1647,18 @@ input[type=date].in{padding:0 10px}
     }).catch(function () { fail(''); });
   }
   function renderDrawer(full) {
-    var c = S.camps.find(function (x) { return x.id === drId; }); if (!c) return;
-    $('drType').textContent = (c.type === 'lead' ? 'Lead gen' : 'Penjualan') + ' · ' + (c.src === 'manual' ? 'diisi manual' : 'dari import');
+    var c = findEnt(drId); if (!c) return;
+    $('drType').textContent = (c.lvx ? LV_LABEL[c.lvx] + ' · ' : '') + (c.type === 'lead' ? 'Lead gen' : 'Penjualan') + ' · ' + (c.src === 'manual' ? 'diisi manual' : 'dari import');
     $('drName').textContent = c.name || 'Campaign baru';
     if (!full) { $('drRes').innerHTML = drawerResult(c); var ab = $('drAi'); if (ab) ab.innerHTML = aiBox(c); return; }
     var lead = c.type === 'lead';
+    if (c.lvx) {
+      $('drBody').innerHTML = '<div id="drRes">' + drawerResult(c) + '</div>' +
+        '<div class="dr-sec"><h4>Data ' + LV_LABEL[c.lvx].toLowerCase() + '</h4>' + (c.parent && c.parent.length ? '<p class="small muted" style="margin:-4px 0 12px">Campaign: ' + esc(c.parent.join(', ')) + '</p>' : '') +
+        '<div class="limits">' + [['Spend', rp(num(c.spend))], ['CPM', rp(num(c.cpm))], ['CTR (link)', has(num(c.ctr, true)) ? c.ctr + '%' : '–'], [lead ? 'CPL' : 'CPA', rp(num(c.cpa))]].concat(lead ? [] : [['ROAS', has(num(c.roas, true)) ? c.roas + 'x' : '–']]).map(function (x) { return '<div><span>' + x[0] + '</span><b>' + x[1] + '</b></div>'; }).join('') + '</div>' +
+        '<p class="small muted" style="margin-top:12px">Angka ' + LV_LABEL[c.lvx].toLowerCase() + ' diambil langsung dari import, jadi gak bisa diubah di sini.</p></div>';
+      return;
+    }
     $('drBody').innerHTML = '<div id="drRes">' + drawerResult(c) + '</div><div id="drAi">' + aiBox(c) + '</div>' +
       '<div class="dr-sec"><h4>Data campaign</h4>' + (c.src !== 'manual' ? '<p class="small muted" style="margin:-4px 0 12px">Angka dari file import. Kalau lu ubah, hasilnya langsung dihitung ulang.</p>' : '') +
       '<div class="fg">' +
@@ -1830,7 +1864,9 @@ input[type=date].in{padding:0 10px}
     return x.ratio >= .95 ? 'green' : x.ratio >= .7 ? 'amber' : 'red';
   }
   function renderFunnel() {
-    var K = calc(), cols = funnelCols(), imported = SC().filter(function (c) { return c.src !== 'manual' && num(c.spend) > 0 && c.m; });
+    var K = calc(), cols = funnelCols(), imported = ENT().filter(function (c) { return c.src !== 'manual' && num(c.spend) > 0 && c.m; });
+    $('fnLv').innerHTML = lvSeg(); $('fnCampL').textContent = LV_LABEL[curLv()];
+    $('fnTblH').textContent = 'Funnel per ' + lvWord(); $('fnTblS').textContent = 'Klik baris buat bedah satu ' + lvWord() + '.' + (curLv() === 'ad' ? ' Di level iklan sampel tiap tahap biasanya kecil, jadi pakai buat lihat pola, bukan buat vonis.' : '');
     var empty = $('fnEmpty'), body = $('fnBody');
     if (!imported.length) {
       body.style.display = 'none';
@@ -1849,7 +1885,7 @@ input[type=date].in{padding:0 10px}
     var group0 = gm[gSel];
     var bad = group0.filter(function (c) { return funnelCalc(funnelSum([c]), gSel).anomalies.length; });
     var group = group0.length > bad.length ? group0.filter(function (c) { return bad.indexOf(c) < 0; }) : group0;
-    var gOpt = gKeys.map(function (k) { return '<option value="__g:' + k + '"' + ((fnCamp === '__g:' + k || (!fnCamp && k === want)) ? ' selected' : '') + '>Gabungan ' + gm[k].length + ' campaign ' + FN_GROUP[k] + '</option>'; }).join('');
+    var gOpt = gKeys.map(function (k) { return '<option value="__g:' + k + '"' + ((fnCamp === '__g:' + k || (!fnCamp && k === want)) ? ' selected' : '') + '>Gabungan ' + gm[k].length + ' ' + lvWord() + ' ' + FN_GROUP[k] + '</option>'; }).join('');
     $('fnCamp').innerHTML = gOpt + imported.map(function (c) { return '<option' + (c.name === fnCamp ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('');
     var isGroup = !fnCamp || fnCamp.indexOf('__g:') === 0;
     var sel = isGroup ? group : imported.filter(function (c) { return c.name === fnCamp; });
@@ -1948,16 +1984,16 @@ input[type=date].in{padding:0 10px}
     var rows = imported.map(function (c) { var tt = funnelSum([c]), md = fnMode(c, tt); return { c: c, t: tt, md: md, F: funnelCalc(tt, md) }; }).sort(function (a, b) { return b.t.spend - a.t.spend; });
     var colsT = [['clicks>lpv', 'Klik → LPV'], ['lpv>atc', 'LPV → ATC'], ['atc>ic', 'ATC → checkout'], ['lpv>ic', 'LPV → checkout'], ['ic>conv', 'Checkout → beli'], ['lpv>conv', 'LPV → lead'], ['clicks>conv', 'Klik → lead']];
     var present = colsT.filter(function (ct) { return rows.some(function (r) { return r.F.tr.some(function (x) { return x.from.k + '>' + x.to.k === ct[0]; }); }); });
-    var th = '<thead><tr><th class="l">Campaign</th><th>Klik</th>' + present.map(function (p) { return '<th>' + p[1] + '</th>'; }).join('') + '<th>' + (K.lead ? 'Lead' : 'Konversi') + '/klik</th><th class="l">Bocor utama</th></tr></thead>';
+    var th = '<thead><tr><th class="l">' + LV_LABEL[curLv()] + '</th><th>Klik</th>' + present.map(function (p) { return '<th>' + p[1] + '</th>'; }).join('') + '<th>' + (K.lead ? 'Lead' : 'Konversi') + '/klik</th><th class="l">Bocor utama</th></tr></thead>';
     var tb = rows.map(function (r) {
-      return '<tr class="click" data-fn="' + esc(r.c.name) + '"><td class="c-name"><b>' + esc(r.c.name) + '</b><small>' + (r.md === 'form' ? 'Lead · Instant Form' : r.md === 'lead' ? 'Lead gen' : 'Penjualan') + '</small></td><td data-l="Klik">' + int(r.t.clicks) + '</td>' +
+      return '<tr class="click" data-fn="' + esc(r.c.name) + '"><td class="c-name"><b>' + esc(r.c.name) + '</b><small>' + (r.md === 'form' ? 'Lead · Instant Form' : r.md === 'lead' ? 'Lead gen' : 'Penjualan') + (r.c.lvx && r.c.parent && r.c.parent.length ? ' · ' + esc(r.c.parent[0]) : '') + '</small></td><td data-l="Klik">' + int(r.t.clicks) + '</td>' +
         present.map(function (p) {
           var x = r.F.tr.filter(function (y) { return y.from.k + '>' + y.to.k === p[0]; })[0];
           if (!x) return '<td data-l="' + p[1] + '" class="dim">–</td>';
           return '<td data-l="' + p[1] + '"><span class="st ' + fnTone(x) + '">' + (has(x.rate) ? dec(x.rate * 100, 1) + '%' : '–') + '</span></td>';
         }).join('') +
         '<td data-l="Konversi/klik">' + (r.t.clicks > 0 ? dec(r.t.conv / r.t.clicks * 100, 2) + '%' : '–') + '</td>' +
-        '<td data-l="Bocor utama" class="l">' + (r.F.anomalies.length ? '<span class="st red">Cek tracking</span>' : r.F.worst ? esc(r.F.worst.from.label + ' → ' + r.F.worst.to.label) : '<span class="muted">' + (r.F.thin.length === r.F.tr.length ? 'Data kurang' : 'Aman') + '</span>') + '</td></tr>';
+        '<td data-l="Bocor utama" class="l">' + (r.F.anomalies.length ? '<span class="st red">Cek tracking</span>' : r.F.worst ? esc(r.F.worst.from.label + ' → ' + r.F.worst.to.label) : r.F.hint ? '<span class="st amber">Indikasi</span> ' + esc(r.F.hint.from.label + ' → ' + r.F.hint.to.label) : '<span class="muted">' + (r.F.thin.length === r.F.tr.length ? 'Data kurang' : r.F.thin.some(function (x) { return x.target; }) ? 'Belum jelas' : 'Aman') + '</span>') + '</td></tr>';
     }).join('');
     $('fnTable').innerHTML = '<div class="scroll"><table class="dt cards">' + th + '<tbody>' + tb + '</tbody></table></div>';
   }
@@ -2805,13 +2841,21 @@ input[type=date].in{padding:0 10px}
     if (!C.length) return;
     var manual = S.camps.filter(function (c) { return c.src === 'manual'; }), room = Math.max(0, MAX_CAMPS - manual.length);
     var base = Date.now();
-    var made = C.slice(0, room).map(function (c, i) {
-      return { id: 'i' + (base + i).toString(36), src: 'import', name: c.name.slice(0, 140), objective: objLabel(c), type: c.type,
+    function mkEnt(c, id, L) {
+      return { id: id, src: 'import', name: c.name.slice(0, 140), objective: objLabel(c), type: c.type,
         budget: c.budget != null ? rpS(c.budget) : '', spend: rpS(c.spend), cpm: c.cpm != null ? rpS(c.cpm) : '',
         ctr: c.ctr != null ? dS(c.ctr, 2) : '', cpa: c.cpa != null && !c.other ? rpS(c.cpa) : '',
         roas: c.type === 'lead' || c.roas == null ? '' : dS(c.roas, 2),
         m: { impr: IMP.map.impr != null ? c.impr : null, clicks: IMP.map.clicks != null ? c.clicks : null, conv: c.other ? null : c.conv, value: c.type === 'lead' ? null : c.value, lpv: c.lpv, atc: c.atc, ic: c.ic },
-        parent: c.parent && c.parent.length ? c.parent : undefined, lvl: IMP.level || 'campaign' };
+        parent: c.parent && c.parent.length ? c.parent : undefined, lvl: L };
+    }
+    var baseL = IMP.level || 'campaign';
+    var made = C.slice(0, room).map(function (c, i) { return mkEnt(c, 'i' + (base + i).toString(36), baseL); });
+    var lvx = {};
+    if (IMP.level) ['campaign', 'adset', 'ad'].forEach(function (L) {
+      if (L === baseL || IMP.map[L] == null) return;
+      var keep = IMP.level; IMP.level = L; var C2 = impCampaigns(); IMP.level = keep;
+      lvx[L] = C2.slice(0, L === 'ad' ? 300 : 150).map(function (c, i) { var e = mkEnt(c, 'L' + L + i + '-' + base.toString(36), L); e.lvx = L; return e; });
     });
     // data harian per campaign
     IMP._sv = startVaries();
@@ -2835,6 +2879,7 @@ input[type=date].in{padding:0 10px}
     var start = dates[0] || null, end = dates[dates.length - 1] || null;
     if (!start && IMP.map.start != null && IMP.data.length) { start = isoDate(cell(IMP.data[0], 'start')); end = isoDate(cell(IMP.data[0], 'end')) || start; }
     S.camps = made.concat(manual);
+    S.lv = lvx;
     S.daily = daily;
     if (IMP.map.ad != null) {
       var ga = {}, ordA = [];
@@ -3237,6 +3282,7 @@ input[type=date].in{padding:0 10px}
     document.body.appendChild(pop);
     $('scopeBtn').addEventListener('click', function () { scopeOpen(); });
     document.addEventListener('click', function (e) {
+      var lb = e.target.closest('[data-lv]'); if (lb) { lvView = lb.dataset.lv; fnCamp = ''; campFilter = 'all'; renderView(); return; }
       var o = e.target.closest('[data-scopeopen]'); if (o) { scopeOpen(); return; }
       var z = e.target.closest('[data-scset]'); if (z && !pop.contains(z)) { setScope(z.dataset.scset); return; }
       if (e.target.closest('#calcCopy')) { var src = calcSrc(); if (src !== S.calc) { Object.assign(src, JSON.parse(JSON.stringify(S.calc))); save(); fillCalc(); renderAll(); toast('Disamain dengan Kalkulator utama'); } }
