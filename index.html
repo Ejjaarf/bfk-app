@@ -559,7 +559,7 @@ input[type=date].in{padding:0 10px}
   <div class="sb-foot">
     <div class="sync" id="syncInfo"></div>
     <div class="sb-nav"><button id="lockBtn" type="button"><svg class="i"><use href="#i-lock"/></svg><span id="lockLbl">Kunci aplikasi</span></button></div>
-    <p><span id="appVer">v5.1</span> &middot; @ejjaarf</p>
+    <p><span id="appVer">v5.1.1</span> &middot; @ejjaarf</p>
   </div>
 </aside>
 <div class="scrim" id="scrim"></div>
@@ -1874,7 +1874,8 @@ input[type=date].in{padding:0 10px}
       return;
     }
     empty.innerHTML = ''; body.style.display = '';
-    var names = imported.map(function (c) { return c.name; });
+    if (fnCamp && fnCamp.indexOf('__g:') !== 0 && !imported.some(function (c) { return c.id === fnCamp; })) { var byN = imported.filter(function (c) { return c.name === fnCamp; })[0]; fnCamp = byN ? byN.id : fnCamp; }
+    var names = imported.map(function (c) { return c.id; });
     var gm = { sales: [], lead: [], form: [] };
     imported.forEach(function (c) { gm[fnMode(c)].push(c); });
     var gKeys = ['sales', 'lead', 'form'].filter(function (k) { return gm[k].length; });
@@ -1886,9 +1887,9 @@ input[type=date].in{padding:0 10px}
     var bad = group0.filter(function (c) { return funnelCalc(funnelSum([c]), gSel).anomalies.length; });
     var group = group0.length > bad.length ? group0.filter(function (c) { return bad.indexOf(c) < 0; }) : group0;
     var gOpt = gKeys.map(function (k) { return '<option value="__g:' + k + '"' + ((fnCamp === '__g:' + k || (!fnCamp && k === want)) ? ' selected' : '') + '>Gabungan ' + gm[k].length + ' ' + lvWord() + ' ' + FN_GROUP[k] + '</option>'; }).join('');
-    $('fnCamp').innerHTML = gOpt + imported.map(function (c) { return '<option' + (c.name === fnCamp ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('');
+    $('fnCamp').innerHTML = gOpt + imported.map(function (c) { return '<option value="' + esc(c.id) + '"' + (c.id === fnCamp ? ' selected' : '') + '>' + esc(c.name + (c.lvx && c.parent && c.parent.length ? ' · ' + c.parent[0] : '')) + '</option>'; }).join('');
     var isGroup = !fnCamp || fnCamp.indexOf('__g:') === 0;
-    var sel = isGroup ? group : imported.filter(function (c) { return c.name === fnCamp; });
+    var sel = isGroup ? group : imported.filter(function (c) { return c.id === fnCamp; });
     var mode = isGroup ? gSel : fnMode(sel[0]), lead = mode !== 'sales';
     var t = funnelSum(sel), F = funnelCalc(t, mode);
     // kolom yang kurang
@@ -1986,7 +1987,7 @@ input[type=date].in{padding:0 10px}
     var present = colsT.filter(function (ct) { return rows.some(function (r) { return r.F.tr.some(function (x) { return x.from.k + '>' + x.to.k === ct[0]; }); }); });
     var th = '<thead><tr><th class="l">' + LV_LABEL[curLv()] + '</th><th>Klik</th>' + present.map(function (p) { return '<th>' + p[1] + '</th>'; }).join('') + '<th>' + (K.lead ? 'Lead' : 'Konversi') + '/klik</th><th class="l">Bocor utama</th></tr></thead>';
     var tb = rows.map(function (r) {
-      return '<tr class="click" data-fn="' + esc(r.c.name) + '"><td class="c-name"><b>' + esc(r.c.name) + '</b><small>' + (r.md === 'form' ? 'Lead · Instant Form' : r.md === 'lead' ? 'Lead gen' : 'Penjualan') + (r.c.lvx && r.c.parent && r.c.parent.length ? ' · ' + esc(r.c.parent[0]) : '') + '</small></td><td data-l="Klik">' + int(r.t.clicks) + '</td>' +
+      return '<tr class="click" data-fn="' + esc(r.c.id) + '"><td class="c-name"><b>' + esc(r.c.name) + '</b><small>' + (r.md === 'form' ? 'Lead · Instant Form' : r.md === 'lead' ? 'Lead gen' : 'Penjualan') + (r.c.lvx && r.c.parent && r.c.parent.length ? ' · ' + esc(r.c.parent[0]) : '') + '</small></td><td data-l="Klik">' + int(r.t.clicks) + '</td>' +
         present.map(function (p) {
           var x = r.F.tr.filter(function (y) { return y.from.k + '>' + y.to.k === p[0]; })[0];
           if (!x) return '<td data-l="' + p[1] + '" class="dim">–</td>';
@@ -2445,9 +2446,9 @@ input[type=date].in{padding:0 10px}
     $('fnTargets').addEventListener('click', function (e) {
       if (e.target.closest('#ftReset')) { S.ft = {}; save(); renderFunnel(); toast('Patokan dikembalikan ke angka awal'); }
       if (e.target.closest('#ftAvg')) {
-        var K = calc(), imp = S.camps.filter(function (c) { return c.src !== 'manual' && num(c.spend) > 0 && c.m; });
+        var K = calc(), imp = ENT().filter(function (c) { return c.src !== 'manual' && num(c.spend) > 0 && c.m; });
         var gm = { sales: [], lead: [], form: [] }; imp.forEach(function (c) { gm[fnMode(c)].push(c); });
-        var md = fnCamp.indexOf('__g:') === 0 ? fnCamp.slice(4) : fnCamp ? fnMode(imp.filter(function (c) { return c.name === fnCamp; })[0] || imp[0]) : (K.lead ? (gm.lead.length ? 'lead' : 'form') : 'sales');
+        var md = fnCamp.indexOf('__g:') === 0 ? fnCamp.slice(4) : fnCamp ? fnMode(imp.filter(function (c) { return c.id === fnCamp || c.name === fnCamp; })[0] || imp[0]) : (K.lead ? (gm.lead.length ? 'lead' : 'form') : 'sales');
         var g = gm[md]; if (!g || !g.length) { md = gm.sales.length ? 'sales' : gm.lead.length ? 'lead' : 'form'; g = gm[md]; }
         var g2 = g.filter(function (c) { return !funnelCalc(funnelSum([c]), md).anomalies.length; }); if (g2.length) g = g2;
         var F = funnelCalc(funnelSum(g), md); S.ft = S.ft || {};
@@ -2738,19 +2739,20 @@ input[type=date].in{padding:0 10px}
     };
   }
   function impCampaigns() {
-    var K = calc(), g = {}, order = [], P = {};
+    var K = calc(), g = {}, order = [], P = {}, NM = {};
     var wantP = IMP.level && IMP.level !== 'campaign' && IMP.map.campaign != null;
     IMP._sv = startVaries();
     IMP.data.forEach(function (r) {
       if (skipRow(r)) return;
-      var n = rowName(r) || 'Semua campaign';
-      if (!g[n]) { g[n] = blankAgg(); order.push(n); }
-      addRow(g[n], r);
-      if (wantP) { var pc = String(cell(r, 'campaign') || '').trim().slice(0, 140); if (pc) { if (!P[n]) P[n] = {}; P[n][pc] = 1; } }
+      var n = rowName(r) || 'Semua campaign', pc = wantP ? String(cell(r, 'campaign') || '').trim().slice(0, 140) : '';
+      var key = pc ? pc + '\u0001' + n : n;
+      if (!g[key]) { g[key] = blankAgg(); order.push(key); NM[key] = n; }
+      addRow(g[key], r);
+      if (pc) { if (!P[key]) P[key] = {}; P[key][pc] = 1; }
     });
-    return order.map(function (n) {
-      var f = finish(g[n]), k = f.kinds;
-      f.name = n; f.parent = P[n] ? Object.keys(P[n]).slice(0, 10) : null;
+    return order.map(function (key) {
+      var f = finish(g[key]), k = f.kinds;
+      f.name = NM[key]; f.parent = P[key] ? Object.keys(P[key]).slice(0, 10) : null;
       f.type = k.lead ? 'lead' : k.sales ? 'sales' : /lead|prospek/i.test(f.obj) ? 'lead' : (K.lead ? 'lead' : 'sales');
       f.other = k.other && !k.lead && !k.sales;
       return f;
@@ -2886,15 +2888,16 @@ input[type=date].in{padding:0 10px}
       IMP.data.forEach(function (r) {
         if (skipRow(r)) return;
         var an = String(cell(r, 'ad') || '').trim(); if (!an || /^(total|hasil dari|results from)/i.test(an)) return;
-        if (!ga[an]) { ga[an] = { agg: blankAgg(), camps: {}, sets: {} }; ordA.push(an); }
-        addRow(ga[an].agg, r);
-        var cn = String(cell(r, 'campaign') || cell(r, 'adset') || '').trim().slice(0, 140); if (cn) ga[an].camps[cn] = 1;
-        var sn = IMP.map.adset != null ? String(cell(r, 'adset') || '').trim().slice(0, 140) : ''; if (sn) ga[an].sets[sn] = 1;
+        var cn = String(cell(r, 'campaign') || cell(r, 'adset') || '').trim().slice(0, 140), ak = cn ? cn + '\u0001' + an : an;
+        if (!ga[ak]) { ga[ak] = { agg: blankAgg(), camps: {}, sets: {}, name: an }; ordA.push(ak); }
+        addRow(ga[ak].agg, r);
+        if (cn) ga[ak].camps[cn] = 1;
+        var sn = IMP.map.adset != null ? String(cell(r, 'adset') || '').trim().slice(0, 140) : ''; if (sn) ga[ak].sets[sn] = 1;
       });
       var alist = ordA.map(function (an, i) {
         var f = finish(ga[an].agg), k = f.kinds, other = k.other && !k.lead && !k.sales;
         var cl = Object.keys(ga[an].camps);
-        return { id: 'a' + i, name: an.slice(0, 160), camp: cl.slice(0, 3).join(', '), camps: cl.slice(0, 10), sets: Object.keys(ga[an].sets).slice(0, 10), spend: f.spend,
+        return { id: 'a' + i, name: ga[an].name.slice(0, 160), camp: cl.slice(0, 3).join(', '), camps: cl.slice(0, 10), sets: Object.keys(ga[an].sets).slice(0, 10), spend: f.spend,
           impr: IMP.map.impr != null ? f.impr : null, clicks: IMP.map.clicks != null ? f.clicks : null, conv: other ? null : f.conv,
           value: f.value, v3s: f.v3s, thru: f.thru, type: k.lead ? 'lead' : k.sales ? 'sales' : (K.lead ? 'lead' : 'sales') };
       }).filter(function (a) { return a.spend > 0; }).sort(function (a, b) { return b.spend - a.spend; }).slice(0, 300);
