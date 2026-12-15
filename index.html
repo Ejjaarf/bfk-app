@@ -345,6 +345,7 @@ body.demo .main{padding-bottom:110px}
 .fn-tr.worst{background:var(--red-50);border-radius:0 10px 10px 0}
 .fn-tr.amber.worst{background:var(--amber-50)}.fn-tr.amber.worst em{color:var(--amber);background:#fff}
 .fn-tr.worst em{background:#fff}
+.fn-tr.hint{background:var(--amber-50);border-radius:0 10px 10px 0}.fn-tr em.hint{color:var(--amber);background:#fff}
 .need{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .need div{background:var(--line2);border-radius:10px;padding:10px 12px}
 .need span{display:block;font-size:12px;color:var(--muted)}
@@ -525,7 +526,7 @@ input[type=date].in{padding:0 10px}
   <div class="sb-foot">
     <div class="sync" id="syncInfo"></div>
     <div class="sb-nav"><button id="lockBtn" type="button"><svg class="i"><use href="#i-lock"/></svg><span id="lockLbl">Kunci aplikasi</span></button></div>
-    <p><span id="appVer">v4.8</span> &middot; @ejjaarf</p>
+    <p><span id="appVer">v4.9</span> &middot; @ejjaarf</p>
   </div>
 </aside>
 <div class="scrim" id="scrim"></div>
@@ -898,6 +899,12 @@ input[type=date].in{padding:0 10px}
 
   /* ===== engine: audit campaign ===== */
   function tier(v, steps) { for (var i = 0; i < steps.length; i++) if (steps[i][0](v)) return steps[i][1]; return 0; }
+  function campDays(c) {
+    var D = S.daily;
+    if (D && D.by && D.by[c.name]) return D.by[c.name].filter(function (x) { return x && x.spend > 0; }).length;
+    if (c.src !== 'manual' && S.src && S.src.start) { var a = Date.parse(S.src.start), b = Date.parse(S.src.end || S.src.start); if (a && b) return Math.round((b - a) / 864e5) + 1; }
+    return null;
+  }
   function audit(r, K) {
     var out = { scores: {}, health: null, status: 'TUNGGU DATA', tone: 'grey', diag: 'Data belum diisi.', reco: 'Lengkapi data campaign.', insight: '—' };
     var lead = r.type === 'lead';
@@ -929,6 +936,12 @@ input[type=date].in{padding:0 10px}
       else if (Jv >= M && Iv <= Kc) { out.status = 'SCALE AGRESIF'; out.tone = 'green'; }
       else { out.status = 'MONITOR'; out.tone = 'amber'; }
     }
+    // data masih tipis: jangan langsung disuruh stop
+    var young = null;
+    if (out.status === 'JANGAN SCALE' && !missing && Kc > 0 && !noConv && H >= .01) {
+      var cvN = Math.round(campRaw(r).conv), dN = campDays(r);
+      if (cvN < 3 && (dN == null || dN < 3) && F < Kc * 4) { young = { cv: cvN, d: dN }; out.status = 'MONITOR'; out.tone = 'amber'; }
+    }
     if (missing) {
       out.diag = 'Data belum lengkap.';
       out.reco = lead ? 'Lengkapi spend, CPM, CTR, dan CPL.' : 'Lengkapi spend, CPM, CTR, CPA, dan ROAS.';
@@ -940,6 +953,10 @@ input[type=date].in{padding:0 10px}
     } else if (noConv) {
       out.diag = 'Belum ada ' + (lead ? 'lead' : 'konversi') + ', tapi spend belum cukup buat dinilai.';
       out.reco = 'Biarin jalan sampai spend sekitar ' + rp(Kc * 2) + ' (2× ' + (lead ? 'CPL' : 'CPA') + ' maksimal) sebelum ambil keputusan.';
+    } else if (young) {
+      var yc = lead ? 'lead' : 'konversi', yl = lead ? 'CPL' : 'CPA';
+      out.diag = 'Baru ' + int(young.cv) + ' ' + yc + (young.d ? ' dalam ' + young.d + ' hari' : '') + '. ' + (Iv > Kc ? yl + ' ' + rp(Iv) + ' masih di atas batas ' + rp(Kc) + ', tapi selisih 1 ' + yc + ' aja bisa ngubah angkanya jauh.' : 'ROAS masih di bawah minimal, tapi datanya belum cukup buat diputusin.');
+      out.reco = 'Jangan scale, tapi jangan matiin dulu. Tunggu sampai 3 hari data, 3 ' + yc + ', atau spend ' + rp(Kc * 4) + ' (4× batas ' + yl + '). Kalau sampai situ masih di atas batas, baru stop.';
     } else if (lead) {
       if (H < .01) { out.diag = 'CTR rendah. Creative belum cukup kuat menarik lead.'; out.reco = 'Jangan scale. Test minimal 3 hook baru dan refresh creative.'; }
       else if (H < .015 && G > 50000) { out.diag = 'CTR rendah dan CPM mahal. Audience atau creative bermasalah.'; out.reco = 'Perbaiki audience dan creative sebelum scaling.'; }
@@ -955,6 +972,7 @@ input[type=date].in{padding:0 10px}
     }
     if (burned) out.insight = 'Belum ada konversi sama sekali. Pastikan pixel kebaca dulu sebelum nyalahin creative.';
     else if (noConv) out.insight = 'Belum bisa dinilai.';
+    else if (young) out.insight = 'Data masih tipis, belum bisa diputusin stop atau lanjut.';
     else if (!missing && Kc > 0) {
       if (lead) {
         out.insight = (Iv <= Kc && H >= .01) ? 'Gak ada masalah besar. CPL masih aman.' : H < .01 ? 'CTR: hook atau creative belum cukup kuat.' : G > 50000 ? 'CPM: audience atau relevansi iklan perlu dioptimasi.' : Iv > Kc ? 'CPL: biaya lead melebihi batas aman.' : 'Perlu optimasi lebih lanjut.';
@@ -1058,12 +1076,16 @@ input[type=date].in{padding:0 10px}
     var roasEarly = seg('roas', early, late2a), roasLate = seg('roas', late2a, n);
     var cpaMax = K.cpaMax, L = K.roasMin, M = K.roasTarget, lastFreq = seg('freq', n - 2, n);
     var decision, tone, icon;
+    var nDays = d.filter(function (x) { return x.spend > 0; }).length;
+    var youngT = has(T.conv) && T.conv > 0 && T.conv < 3 && nDays < 3 && !(cpaMax > 0 && T.spend >= cpaMax * 4);
+    var badT = (!K.lead && has(T.roas) && T.roas < 1) || (cpaMax > 0 && T.cpa > cpaMax * 1.2) || (!K.lead && L > 0 && has(T.roas) && T.roas < L);
     if (!(T.spend > 0)) { decision = 'Belum ada spend di periode ini.'; tone = 'grey'; icon = 'clock'; }
     else if (!has(T.conv)) { decision = 'File ini gak punya kolom konversi, jadi keputusan scale belum bisa dihitung.'; tone = 'grey'; icon = 'info'; }
     else if (T.conv === 0) {
       if (cpaMax > 0 && T.spend >= cpaMax * 2) { decision = 'Stop dan audit. Spend udah lewat 2× CPA maksimal tapi belum ada konversi. Cek creative, landing page, dan tracking.'; tone = 'red'; icon = 'stop'; }
       else { decision = 'Tunggu data. Belum ada konversi, tapi spend belum sampai 2× CPA maksimal (' + rp(cpaMax * 2) + ').'; tone = 'grey'; icon = 'clock'; }
     }
+    else if (youngT && badT) { decision = 'Pantau, jangan scale dulu. Baru ' + int(T.conv) + ' ' + (K.lead ? 'lead' : 'konversi') + ' dalam ' + nDays + ' hari, jadi ' + (K.lead ? 'CPL' : 'CPA') + ' masih goyang. Tunggu sampai 3 hari data' + (cpaMax > 0 ? ' atau spend ' + rp(cpaMax * 4) : '') + ' sebelum mutusin stop.'; tone = 'amber'; icon = 'eye'; }
     else if (!K.lead && has(T.roas) && T.roas < 1) { decision = 'Pause segera. ROAS di bawah 1x, iklan rugi. Audit funnel dan offer.'; tone = 'red'; icon = 'stop'; }
     else if (!K.lead && n >= 4 && roasEarly > 0 && has(roasLate) && roasLate / roasEarly < .6) { decision = 'Stop dan audit. ROAS 2 hari terakhir turun lebih dari 40% dibanding hari-hari sebelumnya. Pause ad set yang bermasalah.'; tone = 'red'; icon = 'stop'; }
     else if (cpaMax > 0 && T.cpa > cpaMax * 1.2) { decision = 'Stop dan audit. CPA lewat batas aman lebih dari 20%. Cek audience dan creative fatigue.'; tone = 'red'; icon = 'stop'; }
@@ -1678,13 +1700,21 @@ input[type=date].in{padding:0 10px}
     cand.sort(function (a, b) { return a.ratio - b.ratio; });
     var worst = cand[0] || null;
     if (worst) worst.worst = true;
-    return { mode: form ? 'form' : lead ? 'lead' : 'sales', stages: stages, tr: tr, worst: worst, anomalies: tr.filter(function (x) { return x.anomaly; }), thin: tr.filter(function (x) { return !x.enough; }), t: t };
+    var hint = null;
+    if (!worst) {
+      var hc = tr.filter(function (x) { var m = MIN_DEN[x.from.k] || 10; return !x.enough && !x.anomaly && has(x.ratio) && x.ratio < .95 && x.from.v >= Math.max(10, Math.ceil(m / 2)); });
+      hc.sort(function (a, b) { return a.ratio - b.ratio; });
+      hint = hc[0] || null;
+      if (hint) { hint.hint = true; hint.need = MIN_DEN[hint.from.k] || 10; }
+    }
+    return { mode: form ? 'form' : lead ? 'lead' : 'sales', stages: stages, tr: tr, worst: worst, hint: hint, anomalies: tr.filter(function (x) { return x.anomaly; }), thin: tr.filter(function (x) { return !x.enough; }), t: t };
   }
 
   /* ===== render: bedah funnel ===== */
   var fnCamp = DEMO ? 'Konten Edukasi' : '';
   function fnTone(x) {
     if (x.anomaly) return 'red';
+    if (x.hint) return 'amber';
     if (!has(x.rate) || !x.target || !x.enough) return 'grey';
     return x.ratio >= .95 ? 'green' : x.ratio >= .7 ? 'amber' : 'red';
   }
@@ -1736,12 +1766,17 @@ input[type=date].in{padding:0 10px}
     else if (F.worst) {
       var L = LEAK[F.worst.key] || { t: 'Bocor di ' + F.worst.from.label + ' → ' + F.worst.to.label, act: '' };
       v = { tone: F.worst.ratio < .7 ? 'red' : 'amber', icon: 'funnel', title: 'Bocor utama: ' + L.t.charAt(0).toLowerCase() + L.t.slice(1), text: F.worst.from.label + ' → ' + F.worst.to.label + ' cuma ' + dec(F.worst.rate * 100, 1) + '%, patokan lu ' + dec(F.worst.target * 100, 1) + '%. ' + L.act };
+    } else if (F.hint) {
+      var Lh = LEAK[F.hint.key] || { t: 'Bocor di ' + F.hint.from.label + ' → ' + F.hint.to.label };
+      v = { tone: 'amber', icon: 'clock', title: 'Indikasi bocor: ' + Lh.t.charAt(0).toLowerCase() + Lh.t.slice(1), text: F.hint.from.label + ' → ' + F.hint.to.label + ' baru ' + dec(F.hint.rate * 100, 1) + '%, patokan lu ' + dec(F.hint.target * 100, 1) + '%. Tapi ' + F.hint.from.label.toLowerCase() + ' baru ' + int(F.hint.from.v) + ', butuh minimal ' + int(F.hint.need) + ' biar bisa dinilai pasti. Kalau sampai ' + int(F.hint.need) + ' masih segini, ini bocor utamanya.' };
     } else if (F.thin.length === F.tr.length) v = { tone: 'grey', icon: 'clock', title: 'Data belum cukup', text: 'Volume tiap tahap masih terlalu kecil buat nentuin titik bocor. Tunggu sampai minimal 50 klik dan 50 landing page view.' };
     else {
       var cpaNow = t.conv > 0 ? t.spend / t.conv : null, cl = lead ? 'CPL' : 'CPA', sameK = !!K.lead === lead;
       var over = sameK && K.cpaMax > 0 && (!has(cpaNow) || cpaNow > K.cpaMax);
       var unjudged = F.tr.filter(function (x) { return x.key && !x.target; });
-      if (unjudged.length && !over) v = { tone: 'grey', icon: 'info', title: 'Belum bisa dinilai penuh', text: 'Tahap ' + unjudged.map(function (x) { return x.from.label.toLowerCase() + ' → ' + x.to.label.toLowerCase(); }).join(', ') + ' belum punya patokan, jadi belum ketahuan bocor atau aman. Tahap lain udah di atas patokan.' + (sameK && K.cpaMax > 0 && has(cpaNow) ? ' ' + cl + ' sekarang ' + rp(cpaNow) + ', masih di bawah batas ' + rp(K.cpaMax) + '.' : '') };
+      var thinN = F.thin.filter(function (x) { return x.target; });
+      if (thinN.length) v = { tone: 'grey', icon: 'clock', title: 'Belum ada tahap yang jelas bocor', text: 'Tahap yang datanya cukup udah di atas patokan, tapi ' + thinN.map(function (x) { return x.from.label.toLowerCase() + ' → ' + x.to.label.toLowerCase(); }).join(', ') + ' sampelnya masih kecil buat dinilai.' + (over ? ' ' + cl + ' sekarang ' + (has(cpaNow) ? rp(cpaNow) : 'belum ada') + ', di atas batas ' + rp(K.cpaMax) + '.' : '') };
+      else if (unjudged.length && !over) v = { tone: 'grey', icon: 'info', title: 'Belum bisa dinilai penuh', text: 'Tahap ' + unjudged.map(function (x) { return x.from.label.toLowerCase() + ' → ' + x.to.label.toLowerCase(); }).join(', ') + ' belum punya patokan, jadi belum ketahuan bocor atau aman. Tahap lain udah di atas patokan.' + (sameK && K.cpaMax > 0 && has(cpaNow) ? ' ' + cl + ' sekarang ' + rp(cpaNow) + ', masih di bawah batas ' + rp(K.cpaMax) + '.' : '') };
       else if (!sameK) v = { tone: 'green', icon: 'check', title: 'Semua tahap di atas patokan', text: 'Gak ada tahap yang bocor dibanding patokan lu. Kalkulator lagi diset buat campaign ' + (K.lead ? 'lead' : 'penjualan') + ', jadi ' + cl + ' di sini gak dibandingin sama batasnya.' };
       else v = over ? { tone: 'amber', icon: 'alert', title: 'Funnel sesuai patokan, tapi ' + cl + ' masih di atas batas', text: 'Semua tahap udah nyampe patokan lu, tapi itu belum cukup buat nutup CPC sekarang. Naikin patokan konversi (lihat angka minimal di kanan) atau turunin biaya traffic lewat CPM dan CPC.' }
         : { tone: 'green', icon: 'check', title: 'Semua tahap di atas patokan', text: 'Gak ada tahap yang bocor dibanding patokan lu, dan ' + cl + ' masih di bawah batas.' };
@@ -1752,9 +1787,9 @@ input[type=date].in{padding:0 10px}
     F.stages.forEach(function (s, i) {
       if (i > 0) {
         var x = F.tr[i - 1], tone = fnTone(x);
-        h += '<div class="fn-tr ' + tone + (x.worst ? ' worst' : '') + '"><span class="fn-arrow">' + ic('down') + '</span><div><b>' + (has(x.rate) ? dec(x.rate * 100, x.rate < .1 ? 2 : 1) + '% lanjut' : '–') + '</b>' +
+        h += '<div class="fn-tr ' + tone + (x.worst ? ' worst' : x.hint ? ' hint' : '') + '"><span class="fn-arrow">' + ic('down') + '</span><div><b>' + (has(x.rate) ? dec(x.rate * 100, x.rate < .1 ? 2 : 1) + '% lanjut' : '–') + '</b>' +
           '<span>' + (x.target ? 'patokan ' + dec(x.target * 100, 1) + '%' : 'tanpa patokan') + (has(x.lost) && x.lost > 0 ? ' · ' + int(x.lost) + ' hilang' : '') + (!x.enough ? ' · sampel kecil' : '') + '</span></div>' +
-          (x.worst ? '<em>Bocor utama</em>' : x.anomaly ? '<em class="bad">Cek tracking</em>' : '') + '</div>';
+          (x.worst ? '<em>Bocor utama</em>' : x.hint ? '<em class="hint">Indikasi</em>' : x.anomaly ? '<em class="bad">Cek tracking</em>' : '') + '</div>';
       }
       var w = i === 0 ? 100 : Math.max(1.5, Math.min(100, s.v / base * 100));
       h += '<div class="fn-st"><span class="lic blue">' + ic(s.icon) + '</span><div class="fn-l"><span>' + esc(s.label) + '</span><b>' + int(s.v) + '</b></div><div class="fn-bar' + (i === 0 ? ' ctx' : '') + '"><i style="width:' + w + '%"></i></div></div>';
@@ -1778,16 +1813,16 @@ input[type=date].in{padding:0 10px}
     $('fnVizH').textContent = lead ? 'Perjalanan calon lead' : 'Perjalanan pembeli';
     $('fnNeedH').textContent = lead ? 'Biar CPL tetap aman' : 'Biar CPA tetap aman';
     // penyebab
-    var why = '';
-    if (F.worst && LEAK[F.worst.key]) {
-      var L2 = LEAK[F.worst.key];
-      why = '<ul class="lst">' + L2.why.map(function (w) { return '<li><span class="lic amber">' + ic('info') + '</span><div class="lt"><span style="color:var(--text);font-size:13.5px">' + esc(w) + '</span></div></li>'; }).join('') + '</ul>' +
+    var why = '', fw = F.worst || F.hint;
+    if (fw && LEAK[fw.key]) {
+      var L2 = LEAK[fw.key];
+      why = (F.hint && !F.worst ? '<div class="note amber" style="margin-bottom:12px">' + ic('clock') + '<span>Indikasi awal. Sampelnya masih kecil, jadi pakai ini buat siap-siap, bukan buat ambil keputusan besar.</span></div>' : '') + '<ul class="lst">' + L2.why.map(function (w) { return '<li><span class="lic amber">' + ic('info') + '</span><div class="lt"><span style="color:var(--text);font-size:13.5px">' + esc(w) + '</span></div></li>'; }).join('') + '</ul>' +
         '<div class="note green" style="margin-top:12px">' + ic('check') + '<span><b>Yang dicoba duluan:</b> ' + esc(L2.act) + '</span></div>';
-    } else why = '<p class="muted small">Belum ada tahap yang bocor dibanding patokan.</p>';
+    } else why = '<p class="muted small">' + (F.thin.some(function (x) { return x.target; }) ? 'Belum bisa ditentuin. Beberapa tahap sampelnya masih kecil.' : 'Belum ada tahap yang bocor dibanding patokan.') + '</p>';
     $('fnWhy').innerHTML = why;
-    var fx = F.worst && FIX[F.worst.key];
+    var fx = fw && FIX[fw.key];
     $('fnFixC').hidden = !fx;
-    if (fx) $('fnFix').innerHTML = '<div class="fx">' + fx.map(function (f, i) {
+    if (fx) $('fnFix').innerHTML = (F.hint && !F.worst ? '<div class="note amber" style="margin-bottom:12px">' + ic('clock') + '<span>Ide buat tahap yang baru <b>indikasi</b> bocor. Boleh disiapin dari sekarang, tapi bandingin lagi setelah datanya cukup.</span></div>' : '') + '<div class="fx">' + fx.map(function (f, i) {
       return '<div class="fx-i"><b>' + esc(f.t) + '</b><p>' + esc(f.d) + '</p>' +
         (f.ex ? '<div class="fx-ex"><small>Contoh kalimat<button type="button" data-fxcopy="' + i + '">Salin</button></small>' + esc(f.ex) + '</div>' : '') +
         (f.w ? '<div class="fx-warn">' + esc(f.w) + '</div>' : '') + '</div>';
@@ -1869,6 +1904,7 @@ input[type=date].in{padding:0 10px}
       return { s: 'wait', why: (weakCtr || weakHook) ? 'Sinyal awal lemah (' + (weakHook ? 'hook rate' : 'CTR') + ' rendah), tapi spend belum cukup buat diputusin.' : 'Spend belum sampai 1× ' + cl + ' maksimal (' + rp(cap) + ').' };
     }
     var roasBad = !lead && has(d.roas) && K.roasMin > 0 && d.roas < K.roasMin;
+    if (d.cpa > cap * 1.5 && a.spend >= cap * 2 && a.conv < 3 && a.spend < cap * 4) return { s: 'watch', why: cl + ' ' + rp(d.cpa) + ' lewat 1,5× batas, tapi baru ' + int(a.conv) + ' ' + cv + '. Kasih sampai spend ' + rp(cap * 4) + ' sebelum dimatiin.' };
     if (d.cpa > cap * 1.5 && a.spend >= cap * 2) return { s: 'kill', why: cl + ' ' + rp(d.cpa) + ', lebih dari 1,5× batas ' + rp(cap) + '.' };
     if (d.cpa > cap) return { s: 'watch', why: cl + ' ' + rp(d.cpa) + ' masih di atas batas ' + rp(cap) + '.' };
     if (roasBad) return { s: 'watch', why: 'ROAS ' + xr(d.roas) + ' di bawah minimal ' + xr(K.roasMin) + '.' };
@@ -1941,7 +1977,7 @@ input[type=date].in{padding:0 10px}
           '<td data-l="Status" class="l st-cell">' + astHtml(r.j.s) + '<small>' + esc(r.j.why) + '</small></td></tr>';
       }).join('') + '</tbody></table></div></div>';
     }
-    h += '<p class="small muted" style="margin-top:12px">Aturan: matikan kalau belum ada konversi padahal spend udah 2× ' + cl + ' maksimal, atau ' + cl + ' di atas 1,5× batas. Menang kalau minimal 3 konversi dengan ' + cl + ' di bawah batas' + (lead ? '' : ' dan ROAS di atas minimal') + '. Batasnya diambil dari Kalkulator.</p>';
+    h += '<p class="small muted" style="margin-top:12px">Aturan: matikan kalau belum ada konversi padahal spend udah 2× ' + cl + ' maksimal, atau ' + cl + ' di atas 1,5× batas (kalau ' + (lead ? 'lead' : 'konversi') + '-nya masih di bawah 3, ditunggu sampai spend 4× batas). Menang kalau minimal 3 konversi dengan ' + cl + ' di bawah batas' + (lead ? '' : ' dan ROAS di atas minimal') + '. Batasnya diambil dari Kalkulator.</p>';
     body.innerHTML = h;
   }
 
