@@ -308,6 +308,18 @@ select.in{padding:0 8px;cursor:pointer}
 .steps li:last-child{padding-bottom:0}
 .steps b{display:block}
 .steps span{color:var(--muted)}
+.ai-url{display:flex;gap:8px;align-items:center;background:var(--line2);border:1px solid var(--line);border-radius:12px;padding:10px 10px 10px 14px;margin:12px 0 8px}
+.ai-url code{flex:1;min-width:0;overflow-wrap:anywhere;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12.5px;line-height:1.5;color:var(--text)}
+.ai-key{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:13.5px;margin:4px 0 14px}
+.ai-key b{font-weight:600}
+.ai-key .muted{font-size:12.5px}
+.ai-q{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line);font-size:13.5px;line-height:1.5}
+.ai-q:first-child{border-top:0;padding-top:0}
+.ai-q .btn{flex:none}
+.ai-plan{display:grid;gap:10px}
+.ai-plan div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.5}
+.ai-plan b{display:block;margin-bottom:2px}
+.ai-plan span{color:var(--muted)}
 .fileinfo{display:flex;align-items:center;gap:12px;background:var(--line2);border-radius:12px;padding:12px 14px}
 .fileinfo .lic{background:#fff;color:var(--green)}
 .fileinfo b{display:block;word-break:break-all}
@@ -544,6 +556,7 @@ input[type=date].in{padding:0 10px}
     <button data-v="lab" type="button"><svg class="i"><use href="#i-flask"/></svg>Lab Creative</button>
     <button data-v="calc" type="button"><svg class="i"><use href="#i-calc"/></svg>Kalkulator</button>
     <button data-v="import" type="button"><svg class="i"><use href="#i-upload"/></svg>Import Data</button>
+    <button data-v="ai" type="button"><svg class="i"><use href="#i-spark"/></svg>Sambung ke AI</button>
     <button data-v="guide" type="button"><svg class="i"><use href="#i-book"/></svg>Panduan</button>
   </nav>
   <div class="sb-group" id="bonusGrp" style="display:none">Bonus</div>
@@ -559,7 +572,7 @@ input[type=date].in{padding:0 10px}
   <div class="sb-foot">
     <div class="sync" id="syncInfo"></div>
     <div class="sb-nav"><button id="lockBtn" type="button"><svg class="i"><use href="#i-lock"/></svg><span id="lockLbl">Kunci aplikasi</span></button></div>
-    <p><span id="appVer">v5.1.1</span> &middot; @ejjaarf</p>
+    <p><span id="appVer">v5.2</span> &middot; @ejjaarf</p>
   </div>
 </aside>
 <div class="scrim" id="scrim"></div>
@@ -725,6 +738,54 @@ input[type=date].in{padding:0 10px}
             </ol>
           </div>
           <div class="card"><div class="card-h"><h3>Riwayat import</h3></div><div id="impHist"></div></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view" id="v-ai">
+      <div class="imp-grid">
+        <div class="stack">
+          <div class="card">
+            <div class="card-h"><h3>URL connector lu</h3></div>
+            <div id="aiKey"><p class="muted small">Memuat...</p></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Cara kerjanya</h3></div>
+            <p style="font-size:14px;line-height:1.6;margin:0 0 10px">Meta Ads MCP (connector resmi dari Meta) ngasih AI akses baca data iklan lu yang live. BFK ngasih aturannya: batas CPA dan ROAS dari Kalkulator lu, syarat data minimum sebelum boleh menilai, dan vonis scale, pantau, atau stop.</p>
+            <p style="font-size:14px;line-height:1.6;margin:0 0 12px">Jadi pas lu nanya &ldquo;campaign ini dimatiin atau di-scale?&rdquo;, jawabannya ngikutin batas untung produk lu sendiri, bukan patokan umum.</p>
+            <div class="note grey"><svg class="i"><use href="#i-info"/></svg><span>AI biasanya ngikutin aturan BFK, tapi tetap aja AI. Kalau jawabannya beda sama vonis BFK, yang dipakai buat keputusan tetap vonis BFK.</span></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Contoh pertanyaan</h3></div>
+            <div id="aiQs"></div>
+          </div>
+        </div>
+        <aside class="stack">
+          <div class="card">
+            <div class="card-h"><h3>Pasang di Claude</h3></div>
+            <ol class="steps">
+              <li><b>Bikin dan salin URL connector</b><span>Pakai tombol di kartu URL connector.</span></li>
+              <li><b>Tambah connector BFK</b><span>Di claude.ai buka Customize &rarr; Connectors &rarr; Add custom connector. Isi nama Boncos Fix Kit, tempel URL-nya, biarin pengaturan sign-in yang terdeteksi, lalu klik Add.</span></li>
+              <li><b>Opsional: tambah Meta Ads MCP</b><span>Add custom connector lagi dengan URL https://mcp.facebook.com/ads, lalu Connect dan login Facebook. Ini yang bikin datanya live.</span></li>
+              <li><b>Mulai nanya</b><span>Di chat baru, nyalain connector-nya dari menu + &rarr; Connectors.</span></li>
+            </ol>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Paket Claude yang dibutuhin</h3></div>
+            <div class="ai-plan">
+              <div><b>Claude gratis</b><span>Cuma bisa pasang 1 custom connector. Pasang BFK aja, AI baca data yang terakhir lu import ke BFK.</span></div>
+              <div><b>Claude Pro ke atas</b><span>Bisa pasang BFK dan Meta Ads MCP barengan: data live dari Meta, keputusan dari aturan BFK.</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Keamanan</h3></div>
+            <ul style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.6;color:var(--muted)">
+              <li>URL connector itu kunci akses ke batas dan data BFK lu. Jangan dibagi. Kalau kebagi, cabut di sini.</li>
+              <li>BFK gak pernah ngirim token Meta lu ke AI. Data live diambil Meta Ads MCP pakai login Facebook lu sendiri.</li>
+              <li>BFK cuma baca, gak bisa ngubah iklan. Meta Ads MCP bisa ngubah iklan, jadi cek dulu tiap aksi yang diminta AI sebelum lu setujui.</li>
+              <li>Nama campaign di grup produk harus sama persis dengan di Meta, biar batas yang dipakai AI bener.</li>
+            </ul>
+          </div>
         </aside>
       </div>
     </section>
@@ -1331,6 +1392,7 @@ input[type=date].in{padding:0 10px}
     lab: ['Lab Creative', 'Creative mana yang menang, mana yang dimatiin, dan kapan boleh mutusin.'],
     calc: ['Kalkulator', 'Batas CPA dan ROAS yang jadi patokan semua penilaian.'],
     import: ['Import Data', 'Upload hasil export Ads Manager.'],
+    ai: ['Sambung ke AI', 'Pakai aturan BFK di Claude, bareng data live dari Meta Ads MCP.'],
     guide: ['Panduan', 'Cara pakai dan arti tiap status.']
   };
   var view = 'dash';
@@ -1355,6 +1417,7 @@ input[type=date].in{padding:0 10px}
     else if (view === 'lab') renderLab();
     else if (view === 'calc') renderCalc();
     else if (view === 'import') renderImport();
+    else if (view === 'ai') renderAI();
   }
   function renderShell() {
     if (scopeCur() && !scopeNames() && !scopeGroup()) S.scope.cur = '';
@@ -3075,6 +3138,89 @@ input[type=date].in{padding:0 10px}
   /* ===== AKUN & SINKRON (Supabase) ===== */
   var sb = null, cloudUser = null, cloudPending = false, cloudT = null, cloudAt = null, cloudBusy = false;
   function cloudOn() { return !DEMO && !!(SUPABASE_URL && SUPABASE_KEY); }
+
+  /* ===== sambung ke AI (server MCP) ===== */
+  var aiNewUrl = '', aiBusy = false;
+  var AI_QS = [
+    'Cek semua campaign aktif 7 hari terakhir pakai aturan Boncos Fix Kit. Mana yang harus dimatiin, dipantau, atau boleh di-scale?',
+    'Campaign [nama campaign] boleh dinaikin budgetnya gak? Pakai batas dari Boncos Fix Kit.',
+    'Bedah funnel campaign [nama campaign] 7 hari terakhir pakai patokan Boncos Fix Kit. Bocornya di tahap mana?',
+    'Creative mana yang menang dan mana yang harus dimatiin di campaign [nama campaign]? Nilai pakai aturan creative Boncos Fix Kit.'
+  ];
+  function aiCopy(t, msg) {
+    function ok() { toast(msg || 'Tersalin'); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, function () { toast('Gagal nyalin, blok teksnya manual ya', 'alert'); });
+    else toast('Gagal nyalin, blok teksnya manual ya', 'alert');
+  }
+  function aiRandKey() {
+    var b = new Uint8Array(24); crypto.getRandomValues(b);
+    var s = ''; for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+    return 'bfk_' + btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function aiHash(t) {
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function (buf) {
+      return Array.prototype.map.call(new Uint8Array(buf), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    });
+  }
+  function aiUrl(k) { return SUPABASE_URL + '/functions/v1/bfk-mcp/' + k; }
+  function renderAI() {
+    var qs = $('aiQs');
+    if (qs) qs.innerHTML = AI_QS.map(function (q, i) { return '<div class="ai-q"><span>' + esc(q) + '</span><button class="btn ghost sm" type="button" data-aiq="' + i + '">' + ic('file') + 'Salin</button></div>'; }).join('');
+    var box = $('aiKey'); if (!box) return;
+    if (DEMO || !sb || !cloudUser) { box.innerHTML = '<div class="note grey"><svg class="i"><use href="#i-lock"/></svg><span>Fitur ini butuh login akun BFK, karena AI baca Kalkulator dan data dari akun lu.</span></div>'; return; }
+    box.innerHTML = '<p class="muted small">Memuat...</p>';
+    sb.from('mcp_keys').select('id,hint,created_at,last_used_at,calls').is('revoked_at', null).order('created_at', { ascending: false }).then(function (r) {
+      if (r.error) { box.innerHTML = '<div class="note red"><svg class="i"><use href="#i-alert"/></svg><span>Gagal ngecek URL connector. Coba muat ulang halaman.</span></div>'; return; }
+      var k = (r.data || [])[0], h = '';
+      if (aiNewUrl) {
+        h += '<div class="note green"><svg class="i"><use href="#i-check"/></svg><span>URL connector udah jadi. Salin sekarang: URL ini cuma ditampilin sekali. Kalau hilang, bikin baru aja.</span></div>' +
+          '<div class="ai-url"><code>' + esc(aiNewUrl) + '</code><button class="btn sm" type="button" data-ai="copy">' + ic('file') + 'Salin</button></div>';
+      }
+      if (k) {
+        h += '<div class="ai-key"><span>' + ic('shield', 'style="width:16px;height:16px;vertical-align:-3px;color:var(--green)"') + ' <b>Kunci aktif</b> &middot; berakhiran ' + esc(k.hint || '') + '</span>' +
+          '<span class="muted">Dibuat ' + stamp(Date.parse(k.created_at)) + ' &middot; ' + (k.last_used_at ? 'terakhir dipakai AI ' + stamp(Date.parse(k.last_used_at)) + ' (' + int(k.calls || 0) + ' kali)' : 'belum pernah dipakai AI') + '</span></div>' +
+          '<div class="row"><button class="btn ghost sm" type="button" data-ai="make">' + ic('restore') + 'Bikin URL baru</button><button class="btn ghost sm" type="button" data-ai="revoke">' + ic('trash') + 'Cabut akses</button></div>';
+      } else if (!aiNewUrl) {
+        h += '<p style="font-size:14px;line-height:1.6;margin:0 0 14px">Bikin URL connector, terus tempel di Claude sebagai custom connector. Satu akun BFK cuma punya satu URL aktif.</p>' +
+          '<button class="btn" type="button" data-ai="make">' + ic('spark') + 'Bikin URL connector</button>';
+      }
+      box.innerHTML = h;
+    });
+  }
+  function aiMake() {
+    if (aiBusy || !sb || !cloudUser) return;
+    var hasKey = !!document.querySelector('#aiKey [data-ai="revoke"]');
+    if (hasKey && !confirmBox('URL lama bakal berhenti jalan, jadi connector di Claude harus diganti ke URL baru. Lanjut?')) return;
+    aiBusy = true;
+    var key = aiRandKey();
+    sb.from('mcp_keys').update({ revoked_at: new Date().toISOString() }).is('revoked_at', null).then(function () {
+      return aiHash(key);
+    }).then(function (h) {
+      return sb.from('mcp_keys').insert({ user_id: cloudUser.id, key_hash: h, hint: key.slice(-4) });
+    }).then(function (r) {
+      aiBusy = false;
+      if (r && r.error) { toast('Gagal bikin URL. Coba lagi sebentar.', 'alert'); return; }
+      aiNewUrl = aiUrl(key); renderAI(); toast('URL connector udah jadi');
+    }).catch(function () { aiBusy = false; toast('Gagal bikin URL. Coba lagi sebentar.', 'alert'); });
+  }
+  function aiRevoke() {
+    if (aiBusy || !sb || !cloudUser) return;
+    if (!confirmBox('Cabut akses? Connector BFK di Claude langsung berhenti jalan.')) return;
+    aiBusy = true;
+    sb.from('mcp_keys').update({ revoked_at: new Date().toISOString() }).is('revoked_at', null).then(function (r) {
+      aiBusy = false;
+      if (r && r.error) { toast('Gagal nyabut. Coba lagi.', 'alert'); return; }
+      aiNewUrl = ''; renderAI(); toast('Akses AI dicabut');
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-ai],[data-aiq]'); if (!t) return;
+    if (t.dataset.aiq != null) { aiCopy(AI_QS[+t.dataset.aiq], 'Pertanyaan tersalin'); return; }
+    var a = t.dataset.ai;
+    if (a === 'copy') aiCopy(aiNewUrl, 'URL connector tersalin');
+    else if (a === 'make') aiMake();
+    else if (a === 'revoke') aiRevoke();
+  });
   function stripState() { var c = JSON.parse(JSON.stringify(S)); if (c.meta) c.meta.token = null; return c; }
   function hasLocalData(x) { return !!(x && ((x.camps && x.camps.length) || x.src || (x.tests && x.tests.length) || (x.ads && x.ads.list && x.ads.list.length))); }
   function syncLabel(state, text) {
